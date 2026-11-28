@@ -142,7 +142,7 @@ window.WNWShared = (() => {
     const mount = document.getElementById('wnw-subweb-footer');
     if (!mount) return;
     mount.innerHTML = `
-      <footer class="bg-[#161311] text-stone-400 mt-16 border-t-4 border-orange-600">
+      <footer class="bg-[#141a24] text-stone-400 mt-16 border-t-4 border-amber-500">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
             <p id="subfooter-school-th" class="font-display text-white font-bold text-base">โรงเรียนวัดหนองแวงวิทยา</p>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ข่าวสาร ปฏิทิน & เอกสาร — โรงเรียนวัดหนองแวงวิทยา</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../assets/app-config.js?v=20260926-favicon"></script>
+  <link rel="stylesheet" href="../assets/wnw-bento-theme.css?v=20261128-v2">
+</head>
+<body class="min-h-screen wnw-canvas text-stone-900">
+  <div id="wnw-subweb-nav"></div>
+
+  <!-- Subweb Hero -->
+  <section class="subweb-hero text-white py-12 sm:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <a href="../index.html" class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200 hover:text-white mb-4 transition-colors">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> กลับหน้าหลัก
+      </a>
+      <p class="font-num text-xs font-bold tracking-[0.2em] uppercase text-amber-300 mb-2">NEWS • CALENDAR • DOCUMENTS</p>
+      <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">ข่าวสาร ปฏิทิน & ศูนย์เอกสาร</h1>
+      <p class="text-sm sm:text-base text-stone-300 mt-2 max-w-2xl">รวมประกาศ ข่าวประชาสัมพันธ์ ปฏิทินกิจกรรม วันพระ เอกสารดาวน์โหลด และความเคลื่อนไหวจากเพจโรงเรียน</p>
+      <div class="flex flex-wrap gap-2 mt-6">
+        <a href="#news-archive" class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold border border-white/20">ข่าวประชาสัมพันธ์</a>
+        <a href="#calendar-section" class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold border border-white/20">ปฏิทินกิจกรรม & วันพระ</a>
+        <a href="#documents-section" class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold border border-white/20">ศูนย์เอกสาร & Facebook</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-14">
+
+    <!-- 1. News Archive -->
+    <section id="news-archive" class="scroll-mt-24">
+      <div class="bento-card p-4 mb-6 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <div class="relative flex-1 max-w-md">
+          <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+          <input id="news-search" type="search" placeholder="ค้นหาหัวข้อข่าวหรือประกาศ..." class="w-full bg-stone-50 border border-stone-200 rounded-2xl py-2.5 pl-11 pr-4 text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-orange-300">
+        </div>
+        <div id="news-filter-bar" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="news-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      <div id="news-empty" class="hidden bento-card p-10 text-center text-sm text-stone-400">ไม่พบข่าวสารที่ตรงกับเงื่อนไข</div>
+    </section>
+
+    <!-- 2. Events Calendar & Holy Days -->
+    <section id="calendar-section" class="grid grid-cols-1 lg:grid-cols-12 gap-5 scroll-mt-24">
+      <div class="bento-card lg:col-span-6 p-6 sm:p-7">
+        <h2 class="font-display text-xl font-bold text-stone-900 mb-4 flex items-center gap-2">
+          <span class="w-9 h-9 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center"><i data-lucide="calendar-days" class="w-5 h-5"></i></span>
+          ปฏิทินกิจกรรมโรงเรียน
+        </h2>
+        <div id="events-list" class="space-y-3"></div>
+      </div>
+
+      <div class="bento-card bento-card-warm lg:col-span-6 p-6 sm:p-7">
+        <h2 class="font-display text-xl font-bold text-stone-900 mb-4 flex items-center gap-2">
+          <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i data-lucide="moon" class="w-5 h-5"></i></span>
+          ปฏิทินวันพระ (60 วันข้างหน้า)
+        </h2>
+        <div id="holydays-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- 3. Documents & Facebook Page -->
+    <section id="documents-section" class="grid grid-cols-1 lg:grid-cols-12 gap-5 scroll-mt-24">
+      <div class="bento-card lg:col-span-5 p-6 sm:p-7">
+        <h2 class="font-display text-xl font-bold text-stone-900 mb-4 flex items-center gap-2">
+          <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center"><i data-lucide="download-cloud" class="w-5 h-5"></i></span>
+          ศูนย์ดาวน์โหลดเอกสาร
+        </h2>
+        <div id="documents-list" class="space-y-2.5"></div>
+      </div>
+
+      <div class="bento-card lg:col-span-7 p-6 sm:p-7 flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-display text-xl font-bold text-stone-900 flex items-center gap-2">
+            <span class="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center"><i data-lucide="facebook" class="w-5 h-5"></i></span>
+            Facebook เพจโรงเรียน
+          </h2>
+          <a id="fb-page-link" href="#" target="_blank" rel="noopener" class="px-4 py-1.5 rounded-full bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white text-xs font-bold transition-colors">ติดตามเพจ ↗</a>
+        </div>
+        <div class="flex-1 rounded-2xl overflow-hidden border border-stone-200 bg-stone-50 min-h-[340px]">
+          <iframe id="fb-iframe" src="" width="100%" height="360" style="border:none;overflow:hidden" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" loading="lazy"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- News Reader Modal -->
+  <div id="news-reader-modal" class="fixed inset-0 z-[120] hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-stone-950/65 backdrop-blur-sm" onclick="closeNewsModal()"></div>
+    <div class="relative z-10 w-full max-w-2xl max-h-[88vh] bg-white rounded-[2rem] shadow-2xl border border-stone-200 overflow-hidden flex flex-col">
+      <div class="relative aspect-[16/9] bg-stone-100 shrink-0">
+        <img id="news-modal-img" src="" alt="" class="w-full h-full object-cover">
+        <button type="button" onclick="closeNewsModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-stone-900/65 text-white flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <span id="news-modal-badge" class="absolute bottom-4 left-4 text-xs font-bold px-3 py-1 rounded-full bg-white/95 text-orange-700 shadow"></span>
+      </div>
+      <div class="overflow-y-auto p-6 space-y-3">
+        <p id="news-modal-date" class="text-xs font-semibold text-stone-400"></p>
+        <h3 id="news-modal-title" class="font-display text-xl sm:text-2xl font-bold text-stone-900 leading-snug"></h3>
+        <p id="news-modal-summary" class="text-sm sm:text-base text-stone-600 leading-relaxed whitespace-pre-line"></p>
+        <div class="pt-3 flex flex-wrap gap-2">
+          <a id="news-modal-link" href="#" target="_blank" rel="noopener" class="hidden inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold">เปิดอ่านต้นฉบับ <i data-lucide="external-link" class="w-4 h-4"></i></a>
+          <button type="button" onclick="closeNewsModal()" class="px-5 py-2.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-semibold">ปิดหน้าต่าง</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="wnw-subweb-footer"></div>
+
+  <script src="../assets/wnw-shared.js?v=20261128-v2"></script>
+  <script src="./news.js?v=20261128-v2"></script>
+</body>
+</html>

@@ -8,21 +8,20 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../assets/app-config.js?v=20260926-favicon"></script>
+  <link rel="stylesheet" href="../assets/wnw-bento-theme.css?v=20261128-v2">
   <style>
-    :root{--orange:#f97316;--slate:#0f172a}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{font-family:'Noto Sans Thai',sans-serif;background:#f8fafc;color:#1e293b}
-    .glass{background:rgba(255,255,255,.78);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.92);box-shadow:0 14px 44px rgba(15,23,42,.07)}
-    .blob{position:fixed;filter:blur(110px);z-index:-1;opacity:.42;pointer-events:none}
+    :root{--orange:#ea580c;--slate:#161311}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}
     .line-clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.line-clamp-3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-    .card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}.card:hover{transform:translateY(-4px);box-shadow:0 22px 60px rgba(15,23,42,.11);border-color:rgba(249,115,22,.24)}
-    .filter-btn.active{background:#f97316;color:white;border-color:#f97316}.scroll-thin::-webkit-scrollbar{width:6px}.scroll-thin::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:999px}
+    .card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}.card:hover{transform:translateY(-3px);box-shadow:0 18px 42px -16px rgba(20,18,16,.12);border-color:rgba(234,88,12,.3)}
+    .filter-btn.active{background:#161311;color:white;border-color:#161311}.scroll-thin::-webkit-scrollbar{width:6px}.scroll-thin::-webkit-scrollbar-thumb{background:#d6d3d1;border-radius:999px}
   </style>
 </head>
-<body class="min-h-screen overflow-x-hidden">
+<body class="wnw-subweb-skin min-h-screen overflow-x-hidden">
   <div class="blob bg-orange-300/45 w-[45vw] h-[45vw] rounded-full -top-52 -left-36"></div>
   <div class="blob bg-amber-200/45 w-[38vw] h-[38vw] rounded-full top-[35%] -right-28"></div>
   <div class="blob bg-rose-200/30 w-[34vw] h-[34vw] rounded-full bottom-[-15%] left-[20%]"></div>
@@ -41,7 +40,7 @@
 
   <main>
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14">
-      <div class="relative overflow-hidden rounded-[2.4rem] bg-slate-950 text-white min-h-[360px] p-7 sm:p-10 lg:p-12 flex items-center">
+      <div class="subweb-hero relative overflow-hidden rounded-[2rem] text-white min-h-[340px] p-7 sm:p-10 lg:p-12 flex items-center shadow-xl">
         <div class="absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,rgba(249,115,22,.34),transparent_35%),radial-gradient(circle_at_15%_85%,rgba(251,191,36,.18),transparent_30%)]"></div>
         <div class="absolute right-[-60px] top-[-70px] w-72 h-72 rounded-full border border-white/10"></div><div class="absolute right-10 top-10 w-40 h-40 rounded-full border border-white/10"></div>
         <div class="relative z-10 max-w-3xl">

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เกี่ยวกับโรงเรียน & วิชาการ — โรงเรียนวัดหนองแวงวิทยา</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../assets/app-config.js?v=20260926-favicon"></script>
+  <link rel="stylesheet" href="../assets/wnw-bento-theme.css?v=20261128-v2">
+</head>
+<body class="min-h-screen wnw-canvas text-stone-900">
+  <div id="wnw-subweb-nav"></div>
+
+  <!-- Subweb Hero -->
+  <section class="subweb-hero text-white py-12 sm:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <a href="../index.html" class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200 hover:text-white mb-4 transition-colors">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> กลับหน้าหลัก
+      </a>
+      <p class="font-num text-xs font-bold tracking-[0.2em] uppercase text-amber-300 mb-2">ABOUT & ACADEMICS</p>
+      <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">เกี่ยวกับโรงเรียน & วิชาการ</h1>
+      <p class="text-sm sm:text-base text-stone-300 mt-2 max-w-2xl">ประวัติความเป็นมา ปรัชญา แผนการเรียน ผลการสอบธรรม–บาลีสนามหลวง และกิจวัตรประจำวันสามเณร</p>
+      <div class="flex flex-wrap gap-2 mt-6">
+        <a href="#history" class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold border border-white/20">ประวัติโรงเรียน</a>
+        <a href="#curriculums" class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold border border-white/20">แผนการเรียน</a>
+        <a href="#stats" class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold border border-white/20">สถิติผลสอบธรรม–บาลี</a>
+        <a href="#routine" class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold border border-white/20">กิจวัตรสามเณร</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+
+    <!-- 1. ประวัติโรงเรียน + Before/After Slider -->
+    <section id="history" class="bento-card p-6 sm:p-10 scroll-mt-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-6 order-2 lg:order-1 space-y-4">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-orange-700 bg-orange-100 px-3 py-1 rounded-full"><i data-lucide="landmark" class="w-3.5 h-3.5"></i> ความเป็นมา</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-stone-900">ประวัติโรงเรียนวัดหนองแวงวิทยา</h2>
+          <p id="history-p1" class="text-sm sm:text-base text-stone-600 leading-relaxed">กำลังโหลดข้อมูล...</p>
+          <p id="history-p2" class="text-sm sm:text-base text-stone-600 leading-relaxed"></p>
+          <div class="bg-gradient-to-r from-orange-50 to-amber-50 border-l-4 border-orange-500 p-4 sm:p-5 rounded-r-2xl">
+            <h3 class="font-display text-sm font-bold text-orange-800 mb-1">ปรัชญาและวิสัยทัศน์</h3>
+            <p id="history-vision" class="text-sm font-medium text-orange-700"></p>
+          </div>
+        </div>
+        <div class="lg:col-span-6 order-1 lg:order-2 w-full">
+          <div class="ba-slider shadow-lg" id="ba-slider-box" style="--pos: 50%;">
+            <img id="history-img-old" src="" alt="ภาพอดีต">
+            <div class="img-after"><img id="history-img-new" src="" alt="ภาพปัจจุบัน"></div>
+            <div class="ba-divider"></div>
+            <input type="range" min="0" max="100" value="50" id="ba-slider-input" aria-label="เปรียบเทียบภาพอดีตและปัจจุบัน">
+            <div class="slider-button" id="ba-slider-btn"><i data-lucide="chevrons-left-right" class="w-5 h-5"></i></div>
+            <span class="absolute top-3 right-3 bg-stone-900/70 text-white text-xs font-semibold px-3 py-1 rounded-full z-20">อดีต</span>
+            <span class="absolute top-3 left-3 bg-orange-600/90 text-white text-xs font-semibold px-3 py-1 rounded-full z-20">ปัจจุบัน</span>
+          </div>
+          <p class="text-center text-xs text-stone-400 mt-3">ลากซ้าย–ขวา เพื่อเปรียบเทียบภาพอดีตและปัจจุบัน</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. แผนการเรียน & สถิติผลสอบ -->
+    <section id="curriculums" class="grid grid-cols-1 lg:grid-cols-12 gap-5 scroll-mt-24">
+      <div class="lg:col-span-5 flex flex-col gap-4" id="curriculums-container"></div>
+
+      <div id="stats" class="lg:col-span-7 bento-card p-6 sm:p-8 scroll-mt-24">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <p class="font-num text-xs font-bold tracking-widest uppercase text-orange-600">EXAM RESULTS</p>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-stone-900 mt-0.5">สถิติผลการสอบธรรม–บาลีสนามหลวง</h2>
+          </div>
+          <span class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center"><i data-lucide="bar-chart-3" class="w-5 h-5"></i></span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-7">
+          <div>
+            <h3 class="font-display text-sm font-bold text-amber-700 mb-4 flex items-center gap-2"><i data-lucide="book" class="w-4 h-4"></i> แผนกธรรม</h3>
+            <div id="naktham-stats-container" class="space-y-4"></div>
+          </div>
+          <div>
+            <h3 class="font-display text-sm font-bold text-orange-700 mb-4 flex items-center gap-2"><i data-lucide="scroll-text" class="w-4 h-4"></i> แผนกบาลี</h3>
+            <div id="pali-stats-container" class="space-y-4"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. กิจวัตรประจำวันสามเณรแบบ Live -->
+    <section id="routine" class="bento-card p-6 sm:p-8 scroll-mt-24">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 bg-amber-100 px-3 py-1 rounded-full mb-2">
+            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> Live Daily Schedule
+          </span>
+          <h2 class="font-display text-2xl font-bold text-stone-900">กิจวัตรประจำวันสามเณรนักเรียน</h2>
+        </div>
+        <div class="bg-orange-50 border border-orange-200/80 rounded-2xl px-4 py-2.5 text-right">
+          <p class="text-[11px] text-orange-600 font-semibold">ช่วงเวลาปัจจุบัน</p>
+          <p id="live-routine-now" class="text-sm font-bold text-stone-900">กำลังตรวจสอบ...</p>
+        </div>
+      </div>
+      <div id="routine-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+    </section>
+
+    <!-- 4. แผนที่การเดินทาง -->
+    <section class="bento-card p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-stone-900">แผนที่และที่ตั้งโรงเรียน</h2>
+          <p id="about-address" class="text-sm text-stone-500 mt-1"></p>
+        </div>
+        <a id="about-map-link" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-stone-900 hover:bg-orange-600 text-white text-xs sm:text-sm font-semibold transition-colors">
+          <i data-lucide="navigation" class="w-4 h-4"></i> เปิด Google Maps
+        </a>
+      </div>
+      <div class="rounded-2xl overflow-hidden border border-stone-200 h-[360px] bg-stone-100">
+        <iframe id="about-map-iframe" src="" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <div id="wnw-subweb-footer"></div>
+
+  <script src="../assets/wnw-shared.js?v=20261128-v2"></script>
+  <script src="./about.js?v=20261128-v2"></script>
+</body>
+</html>

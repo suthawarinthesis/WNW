@@ -7,18 +7,18 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../assets/app-config.js?v=20260926-favicon"></script>
+  <link rel="stylesheet" href="../assets/wnw-bento-theme.css?v=20261128-v2">
   <style>
-    body{font-family:'Noto Sans Thai',sans-serif;background:#f8fafc;color:#1e293b}.glass{background:rgba(255,255,255,.78);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.9);box-shadow:0 10px 40px rgba(15,23,42,.06)}
-    .blob{position:fixed;filter:blur(110px);z-index:-1;opacity:.45}.field{width:100%;background:rgba(255,255,255,.95);border:1px solid #e2e8f0;border-radius:1rem;padding:.8rem 1rem;outline:none}.field:focus{border-color:#fb923c;box-shadow:0 0 0 3px rgba(251,146,60,.12)}
-    .alumni-card{transition:.25s ease}.alumni-card:hover{transform:translateY(-4px);box-shadow:0 18px 50px rgba(15,23,42,.1)}
-    @media print{.no-print{display:none!important}body{background:white}.blob{display:none}.glass{box-shadow:none;background:white;border:1px solid #e2e8f0}.alumni-card{break-inside:avoid;box-shadow:none!important}.print-title{display:block!important}}
+    .field{width:100%;background:#faf7f2;border:1px solid #e7e5e4;border-radius:1rem;padding:.75rem 1rem;outline:none}.field:focus{background:#fff;border-color:#ea580c;box-shadow:0 0 0 3px rgba(234,88,12,.14)}
+    .alumni-card{transition:.25s ease}.alumni-card:hover{transform:translateY(-3px);box-shadow:0 18px 42px -16px rgba(20,18,16,.12)}
+    @media print{.no-print{display:none!important}body{background:white!important}.glass{box-shadow:none!important;background:white!important;border:1px solid #e2e8f0!important}.alumni-card{break-inside:avoid;box-shadow:none!important}.print-title{display:block!important}}
   </style>
 </head>
-<body class="min-h-screen overflow-x-hidden">
+<body class="wnw-subweb-skin min-h-screen overflow-x-hidden">
   <div class="blob bg-orange-300/50 w-[45vw] h-[45vw] rounded-full -top-36 -left-28"></div>
   <div class="blob bg-rose-200/40 w-[38vw] h-[38vw] rounded-full -bottom-28 -right-20"></div>
 
@@ -40,7 +40,7 @@
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-    <section id="alumni-hero" class="relative overflow-hidden rounded-[2.5rem] bg-slate-950 text-white p-7 sm:p-10 lg:p-12 mb-8 shadow-2xl shadow-slate-200 no-print">
+    <section id="alumni-hero" class="subweb-hero relative overflow-hidden rounded-[2rem] text-white p-7 sm:p-10 lg:p-12 mb-8 shadow-xl no-print">
       <img id="alumni-hero-bg" class="hidden absolute inset-0 w-full h-full object-cover" alt="พื้นหลังทำเนียบศิษย์เก่า">
       <div id="alumni-hero-overlay" class="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/82 to-slate-950/45"></div>
       <div class="absolute inset-0 bg-gradient-to-br from-orange-500/20 via-transparent to-amber-400/10"></div>

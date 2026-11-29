@@ -47,7 +47,7 @@ function renderUniversityCards(targetId, rows){
     const days=end?Math.ceil((end-Date.now())/86400000):null;
     const status=r.status==='open'?'เปิดรับสมัคร':'เร็ว ๆ นี้';
     const badge=r.status==='open'?'bg-emerald-50 text-emerald-700 border-emerald-200':'bg-amber-50 text-amber-700 border-amber-200';
-    return `<a href="${esc(r.apply_url||r.announcement_url||'../university-admission/')}" target="_blank" rel="noopener" class="group rounded-2xl bg-white border border-slate-200 p-4 hover:-translate-y-1 hover:shadow-xl transition block">
+    return `<a href="${esc(r.apply_url||r.announcement_url||'../university-admission/index.html')}" target="_blank" rel="noopener" class="group rounded-2xl bg-white border border-stone-200/80 p-4 hover:-translate-y-1 hover:shadow-xl transition block">
       <div class="flex items-center gap-3"><div class="w-12 h-12 rounded-xl border border-slate-100 bg-white overflow-hidden flex items-center justify-center">${r.logo_url?`<img src="${esc(r.logo_url)}" class="w-full h-full object-contain">`:'<span class="text-xl">🎓</span>'}</div><div class="min-w-0"><p class="font-extrabold text-sm line-clamp-2">${esc(r.university_name)}</p><p class="text-[11px] text-slate-500 truncate">${esc(r.faculty||r.program_name||r.admission_round||'รับสมัครนักศึกษา')}</p></div></div>
       <div class="mt-4 flex items-center justify-between gap-2"><span class="px-2.5 py-1 rounded-full border ${badge} text-[10px] font-bold">${status}</span><span class="text-[10px] font-semibold text-slate-400">${days!=null&&days>=0?`เหลือ ${days} วัน`:(r.admission_round||'')}</span></div>
     </a>`;

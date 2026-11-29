@@ -562,6 +562,39 @@ body.wnw-subweb-skin .field:focus {
 
 #wnw-toast { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease; }
 
+/* Accessibility Font Scale & Eye-Comfort Reading Mode (Synced Site-Wide) */
+html { font-size: 16px; transition: font-size 0.2s ease; }
+html[data-font-scale="sm"] { font-size: 14.5px; }
+html[data-font-scale="md"] { font-size: 16px; }
+html[data-font-scale="lg"] { font-size: 18px; }
+html[data-read-mode="sepia"] body,
+html[data-read-mode="sepia"] body.wnw-subweb-skin {
+  background-color: #f3ead8 !important;
+  color: #2a2118 !important;
+}
+html[data-read-mode="sepia"] .bento-card,
+html[data-read-mode="sepia"] .glass,
+html[data-read-mode="sepia"] .glass-card,
+html[data-read-mode="sepia"] .soft-card {
+  background: #fcf6e8 !important;
+  border-color: rgba(146, 98, 42, 0.18) !important;
+}
+
+/* Mobile-First Utilities & Sticky Bottom Navigation Dock */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+.wnw-mobile-dock {
+  padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 -8px 30px -10px rgba(20, 18, 16, 0.14);
+}
+@media (max-width: 1023px) {
+  body { padding-bottom: 76px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .hero-slide-layer, .bento-card, .reveal-up {

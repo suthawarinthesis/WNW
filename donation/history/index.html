@@ -1,33 +1,336 @@
-<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ประวัติการร่วมบุญ | โรงเรียนวัดหนองแวงวิทยา</title>
-<script src="https://cdn.tailwindcss.com"></script><script src="https://unpkg.com/lucide@latest"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script>if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../assets/wnw-bento-theme.css?v=20261128-v2"><style>*{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}.field{width:100%;max-width:100%;border:1px solid #e7e5e4;border-radius:1rem;padding:.8rem 1rem;outline:none;background:#faf7f2}.field:focus{background:#fff;border-color:#ea580c;box-shadow:0 0 0 3px rgba(234,88,12,.14)}.history-tab-grid{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;width:100%}@media(min-width:640px){.history-tab-grid{display:inline-grid;width:auto}}</style>  <link rel="stylesheet" href="../mobile-edge-fix.css?v=20261005-v213">
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ประวัติการร่วมบุญ — โรงเรียนวัดหนองแวงวิทยา</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root { --bg: #f6f5f1; --surface: #ffffff; --ink: #111110; --line: rgba(17, 17, 16, 0.085); }
+    html { scroll-behavior: smooth; font-size: 16px; transition: font-size 0.2s ease; }
+    html[data-font-scale="sm"] { font-size: 14.5px; }
+    html[data-font-scale="lg"] { font-size: 18px; }
+    html[data-read-mode="sepia"] body { background-color: #efe5d2 !important; color: #2b2116; }
+    html[data-read-mode="sepia"] .bento, html[data-read-mode="sepia"] .glass { background-color: #faf3e4 !important; border-color: rgba(110, 78, 35, 0.14) !important; }
+    html[data-read-mode="sepia"] .nav-glass { background: rgba(250, 243, 228, 0.94) !important; }
+
+    body {
+      font-family: 'Noto Sans Thai', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased;
+    }
+    .font-display { font-family: 'Prompt', 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif; letter-spacing: -0.02em; }
+    .font-num { font-family: 'Plus Jakarta Sans', 'Prompt', sans-serif; font-variant-numeric: tabular-nums; }
+    .lucide { width: 1em; height: 1em; }
+
+    .nav-glass {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(17, 17, 16, 0.09);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      box-shadow: 0 10px 30px -12px rgba(17, 17, 16, 0.09);
+    }
+    .nav-a11y-popover {
+      position: absolute; top: calc(100% + 10px); right: 0; width: 224px;
+      background: #ffffff; color: #111110; border: 1px solid rgba(17, 17, 16, 0.1);
+      border-radius: 1.25rem; padding: 0.9rem;
+      box-shadow: 0 24px 48px -12px rgba(17, 17, 16, 0.18);
+      z-index: 90; opacity: 0; pointer-events: none;
+      transform: translateY(-6px) scale(0.98); transition: all 0.2s ease;
+    }
+    .nav-a11y-popover.open { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+
+    .bento, .glass { background: var(--surface); border: 1px solid var(--line); border-radius: 1.75rem; }
+    .bento-dark { background: #141413; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 1.75rem; }
+
+    .field {
+      width: 100%; background: #f6f5f1; border: 1px solid rgba(17, 17, 16, 0.1);
+      border-radius: 1rem; padding: 0.8rem 1rem; font-size: 16px; color: #111110; outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    @media (min-width: 640px) { .field { font-size: 0.92rem; } }
+    .field:focus { background: #ffffff; border-color: #111110; box-shadow: 0 0 0 3px rgba(17, 17, 16, 0.08); }
+
+    .history-tab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; width: 100%; }
+    @media (min-width: 640px) { .history-tab-grid { display: inline-grid; width: auto; } }
+
+    .mobile-dock {
+      padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--line);
+    }
+    @media (max-width: 1023px) { body { padding-bottom: 72px; } }
+  </style>
 </head>
-<body class="wnw-subweb-skin min-h-screen"><header class="sticky top-0 z-40 border-b border-orange-100 bg-white/90 backdrop-blur-xl"><div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:h-20 flex flex-wrap items-center justify-between gap-3"><a href="../" class="flex items-center gap-2 font-bold shrink-0 min-w-0"><i data-lucide="arrow-left" class="w-5 h-5 shrink-0"></i> <span class="truncate">กลับหน้าบริจาค</span></a><div class="flex items-center gap-2 ml-auto flex-wrap justify-end"><a href="../donors/" class="px-3 py-2.5 rounded-full text-slate-600 hover:bg-orange-50 text-sm font-bold inline-flex items-center gap-2"><span class="hidden sm:inline">รายนามผู้บริจาค</span><i data-lucide="table-properties" class="w-5 h-5 sm:hidden"></i></a><a href="../form/" class="px-4 py-2.5 rounded-full bg-orange-500 text-white text-sm font-bold"><span class="hidden sm:inline">ร่วมทำบุญอีกครั้ง</span><span class="sm:hidden">ร่วมทำบุญ</span></a></div></div></header>
-<main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12"><div class="max-w-2xl"><span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-50 text-orange-700 text-xs font-bold"><i data-lucide="history" class="w-4 h-4"></i> ประวัติผู้บริจาค</span><h1 class="mt-3 text-3xl sm:text-4xl font-extrabold">ตรวจสอบประวัติและใบอนุโมทนาบัตร</h1><p class="mt-2 text-slate-500">ค้นหาได้ด้วย “รหัสประวัติผู้บริจาค” หรือใช้ชื่อ–นามสกุลร่วมกับเบอร์โทร / Email ที่กรอกไว้ตอนร่วมบุญ</p></div>
-<section class="glass rounded-[2rem] p-5 sm:p-7 mt-7">
-  <div class="history-tab-grid p-1 rounded-2xl bg-orange-50 border border-orange-100">
-    <button type="button" id="search-tab-code" class="history-search-tab px-4 py-2.5 rounded-xl text-sm font-extrabold bg-orange-500 text-white text-center leading-tight">ค้นหาด้วยรหัสประวัติ</button>
-    <button type="button" id="search-tab-contact" class="history-search-tab px-4 py-2.5 rounded-xl text-sm font-extrabold text-orange-700 text-center leading-tight">ชื่อ / เบอร์โทร / Email</button>
-  </div>
+<body class="min-h-screen overflow-x-hidden">
 
-  <form id="history-form" class="mt-5 flex flex-col sm:flex-row gap-3">
-    <input id="history-code" class="field flex-1 font-semibold uppercase" placeholder="เช่น HIS-12AB34CD56EF" autocomplete="off">
-    <button class="px-6 py-3 rounded-2xl bg-orange-500 text-white font-extrabold inline-flex items-center justify-center gap-2"><i data-lucide="search" class="w-5 h-5"></i> ค้นหาประวัติ</button>
-  </form>
+  <!-- UNIFIED MINIMAL FLOATING NAVBAR -->
+  <header class="fixed top-0 inset-x-0 z-50 px-3 sm:px-6 pt-3 sm:pt-4">
+    <nav class="nav-glass max-w-5xl mx-auto rounded-full px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <a href="../index.html" class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-stone-800 hover:text-stone-950 min-w-0">
+        <span class="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center shrink-0"><i data-lucide="arrow-left" class="w-4 h-4"></i></span>
+        <span class="truncate" data-i18n="backDonate">กลับหน้าบริจาค</span>
+      </a>
 
-  <form id="contact-history-form" class="hidden mt-5 space-y-4">
-    <div class="grid sm:grid-cols-2 gap-4">
-      <label class="block sm:col-span-2"><span class="text-sm font-bold">ชื่อ–นามสกุล <b class="text-rose-500">*</b></span><input id="history-full-name" class="field mt-1.5" autocomplete="name" placeholder="เช่น สมชาย ใจดี"></label>
-      <label class="block"><span class="text-sm font-bold">เบอร์โทรศัพท์</span><input id="history-phone" class="field mt-1.5" inputmode="tel" autocomplete="tel" placeholder="เช่น 0812345678"></label>
-      <label class="block"><span class="text-sm font-bold">Email (ถ้ามี)</span><input id="history-email" type="email" class="field mt-1.5" autocomplete="email" placeholder="name@example.com"></label>
+      <div class="hidden md:flex items-center gap-1 text-xs font-medium text-stone-600">
+        <a href="../donors/index.html" class="px-3 py-1.5 rounded-full hover:bg-stone-100 hover:text-stone-950 transition-colors" data-i18n="tabDonors">รายนามผู้บริจาค</a>
+        <a href="./index.html" class="px-3 py-1.5 rounded-full bg-stone-900 text-white font-semibold" data-i18n="tabHistory">ประวัติของฉัน</a>
+        <a href="../verify/index.html" class="px-3 py-1.5 rounded-full hover:bg-stone-100 hover:text-stone-950 transition-colors" data-i18n="tabVerify">ตรวจสอบใบ</a>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <div class="inline-flex items-center bg-stone-100 border border-stone-200/80 rounded-full p-0.5 text-[11px] font-num font-bold">
+          <button type="button" data-lang-switch="th" onclick="setPageLang('th')" class="px-2 py-1 rounded-full bg-stone-900 text-white transition-all">TH</button>
+          <button type="button" data-lang-switch="en" onclick="setPageLang('en')" class="px-2 py-1 rounded-full text-stone-600 transition-all">EN</button>
+        </div>
+
+        <div class="relative">
+          <button type="button" id="nav-a11y-btn" onclick="toggleNavA11y()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-display font-semibold text-xs flex items-center justify-center" aria-label="ปรับขนาดตัวอักษร">ก+</button>
+          <div id="nav-a11y-popover" class="nav-a11y-popover">
+            <p class="text-[11px] font-semibold text-stone-500 mb-2" data-i18n="a11ySize">ขนาดตัวอักษร</p>
+            <div class="grid grid-cols-3 gap-1.5 mb-3">
+              <button type="button" onclick="setFontScale('sm')" data-fs="sm" class="py-1.5 rounded-lg border border-stone-200 text-xs font-semibold hover:bg-stone-100">ก-</button>
+              <button type="button" onclick="setFontScale('md')" data-fs="md" class="py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold">ปกติ</button>
+              <button type="button" onclick="setFontScale('lg')" data-fs="lg" class="py-1.5 rounded-lg border border-stone-200 text-xs font-semibold hover:bg-stone-100">ก+</button>
+            </div>
+            <p class="text-[11px] font-semibold text-stone-500 mb-2" data-i18n="a11yTheme">โทนสีพื้นหลัง</p>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="setReadMode('light')" data-rm="light" class="py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold" data-i18n="themeLight">ขาวนวล</button>
+              <button type="button" onclick="setReadMode('sepia')" data-rm="sepia" class="py-1.5 rounded-lg border border-stone-200 bg-[#efe5d2] text-stone-800 text-xs font-semibold" data-i18n="themeSepia">ถนอมสายตา</button>
+            </div>
+          </div>
+        </div>
+
+        <a href="../form/index.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-stone-900 hover:bg-amber-600 text-white text-xs font-semibold transition-colors">
+          <span class="hidden sm:inline" data-i18n="btnDonateAgain">ร่วมทำบุญอีกครั้ง</span>
+          <span class="sm:hidden" data-i18n="btnDonateShort">ร่วมทำบุญ</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-16 space-y-6">
+
+    <!-- Header -->
+    <div class="max-w-2xl">
+      <span class="font-num text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-700">DONOR HISTORY &amp; CERTIFICATES</span>
+      <h1 class="font-display mt-1 text-3xl sm:text-4xl font-semibold text-stone-900" data-i18n="pageTitle">ตรวจสอบประวัติและใบอนุโมทนาบัตร</h1>
+      <p class="mt-2 text-sm text-stone-500 leading-relaxed" data-i18n="pageSub">ค้นหาได้ด้วย “รหัสประวัติผู้บริจาค” หรือใช้ชื่อ–นามสกุลร่วมกับเบอร์โทร / Email ที่กรอกไว้ตอนร่วมบุญ</p>
     </div>
-    <div class="rounded-2xl bg-amber-50 border border-amber-100 px-4 py-3 text-sm text-amber-800 flex gap-3 items-start"><i data-lucide="shield-check" class="w-5 h-5 shrink-0 mt-0.5"></i><p><b>เพื่อความเป็นส่วนตัว</b> ต้องกรอกชื่อ–นามสกุล และอย่างน้อย <b>เบอร์โทรหรือ Email</b> ให้ตรงกับข้อมูลที่ใช้ตอนบริจาค จึงจะแสดงประวัติได้</p></div>
-    <button class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-orange-500 text-white font-extrabold inline-flex items-center justify-center gap-2"><i data-lucide="search" class="w-5 h-5"></i> ค้นหาจากข้อมูลผู้บริจาค</button>
-  </form>
 
-  <div id="history-status" class="hidden mt-4 rounded-2xl p-4 text-sm"></div>
-</section>
-<section id="history-summary" class="hidden mt-6 grid sm:grid-cols-3 gap-3"><div class="glass rounded-2xl p-5"><p class="text-xs text-slate-500">รายการทั้งหมด</p><p id="sum-count" class="mt-1 text-2xl font-extrabold"></p></div><div class="glass rounded-2xl p-5"><p class="text-xs text-slate-500">ยอดที่ยืนยันแล้ว</p><p id="sum-amount" class="mt-1 text-2xl font-extrabold text-orange-700"></p></div><div class="glass rounded-2xl p-5"><p class="text-xs text-slate-500">ใบอนุโมทนาบัตร</p><p id="sum-certs" class="mt-1 text-2xl font-extrabold text-emerald-700"></p></div></section>
-<section id="history-list" class="mt-6 space-y-4"></section>
-<div class="mt-10 rounded-[2rem] bg-slate-900 text-white p-6 flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center"><div><p class="font-extrabold text-lg">ต้องการตรวจสอบใบจากเลขที่?</p><p class="text-slate-300 text-sm mt-1">สามารถตรวจสอบความถูกต้องของใบอนุโมทนาบัตรได้โดยไม่ต้องใช้รหัสประวัติ</p></div><a href="../verify/" class="px-5 py-3 rounded-2xl bg-white text-slate-900 font-bold">ตรวจสอบเลขใบ</a></div>
-</main><script src="../../assets/app-config.js"></script><script src="../donation-common.js"></script><script src="./history.js"></script></body></html>
+    <!-- Search Card -->
+    <section class="bento p-5 sm:p-7">
+      <div class="history-tab-grid p-1 rounded-full bg-[#f6f5f1] border border-stone-200/80">
+        <button type="button" id="search-tab-code" class="history-search-tab px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-stone-900 text-white text-center transition-all" data-i18n="tabByCode">ค้นหาด้วยรหัสประวัติ</button>
+        <button type="button" id="search-tab-contact" class="history-search-tab px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-stone-600 hover:text-stone-950 text-center transition-all" data-i18n="tabByContact">ชื่อ / เบอร์โทร / Email</button>
+      </div>
+
+      <form id="history-form" class="mt-5 flex flex-col sm:flex-row gap-3">
+        <input id="history-code" class="field flex-1 font-num font-semibold uppercase" placeholder="เช่น HIS-12AB34CD56EF" autocomplete="off">
+        <button type="submit" class="px-6 py-3.5 rounded-full bg-stone-900 hover:bg-amber-600 text-white font-display font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors shrink-0">
+          <i data-lucide="search" class="w-4 h-4"></i> <span data-i18n="btnSearch">ค้นหาประวัติ</span>
+        </button>
+      </form>
+
+      <form id="contact-history-form" class="hidden mt-5 space-y-4">
+        <div class="grid sm:grid-cols-2 gap-4">
+          <label class="block sm:col-span-2">
+            <span class="text-xs font-semibold text-stone-700"><span data-i18n="lblName">ชื่อ–นามสกุล</span> <b class="text-rose-500">*</b></span>
+            <input id="history-full-name" class="field mt-1.5" autocomplete="name" placeholder="เช่น สมชาย ใจดี">
+          </label>
+          <label class="block">
+            <span class="text-xs font-semibold text-stone-700" data-i18n="lblPhone">เบอร์โทรศัพท์</span>
+            <input id="history-phone" class="field mt-1.5" inputmode="tel" autocomplete="tel" placeholder="เช่น 0812345678">
+          </label>
+          <label class="block">
+            <span class="text-xs font-semibold text-stone-700" data-i18n="lblEmail">Email (ถ้ามี)</span>
+            <input id="history-email" type="email" class="field mt-1.5" autocomplete="email" placeholder="name@example.com">
+          </label>
+        </div>
+        <div class="rounded-2xl bg-[#faf9f6] border border-stone-200/80 px-4 py-3 text-xs sm:text-sm text-stone-600 flex gap-3 items-start">
+          <i data-lucide="shield-check" class="w-5 h-5 text-amber-700 shrink-0 mt-0.5"></i>
+          <p data-i18n="contactHint">เพื่อความเป็นส่วนตัว ต้องกรอกชื่อ–นามสกุล และอย่างน้อยเบอร์โทรหรือ Email ให้ตรงกับข้อมูลที่ใช้ตอนบริจาค จึงจะแสดงประวัติได้</p>
+        </div>
+        <button type="submit" class="w-full sm:w-auto px-6 py-3.5 rounded-full bg-stone-900 hover:bg-amber-600 text-white font-display font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors">
+          <i data-lucide="search" class="w-4 h-4"></i> <span data-i18n="btnSearchContact">ค้นหาจากข้อมูลผู้บริจาค</span>
+        </button>
+      </form>
+
+      <div id="history-status" class="hidden mt-4 rounded-2xl p-4 text-sm"></div>
+    </section>
+
+    <!-- Summary Strip -->
+    <section id="history-summary" class="hidden grid sm:grid-cols-3 gap-3.5">
+      <div class="bento p-5">
+        <p class="text-xs text-stone-500" data-i18n="sumAll">รายการทั้งหมด</p>
+        <p id="sum-count" class="font-num mt-1 text-2xl font-bold text-stone-900"></p>
+      </div>
+      <div class="bento-dark p-5">
+        <p class="text-xs text-stone-400" data-i18n="sumVerified">ยอดที่ยืนยันแล้ว</p>
+        <p id="sum-amount" class="font-num mt-1 text-2xl font-bold text-amber-300"></p>
+      </div>
+      <div class="bento p-5">
+        <p class="text-xs text-stone-500" data-i18n="sumCerts">ใบอนุโมทนาบัตร</p>
+        <p id="sum-certs" class="font-num mt-1 text-2xl font-bold text-emerald-700"></p>
+      </div>
+    </section>
+
+    <!-- Results List -->
+    <section id="history-list" class="space-y-4"></section>
+
+    <!-- Bottom Verify Callout -->
+    <div class="bento-dark p-6 sm:p-8 flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
+      <div>
+        <p class="font-display font-semibold text-lg text-white" data-i18n="verifyBoxTitle">ต้องการตรวจสอบใบจากเลขที่?</p>
+        <p class="text-stone-300 text-xs sm:text-sm mt-1" data-i18n="verifyBoxSub">สามารถตรวจสอบความถูกต้องของใบอนุโมทนาบัตรได้โดยไม่ต้องใช้รหัสประวัติ</p>
+      </div>
+      <a href="../verify/index.html" class="px-5 py-3 rounded-full bg-white hover:bg-amber-400 text-stone-950 font-display font-semibold text-xs sm:text-sm transition-colors shrink-0" data-i18n="btnVerify">ตรวจสอบเลขใบ</a>
+    </div>
+  </main>
+
+  <!-- Mobile Bottom Dock -->
+  <nav class="mobile-dock fixed bottom-0 inset-x-0 z-[70] lg:hidden px-2 pt-1.5" aria-label="Mobile Navigation">
+    <div class="grid grid-cols-5 gap-1 max-w-md mx-auto text-center">
+      <a href="../../index.html?lang=th" class="nav-home-link flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="home" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navHome">หน้าหลัก</span>
+      </a>
+      <a href="../index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="heart-handshake" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="dockDonate">บริจาค</span>
+      </a>
+      <a href="../form/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="qr-code" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="dockQr">สแกน QR</span>
+      </a>
+      <a href="./index.html" class="flex flex-col items-center justify-center py-1 text-stone-950 font-semibold">
+        <i data-lucide="history" class="w-5 h-5 text-amber-700"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="dockHistory">ประวัติ</span>
+      </a>
+      <a href="../verify/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="badge-check" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="dockVerify">ตรวจใบ</span>
+      </a>
+    </div>
+  </nav>
+
+  <script>
+    const HISTORY_I18N = {
+      th: {
+        backDonate: 'กลับหน้าบริจาค',
+        tabDonors: 'รายนามผู้บริจาค',
+        tabHistory: 'ประวัติของฉัน',
+        tabVerify: 'ตรวจสอบใบ',
+        a11ySize: 'ขนาดตัวอักษร',
+        a11yTheme: 'โทนสีพื้นหลัง',
+        themeLight: 'ขาวนวล',
+        themeSepia: 'ถนอมสายตา',
+        btnDonateAgain: 'ร่วมทำบุญอีกครั้ง',
+        btnDonateShort: 'ร่วมทำบุญ',
+        pageTitle: 'ตรวจสอบประวัติและใบอนุโมทนาบัตร',
+        pageSub: 'ค้นหาได้ด้วย “รหัสประวัติผู้บริจาค” หรือใช้ชื่อ–นามสกุลร่วมกับเบอร์โทร / Email ที่กรอกไว้ตอนร่วมบุญ',
+        tabByCode: 'ค้นหาด้วยรหัสประวัติ',
+        tabByContact: 'ชื่อ / เบอร์โทร / Email',
+        btnSearch: 'ค้นหาประวัติ',
+        lblName: 'ชื่อ–นามสกุล',
+        lblPhone: 'เบอร์โทรศัพท์',
+        lblEmail: 'Email (ถ้ามี)',
+        contactHint: 'เพื่อความเป็นส่วนตัว ต้องกรอกชื่อ–นามสกุล และอย่างน้อยเบอร์โทรหรือ Email ให้ตรงกับข้อมูลที่ใช้ตอนบริจาค จึงจะแสดงประวัติได้',
+        btnSearchContact: 'ค้นหาจากข้อมูลผู้บริจาค',
+        sumAll: 'รายการทั้งหมด',
+        sumVerified: 'ยอดที่ยืนยันแล้ว',
+        sumCerts: 'ใบอนุโมทนาบัตร',
+        verifyBoxTitle: 'ต้องการตรวจสอบใบจากเลขที่?',
+        verifyBoxSub: 'สามารถตรวจสอบความถูกต้องของใบอนุโมทนาบัตรได้โดยไม่ต้องใช้รหัสประวัติ',
+        btnVerify: 'ตรวจสอบเลขใบ',
+        navHome: 'หน้าหลัก',
+        dockDonate: 'บริจาค',
+        dockQr: 'สแกน QR',
+        dockHistory: 'ประวัติ',
+        dockVerify: 'ตรวจใบ'
+      },
+      en: {
+        backDonate: 'Donation Hub',
+        tabDonors: 'Donor Wall',
+        tabHistory: 'My History',
+        tabVerify: 'Verify Cert',
+        a11ySize: 'Text Size',
+        a11yTheme: 'Reading Tone',
+        themeLight: 'Alabaster',
+        themeSepia: 'Warm Sepia',
+        btnDonateAgain: 'Donate Again',
+        btnDonateShort: 'Donate',
+        pageTitle: 'Track History & Certificates',
+        pageSub: 'Look up your donation status using your History Code or matching Name + Phone / Email.',
+        tabByCode: 'By History Code',
+        tabByContact: 'Name / Phone / Email',
+        btnSearch: 'Search History',
+        lblName: 'Full Name',
+        lblPhone: 'Phone Number',
+        lblEmail: 'Email (Optional)',
+        contactHint: 'For privacy, please enter your full name together with at least your phone number or email used during donation.',
+        btnSearchContact: 'Search by Donor Info',
+        sumAll: 'Total Records',
+        sumVerified: 'Verified Total',
+        sumCerts: 'Certificates',
+        verifyBoxTitle: 'Verify by Certificate Number?',
+        verifyBoxSub: 'Check certificate authenticity directly without a history code.',
+        btnVerify: 'Verify Certificate',
+        navHome: 'Home',
+        dockDonate: 'Donate',
+        dockQr: 'Scan QR',
+        dockHistory: 'History',
+        dockVerify: 'Verify'
+      }
+    };
+
+    let currentLang = 'th';
+    try { const sl = localStorage.getItem('wnw_lang'); if (sl === 'en' || sl === 'th') currentLang = sl; } catch (_) {}
+    function setPageLang(lang) {
+      currentLang = lang === 'en' ? 'en' : 'th';
+      document.documentElement.lang = currentLang;
+      try { localStorage.setItem('wnw_lang', currentLang); } catch (_) {}
+      const d = HISTORY_I18N[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => { if (d[el.dataset.i18n] !== undefined) el.textContent = d[el.dataset.i18n]; });
+      document.querySelectorAll('[data-lang-switch]').forEach(b => {
+        const on = b.dataset.langSwitch === currentLang;
+        b.className = on ? 'px-2 py-1 rounded-full bg-stone-900 text-white transition-all' : 'px-2 py-1 rounded-full text-stone-600 transition-all';
+      });
+      document.querySelectorAll('.nav-home-link').forEach(a => { a.href = `../../index.html?lang=${currentLang}`; });
+    }
+    function toggleNavA11y() { document.getElementById('nav-a11y-popover')?.classList.toggle('open'); }
+    document.addEventListener('click', e => {
+      const pop = document.getElementById('nav-a11y-popover'), btn = document.getElementById('nav-a11y-btn');
+      if (pop && btn && !pop.contains(e.target) && !btn.contains(e.target)) pop.classList.remove('open');
+    });
+    function setFontScale(s) {
+      document.documentElement.setAttribute('data-font-scale', s);
+      try { localStorage.setItem('wnw_font_scale', s); } catch (_) {}
+      document.querySelectorAll('[data-fs]').forEach(b => {
+        b.className = b.dataset.fs === s ? 'py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold' : 'py-1.5 rounded-lg border border-stone-200 text-xs font-semibold hover:bg-stone-100';
+      });
+    }
+    function setReadMode(m) {
+      document.documentElement.setAttribute('data-read-mode', m);
+      try { localStorage.setItem('wnw_read_mode', m); } catch (_) {}
+      document.querySelectorAll('[data-rm]').forEach(b => {
+        const base = b.dataset.rm === 'sepia' ? 'bg-[#efe5d2] text-stone-800' : 'text-stone-700';
+        b.className = b.dataset.rm === m ? 'py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold' : `py-1.5 rounded-lg border border-stone-200 ${base} text-xs font-semibold`;
+      });
+    }
+    setPageLang(currentLang);
+    try { setFontScale(localStorage.getItem('wnw_font_scale') || 'md'); setReadMode(localStorage.getItem('wnw_read_mode') || 'light'); } catch (_) {}
+  </script>
+
+  <script src="../../assets/app-config.js"></script>
+  <script src="../donation-common.js"></script>
+  <script src="./history.js?v=20261129-bento"></script>
+  <script src="../../assets/samanera-r-ai.js?v=20261129" data-base="../.."></script>
+</body>
+</html>

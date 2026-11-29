@@ -2,415 +2,567 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ระบบรับสมัครนักเรียน โรงเรียนวัดหนองแวงวิทยา</title>
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ระบบรับสมัครนักเรียน — โรงเรียนวัดหนองแวงวิทยา</title>
+
     <meta property="og:title" content="ระบบรับสมัครนักเรียนใหม่ โรงเรียนวัดหนองแวงวิทยา (พระปริยัติธรรม)">
     <meta property="og:type" content="website">
 
-    <!-- Tailwind CSS -->
+    <!-- Tailwind CSS + Icons -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- SweetAlert2 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- SweetAlert2 + Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <!-- Supabase: ใช้ฐานข้อมูล/ข้อมูลเว็บหลักเดียวกัน -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../assets/app-config.js?v=20260926-favicon"></script>
-    <link rel="stylesheet" href="../assets/wnw-bento-theme.css?v=20261128-v2">
 
+    <!-- Self-Contained Minimal × Architectural Bento Grid CSS -->
     <style>
-        body { 
-            font-family: 'Noto Sans Thai', 'Prompt', sans-serif; 
+        :root {
+            --bg: #f6f5f1;
+            --surface: #ffffff;
+            --surface-soft: #f0eee8;
+            --ink: #111110;
+            --ink-2: #52504c;
+            --accent: #c87d20;
+            --line: rgba(17, 17, 16, 0.085);
+            --line-hover: rgba(17, 17, 16, 0.2);
+        }
+
+        html { scroll-behavior: smooth; font-size: 16px; transition: font-size 0.2s ease; }
+        html[data-font-scale="sm"] { font-size: 14.5px; }
+        html[data-font-scale="lg"] { font-size: 18px; }
+        html[data-read-mode="sepia"] body { background-color: #f3ead8 !important; color: #231b12 !important; }
+        html[data-read-mode="sepia"] .glass-card,
+        html[data-read-mode="sepia"] .bento-item:not(.bento-dark) { background: #fbf5e7 !important; border-color: rgba(146, 98, 42, 0.2) !important; }
+
+        body {
+            font-family: 'Noto Sans Thai', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             -webkit-tap-highlight-color: transparent;
-            background-color: #fbf9f5;
-            background-image:
-                radial-gradient(ellipse 65% 45% at 10% 0%, rgba(251, 146, 60, 0.08), transparent 65%),
-                radial-gradient(ellipse 55% 40% at 92% 10%, rgba(245, 158, 11, 0.07), transparent 60%);
-            color: #141210;
+            background-color: var(--bg);
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
         }
-        
-        /* WNW Brand Editorial Bento Surface */
-        .glass-card { 
-            background: #ffffff; 
-            border: 1px solid rgba(20, 18, 16, 0.08); 
-            box-shadow: 0 10px 30px -10px rgba(20, 18, 16, 0.08); 
-            position: relative; 
-            z-index: 10; 
+        .font-display { font-family: 'Prompt', 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif; letter-spacing: -0.02em; }
+        .font-num { font-family: 'Plus Jakarta Sans', 'Prompt', sans-serif; font-variant-numeric: tabular-nums; }
+        .lucide { width: 1em; height: 1em; }
+
+        /* Minimal Floating Navbar */
+        .nav-shell {
+            background: rgba(255, 255, 255, 0.94) !important;
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(17, 17, 16, 0.09) !important;
+            box-shadow: 0 10px 28px -16px rgba(17, 17, 16, 0.16);
+            color: #111110 !important;
         }
-        
+        .nav-item { color: #3f3d3a !important; }
+        .nav-item:hover { background: #f0eee8 !important; color: #111110 !important; }
+        .nav-lang-btn { color: #52504c !important; }
+        .nav-lang-btn.is-active { background: #111110 !important; color: #ffffff !important; }
+
+        /* Main Architectural Card Surface */
+        .glass-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            box-shadow: 0 14px 40px -22px rgba(17, 17, 16, 0.12);
+            position: relative;
+            z-index: 10;
+        }
+
         button, .cursor-pointer, .bento-item {
-            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.22s ease,
+                        border-color 0.22s ease,
+                        box-shadow 0.25s ease;
         }
-        button:active, .cursor-pointer:active {
-            transform: scale(0.97);
-        }
-        
-        /* Animations & Interactions */
-        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; } 
-        .custom-scroll::-webkit-scrollbar-track { background: transparent; } 
-        .custom-scroll::-webkit-scrollbar-thumb { background: #fdba74; border-radius: 10px; }
-        
-        .step-content { display: none; opacity: 0; animation: fadeScaleUp 0.4s ease-out forwards; }
+        button:active, .cursor-pointer:active { transform: scale(0.98); }
+
+        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(17, 17, 16, 0.2); border-radius: 999px; }
+
+        .step-content { display: none; opacity: 0; animation: fadeScaleUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
         .step-content.active { display: block; opacity: 1; }
-        
-        .input-pastel { 
-            background: #fffaf5; 
-            border: 2px solid #fed7aa; 
-            transition: all 0.3s ease; 
-            font-weight: 400; 
-            color: #431407;
-        }
-        .input-pastel:focus { 
-            background: #fff; 
-            border-color: #f97316; /* orange-500 */
-            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.15); 
-            outline: none; 
-            transform: translateY(-1px);
-        }
-        .input-pastel::placeholder { color: #fdba74; font-weight: 300; }
-        .input-error { border-color: #ef4444 !important; background-color: #fef2f2 !important; animation: shake 0.3s; }
-        .input-success { border-color: #10b981 !important; background-color: #f0fdf4 !important; }
 
-        @keyframes fadeScaleUp { from { opacity: 0; transform: scale(0.98) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        /* Minimal High-Contrast Inputs (16px minimum prevents iOS auto-zoom!) */
+        .input-pastel {
+            background: #f6f5f1;
+            border: 1.5px solid rgba(17, 17, 16, 0.12);
+            transition: all 0.22s ease;
+            font-weight: 500;
+            font-size: 16px;
+            color: #111110;
+        }
+        .input-pastel:focus {
+            background: #ffffff;
+            border-color: #111110;
+            box-shadow: 0 0 0 3px rgba(17, 17, 16, 0.08);
+            outline: none;
+        }
+        .input-pastel::placeholder { color: #8c8881; font-weight: 400; }
+        .input-error { border-color: #dc2626 !important; background-color: #fef2f2 !important; animation: shake 0.3s; }
+        .input-success { border-color: #059669 !important; background-color: #ecfdf5 !important; }
+
+        /* Harmonize Legacy Wizard Buttons to Obsidian × Gold Minimal Palette */
+        #admissionForm button.bg-orange-500 {
+            background-color: #111110 !important;
+            color: #ffffff !important;
+            box-shadow: 0 8px 20px -10px rgba(17, 17, 16, 0.45);
+        }
+        #admissionForm button.bg-orange-500:hover {
+            background-color: #b45309 !important;
+        }
+
+        @keyframes fadeScaleUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-        @keyframes floatBg { 0% { transform: translate(0, 0); } 100% { transform: translate(15px, 15px); } }
-
-        .float-shape { position: absolute; border-radius: 50%; filter: blur(60px); z-index: -1; opacity: 0.4; animation: floatBg 8s infinite alternate; }
 
         .file-drop-area {
-            border: 2px dashed #fed7aa;
-            transition: all 0.3s ease;
+            border: 1.5px dashed rgba(17, 17, 16, 0.2);
+            background: #faf9f6;
+            transition: all 0.25s ease;
         }
         .file-drop-area:hover, .file-drop-area.dragover {
-            border-color: #f97316;
-            background-color: #fff7ed;
+            border-color: #111110;
+            background-color: #f4f2ec;
         }
 
-        /* Bento Grid Specific */
+        /* Minimal Bento Grid (Step 1 Landing) */
         .bento-grid {
             display: grid;
             grid-template-columns: repeat(1, 1fr);
             gap: 1rem;
-            padding: 1rem;
         }
         @media (min-width: 768px) {
             .bento-grid {
                 grid-template-columns: repeat(3, 1fr);
-                grid-auto-rows: 160px;
+                grid-auto-rows: minmax(152px, auto);
             }
         }
         .bento-item {
-            border-radius: 2rem;
+            border-radius: 1.65rem;
             overflow: hidden;
             position: relative;
-            background: white;
-            border: 1px solid rgba(251, 146, 60, 0.2);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            background: #ffffff;
+            border: 1px solid var(--line);
+            box-shadow: 0 2px 10px -4px rgba(17, 17, 16, 0.05);
         }
         .bento-item:hover {
-            box-shadow: 0 10px 25px -5px rgba(249, 115, 22, 0.15);
+            border-color: var(--line-hover);
+            box-shadow: 0 18px 38px -22px rgba(17, 17, 16, 0.16);
             transform: translateY(-2px);
         }
-
-        /* Admin Table Styles */
-        .admin-table-container { max-height: 400px; overflow-y: auto; }
-        .admin-table th { position: sticky; top: 0; background-color: #f8fafc; z-index: 1; }
-
-        @media print { 
-            .no-print { display: none !important; } 
-            body { background: white; }
-            .glass-card { box-shadow: none; border: none; background: white; }
+        .bento-dark {
+            background: #141413 !important;
+            border-color: rgba(255, 255, 255, 0.09) !important;
+            color: #ffffff !important;
         }
+        .bento-warm {
+            background: linear-gradient(160deg, #ffffff 0%, #f9f5ec 100%);
+            border-color: rgba(180, 110, 24, 0.2);
+        }
+
+        /* Mobile Bottom Dock */
+        .mobile-dock {
+            padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border-top: 1px solid var(--line);
+        }
+        @media (max-width: 1023px) { body { padding-bottom: 76px; } }
+
+        @media print {
+            @page { size: A4 portrait; margin: 11mm 13mm; }
+            .no-print, header, nav, #mainContainer { display: none !important; }
+            body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; margin: 0 !important; }
+            #official-print-sheet { display: block !important; }
+        }
+
+        /* Official A4 Printable Application Form Styles */
+        #official-print-sheet {
+            display: none;
+            font-family: 'Noto Sans Thai', 'Sarabun', sans-serif;
+            color: #111110;
+            background: #ffffff;
+            width: 100%;
+            font-size: 12px;
+            line-height: 1.55;
+        }
+        .pf-box { border: 1px solid #292524; border-radius: 6px; padding: 8px 12px; margin-bottom: 10px; }
+        .pf-sec-title { font-family: 'Prompt', 'Noto Sans Thai', sans-serif; font-weight: 700; font-size: 12.5px; border-bottom: 1px solid #d6d3d1; padding-bottom: 3px; margin-bottom: 6px; color: #111110; }
+        .pf-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
+        .pf-label { color: #57534e; font-weight: 600; }
+        .pf-val { color: #000000; font-weight: 500; }
     </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-3 pt-8 md:p-6 md:pt-10 pb-20">
+<body class="min-h-screen overflow-x-hidden selection:bg-amber-200 selection:text-stone-950">
 
-    <div id="mainContainer" class="w-full max-w-4xl glass-card rounded-[2.5rem] relative overflow-hidden transition-all duration-500">
-        
-        <!-- Floating Avatar (Persists across steps after uploaded) -->
-        <div id="floatingAvatar" class="hidden absolute top-4 right-4 md:top-6 md:right-6 z-50 animate-fade-in no-print">
-            <div class="w-14 h-14 md:w-20 md:h-20 rounded-full border-4 border-white shadow-xl overflow-hidden bg-orange-100 flex items-center justify-center relative group">
-                <img id="avatarPreview" src="" class="w-full h-full object-cover">
-                <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition cursor-pointer" onclick="showStep('stepPhoto')">
-                    <i class="fas fa-pen text-white text-xs md:text-sm"></i>
+    <!-- ====================================================================== -->
+    <!-- UNIFIED MINIMAL FLOATING NAVBAR                                        -->
+    <!-- ====================================================================== -->
+    <header class="sticky top-3 z-[60] px-3 sm:px-6 pt-3 no-print">
+        <nav class="nav-shell max-w-5xl mx-auto rounded-full px-3 sm:px-4">
+            <div class="flex items-center justify-between h-14 sm:h-16 gap-2">
+                <a href="../index.html?lang=th" id="home-brand-link" class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-full bg-stone-900 border border-amber-400/35 flex items-center justify-center overflow-hidden shrink-0">
+                        <span class="font-num font-bold text-[11px] text-amber-300">WNW</span>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="font-display block text-sm font-semibold text-stone-900 leading-tight truncate" data-i18n="navBrand">โรงเรียนวัดหนองแวงวิทยา</span>
+                        <span class="block text-[10px] text-stone-500 truncate" data-i18n="navSub">Online Admission • รับสมัครเรียน</span>
+                    </div>
+                </a>
+
+                <div class="hidden lg:flex items-center gap-0.5 text-[13px] font-medium">
+                    <a href="../index.html?lang=th" class="home-nav-link nav-item px-3.5 py-2 rounded-full transition-colors" data-i18n="navHome">หน้าหลัก</a>
+                    <a href="../about/index.html" class="nav-item px-3.5 py-2 rounded-full transition-colors" data-i18n="navAbout">เกี่ยวกับ</a>
+                    <a href="../personnel/index.html" class="nav-item px-3.5 py-2 rounded-full transition-colors" data-i18n="navPeople">บุคลากร</a>
+                    <a href="../news/index.html" class="nav-item px-3.5 py-2 rounded-full transition-colors" data-i18n="navNews">ข่าวสาร</a>
+                    <a href="../alumni/index.html" class="nav-item px-3.5 py-2 rounded-full transition-colors" data-i18n="navAlumni">ทำเนียบรุ่น</a>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <!-- TH / EN Toggle -->
+                    <div class="inline-flex items-center bg-stone-100 border border-stone-200/80 rounded-full p-0.5 text-[11px] font-num font-bold">
+                        <button type="button" data-lang-switch="th" onclick="setAdmLang('th')" class="nav-lang-btn is-active px-2.5 py-1 rounded-full transition-all">TH</button>
+                        <button type="button" data-lang-switch="en" onclick="setAdmLang('en')" class="nav-lang-btn px-2.5 py-1 rounded-full transition-all">EN</button>
+                    </div>
+
+                    <!-- Quiet Font-Size Popover -->
+                    <div class="relative">
+                        <button type="button" id="nav-a11y-btn" onclick="toggleNavA11y()" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 border border-stone-200/80 text-stone-900 flex items-center justify-center font-display font-bold text-xs transition-colors" title="ขนาดตัวอักษร" aria-label="Font Size">ก+</button>
+                        <div id="nav-a11y-popover" class="hidden absolute right-0 top-full mt-2.5 w-60 bg-white text-stone-900 rounded-3xl border border-stone-200 shadow-2xl p-4 z-50">
+                            <p class="font-display font-semibold text-xs text-stone-900 mb-2" data-i18n="a11yFontLabel">ขนาดตัวอักษร</p>
+                            <div class="grid grid-cols-3 gap-1.5 mb-3">
+                                <button type="button" data-font-btn="sm" onclick="setFontScale('sm')" class="a11y-font-btn py-1.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700" data-i18n="fontSm">ก- เล็ก</button>
+                                <button type="button" data-font-btn="md" onclick="setFontScale('md')" class="a11y-font-btn py-1.5 rounded-xl border border-stone-900 bg-stone-900 text-white text-xs font-semibold" data-i18n="fontMd">ก ปกติ</button>
+                                <button type="button" data-font-btn="lg" onclick="setFontScale('lg')" class="a11y-font-btn py-1.5 rounded-xl border border-stone-200 text-sm font-semibold text-stone-700" data-i18n="fontLg">ก+ ใหญ่</button>
+                            </div>
+                            <p class="font-display font-semibold text-xs text-stone-900 mb-2" data-i18n="a11yModeLabel">โทนสีหน้าจอ</p>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" data-read-btn="light" onclick="setReadMode('light')" class="a11y-read-btn py-1.5 rounded-xl border border-stone-900 bg-stone-900 text-white text-xs font-semibold" data-i18n="modeLight">สว่างปกติ</button>
+                                <button type="button" data-read-btn="sepia" onclick="setReadMode('sepia')" class="a11y-read-btn py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs font-semibold" data-i18n="modeSepia">ถนอมสายตา</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="checkStatus()" class="inline-flex items-center gap-1.5 bg-stone-900 hover:bg-amber-600 text-white px-3.5 py-2 rounded-full text-xs font-semibold transition-colors">
+                        <i data-lucide="search" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline" data-i18n="btnCheckStatus">ตรวจสอบสถานะ</span>
+                    </button>
                 </div>
             </div>
-        </div>
+        </nav>
+    </header>
 
-        <!-- Progress Bar -->
-        <div class="bg-orange-100/50 h-2 w-full no-print" id="progressContainer">
-            <div id="progressBar" class="bg-gradient-to-r from-amber-400 to-orange-500 h-2 w-0 transition-all duration-500 ease-out rounded-r-full shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div>
-        </div>
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-6 sm:py-9">
+        <div id="mainContainer" class="w-full max-w-4xl mx-auto glass-card rounded-[2rem] relative overflow-hidden transition-all duration-500">
 
-        <form id="admissionForm" class="relative p-0">
-            
-            <!-- Step 1: Welcome Page (Bento Grid) -->
-            <div id="step1" class="step-content active p-0 md:p-4">
-                <div class="bento-grid">
-                    
-                    <!-- Main Hero (Spans 2 cols, 2 rows) -->
-                    <div class="bento-item md:col-span-2 md:row-span-2 bg-gradient-to-br from-orange-600 to-amber-600 text-white flex flex-col justify-center p-6 md:p-8 min-h-[340px] md:min-h-full group">
-                        <img id="admissionHeroImage" src="https://images.unsplash.com/photo-1540968221243-29f5d7044087?q=80&w=2070&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-30 transition-transform duration-[10s] group-hover:scale-110">
-                        <div class="absolute inset-0 bg-gradient-to-t from-orange-900/90 via-orange-900/40 to-transparent"></div>
-                        
-                        <div class="relative z-10">
-                            <span class="inline-block bg-white/20 text-white border border-white/30 px-3 py-1 rounded-full text-[10px] font-bold mb-3 backdrop-blur-sm tracking-wider uppercase">Admission 2569</span>
-                            <h1 id="admissionSchoolName" class="text-3xl md:text-5xl font-bold mb-2 leading-tight">โรงเรียนวัดหนองแวงวิทยา</h1>
-                            <p class="text-orange-200 font-medium text-sm md:text-base mb-1">โรงเรียนพระปริยัติธรรม แผนกสามัญศึกษา</p>
-                            <p class="text-white/80 font-light text-xs md:text-sm mb-6">"ความรู้คู่คุณธรรม นำพระพุทธศาสนา"</p>
-                            
-                            <button type="button" onclick="showStep('step2')" class="bg-white text-orange-600 hover:bg-orange-50 font-bold py-3.5 px-8 rounded-full shadow-lg transform transition active:scale-95 flex items-center justify-center gap-2 w-max">
-                                สมัครเรียน <i class="fas fa-arrow-right"></i>
-                            </button>
-                        </div>
+            <!-- Floating Avatar (Persists across steps after uploaded) -->
+            <div id="floatingAvatar" class="hidden absolute top-4 right-4 md:top-6 md:right-6 z-50 no-print">
+                <div class="w-14 h-14 md:w-16 md:h-16 rounded-full border-2 border-white shadow-xl overflow-hidden bg-stone-100 flex items-center justify-center relative group">
+                    <img id="avatarPreview" src="" class="w-full h-full object-cover" alt="รูปผู้สมัคร">
+                    <div class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition cursor-pointer" onclick="showStep('stepPhoto')">
+                        <i class="fas fa-pen text-white text-xs"></i>
                     </div>
-
-                    <!-- Logo Cell -->
-                    <div class="bento-item md:col-span-1 md:row-span-1 bg-white flex flex-col justify-center items-center text-center p-6 border-orange-100 shadow-sm hover:border-orange-300">
-                        <div class="w-24 h-24 md:w-28 md:h-28 flex items-center justify-center mb-2 overflow-hidden p-1">
-                            <img id="admissionSchoolLogo" src="https://img5.pic.in.th/file/secure-sv1/Screenshot_2026-03-05_230255-removebg-preview.png" alt="โลโก้โรงเรียน" class="w-full h-full object-contain drop-shadow-md hover:scale-110 transition-transform duration-300">
-                        </div>
-                    </div>
-
-                    <!-- Check Status Cell -->
-                    <div class="bento-item md:col-span-1 md:row-span-1 bg-white flex flex-col justify-center items-center p-6 border-orange-100 hover:border-orange-300 cursor-pointer" onclick="checkStatus()">
-                        <div class="w-12 h-12 bg-orange-100 text-orange-500 rounded-full flex items-center justify-center mb-3 text-xl">
-                            <i class="fas fa-search"></i>
-                        </div>
-                        <h3 class="text-slate-700 font-bold">ตรวจสอบสถานะ</h3>
-                        <p class="text-[10px] text-slate-400 mt-1">พิมพ์ใบสมัคร / เช็คผลสอบ</p>
-                    </div>
-
-                    <!-- Feature 1 -->
-                    <div class="bento-item md:col-span-1 md:row-span-1 bg-orange-500 text-white flex flex-col justify-center items-center p-6 text-center group">
-                        <i class="fas fa-book-reader text-3xl mb-2 opacity-80 group-hover:scale-110 transition"></i>
-                        <h3 class="font-bold text-sm">ปริยัติเข้มข้น</h3>
-                        <p class="text-[10px] text-orange-200 mt-1">ศึกษาพระธรรมวินัยและบาลี</p>
-                    </div>
-
-                    <!-- Feature 2 -->
-                    <div class="bento-item md:col-span-1 md:row-span-1 bg-amber-400 text-amber-900 flex flex-col justify-center items-center p-6 text-center group">
-                        <i class="fas fa-laptop-code text-3xl mb-2 opacity-80 group-hover:scale-110 transition"></i>
-                        <h3 class="font-bold text-sm">สามัญทันสมัย</h3>
-                        <p class="text-[10px] text-amber-800/80 mt-1">บูรณาการวิชาการยุคใหม่</p>
-                    </div>
-
-                    <!-- Feature 3 -->
-                    <div class="bento-item md:col-span-1 md:row-span-1 bg-white border-2 border-orange-100 flex flex-col justify-center items-center p-6 text-center group">
-                        <i class="fas fa-leaf text-3xl mb-2 text-orange-400 group-hover:scale-110 transition"></i>
-                        <h3 class="font-bold text-slate-700 text-sm">จริยวัตรงดงาม</h3>
-                        <p class="text-[10px] text-slate-500 mt-1">ขัดเกลาจิตใจตามวิถีพุทธ</p>
-                    </div>
-
-                    <!-- Contact Info -->
-                    <div class="bento-item md:col-span-3 bg-white border border-orange-100 p-6 flex flex-col md:flex-row items-center justify-between gap-4 text-left">
-                        <div class="flex items-center gap-4 flex-1 w-full">
-                            <div class="w-12 h-12 bg-orange-50 text-orange-500 rounded-full flex items-center justify-center text-xl flex-shrink-0"><i class="fas fa-map-marker-alt"></i></div>
-                            <div>
-                                <p class="font-bold text-slate-700 text-sm">ที่อยู่</p>
-                                <p id="admissionSchoolAddress" class="text-xs text-slate-500 leading-relaxed">593 ถ.กลางเมือง ต.ในเมือง อ.เมืองขอนแก่น จ.ขอนแก่น 40000</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-4 flex-1 w-full">
-                            <div class="w-12 h-12 bg-orange-50 text-orange-500 rounded-full flex items-center justify-center text-xl flex-shrink-0"><i class="fas fa-phone-alt"></i></div>
-                            <div>
-                                <p class="font-bold text-slate-700 text-sm">ติดต่อสอบถาม</p>
-                                <p id="admissionSchoolPhone" class="text-xs text-slate-500">โทร: 043-320-171</p>
-                                <p class="text-[10px] text-slate-400 mt-0.5">จ.-ศ. 08:00-16:00</p>
-                            </div>
-                        </div>
-                        <a id="admissionFacebookLink" href="https://www.facebook.com/profile.php?id=100063745052570" target="_blank" class="w-full md:w-auto bg-[#1877F2] hover:bg-blue-700 text-white px-6 py-3.5 rounded-xl flex items-center justify-center gap-2 transition font-bold text-sm shadow-md mt-2 md:mt-0">
-                            <i class="fab fa-facebook-square text-lg"></i> Facebook โรงเรียน
-                        </a>
-                    </div>
-
-                    <!-- Admin Access Button -->
-                    <div class="bento-item md:col-span-3 bg-slate-800 text-white flex justify-between items-center p-4 cursor-pointer hover:bg-slate-900 transition border-slate-700" onclick="window.location.href='./manager/'">
-                        <div class="flex items-center gap-3 pl-2">
-                            <i class="fas fa-user-shield text-xl text-slate-400"></i>
-                            <div class="text-left">
-                                <h3 class="font-bold text-sm">ระบบเจ้าหน้าที่รับสมัคร (Admin)</h3>
-                                <p class="text-[10px] text-slate-400">ตรวจใบสมัคร อนุมัติ ดูเอกสาร และพิมพ์ใบสมัคร</p>
-                            </div>
-                        </div>
-                        <i class="fas fa-chevron-right text-slate-500 hidden md:block pr-4"></i>
-                    </div>
-
-                    <a href="../" class="bento-item md:col-span-3 bg-white text-slate-600 flex justify-center items-center p-3 hover:text-orange-600 border-orange-100 text-xs font-bold no-print">
-                        <i class="fas fa-arrow-left mr-2"></i> กลับเว็บไซต์หลักของโรงเรียน
-                    </a>
-
                 </div>
             </div>
 
-            <!-- Step 2: Policy & PDPA -->
-            <div id="step2" class="step-content p-6 md:p-10">
-                <h2 class="text-2xl font-bold text-slate-800 mb-6 text-center">ระเบียบการรับสมัคร 📝</h2>
-                <div class="bg-orange-50/50 p-6 rounded-[2rem] border border-orange-100 h-80 overflow-y-auto custom-scroll mb-6 text-sm text-slate-700 space-y-4">
-                    <h3 class="font-bold text-orange-600 text-base"><i class="fas fa-info-circle"></i> คุณสมบัติผู้สมัคร</h3>
-                    <ul class="list-disc pl-5 space-y-2">
+            <!-- Minimal Slim Progress Bar + Dynamic Step Header -->
+            <div class="bg-stone-100 h-1.5 w-full no-print" id="progressContainer">
+                <div id="progressBar" class="bg-gradient-to-r from-stone-900 via-amber-600 to-amber-400 h-1.5 w-0 transition-all duration-500 ease-out rounded-r-full"></div>
+            </div>
+            <div id="wizard-step-bar" class="hidden no-print px-6 sm:px-8 pt-4 pb-2 border-b border-stone-100 flex items-center justify-between gap-2 text-xs">
+                <span id="wizard-step-label" class="font-display font-semibold text-stone-800">ขั้นตอนที่ 1</span>
+                <span id="wizard-step-count" class="font-num font-bold text-stone-400">1 / 9</span>
+            </div>
+
+            <form id="admissionForm" class="relative p-0">
+
+                <!-- Step 1: Minimal Architectural Bento Grid Welcome -->
+                <div id="step1" class="step-content active p-4 sm:p-6">
+                    <div class="bento-grid">
+
+                        <!-- Main Hero Bento (Spans 2 cols, 2 rows) -->
+                        <div class="bento-item bento-dark md:col-span-2 md:row-span-2 flex flex-col justify-between p-6 sm:p-8 min-h-[340px] md:min-h-[360px] group">
+                            <img id="admissionHeroImage" src="../assets/phra-mahathat-kaen-nakhon.jpg" alt="โรงเรียนวัดหนองแวงวิทยา" class="absolute inset-0 w-full h-full object-cover opacity-45 transition-transform duration-[10s] group-hover:scale-105" style="width:100%!important;height:100%!important;object-fit:cover!important;">
+                            <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/30 to-black/88 pointer-events-none"></div>
+
+                            <div class="relative z-10 flex items-center justify-between gap-2">
+                                <span class="inline-flex items-center gap-1.5 bg-stone-950/65 text-amber-300 border border-white/20 px-3 py-1 rounded-full text-[10px] font-num font-semibold backdrop-blur-md tracking-[0.18em] uppercase">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> ADMISSION 2569
+                                </span>
+                                <span class="text-[11px] font-medium text-white/80 bg-stone-950/55 px-3 py-1 rounded-full border border-white/15" data-i18n="tuitionFree">เรียนฟรี ไม่มีค่าเล่าเรียน</span>
+                            </div>
+
+                            <div class="relative z-10 mt-8">
+                                <h1 id="admissionSchoolName" class="font-display text-2xl sm:text-4xl font-semibold text-white leading-[1.15] tracking-tight">โรงเรียนวัดหนองแวงวิทยา</h1>
+                                <p class="text-amber-200 font-medium text-xs sm:text-sm mt-1.5" data-i18n="heroRole">โรงเรียนพระปริยัติธรรม แผนกสามัญศึกษา (ม.1 – ม.6)</p>
+                                <p class="text-white/80 font-light text-xs sm:text-sm mt-1 mb-6 max-w-md" data-i18n="heroMotto">"ความรู้คู่คุณธรรม นำพระพุทธศาสนา สู่มาตรฐานสากล"</p>
+
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    <button type="button" onclick="showStep('step2')" class="bg-white hover:bg-amber-50 text-stone-950 font-semibold py-3 px-6 rounded-full shadow-xl transition flex items-center gap-2 text-xs sm:text-sm">
+                                        <span data-i18n="ctaStartApply">เริ่มสมัครเรียนออนไลน์</span> <i class="fas fa-arrow-right text-xs"></i>
+                                    </button>
+                                    <button type="button" onclick="checkStatus()" class="bg-stone-950/65 hover:bg-stone-950/85 border border-white/30 text-white font-medium py-3 px-5 rounded-full backdrop-blur-md transition flex items-center gap-2 text-xs sm:text-sm">
+                                        <i class="fas fa-search text-xs text-amber-300"></i> <span data-i18n="btnCheckStatus">ตรวจสอบสถานะ</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Logo & Crest Cell -->
+                        <div class="bento-item bento-warm md:col-span-1 md:row-span-1 flex flex-col justify-center items-center text-center p-5">
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center mb-2 overflow-hidden p-1">
+                                <img id="admissionSchoolLogo" src="https://img5.pic.in.th/file/secure-sv1/Screenshot_2026-03-05_230255-removebg-preview.png" alt="โลโก้โรงเรียน" class="w-full h-full object-contain">
+                            </div>
+                            <p class="font-num text-[10px] font-semibold tracking-[0.18em] uppercase text-amber-800">WAT NONGWANG</p>
+                            <p class="text-[11px] text-stone-500 mt-0.5" data-i18n="royalMonastery">วัดหนองแวง พระอารามหลวง</p>
+                        </div>
+
+                        <!-- Check Status Cell -->
+                        <button type="button" class="bento-item md:col-span-1 md:row-span-1 flex flex-col justify-between p-5 text-left group cursor-pointer" onclick="checkStatus()">
+                            <div class="flex items-center justify-between w-full">
+                                <span class="w-10 h-10 bg-stone-100 group-hover:bg-stone-900 text-stone-800 group-hover:text-amber-300 rounded-2xl flex items-center justify-center transition-colors">
+                                    <i data-lucide="file-search" class="w-5 h-5"></i>
+                                </span>
+                                <i data-lucide="arrow-up-right" class="w-4 h-4 text-stone-400 group-hover:text-stone-900"></i>
+                            </div>
+                            <div class="mt-4">
+                                <h3 class="font-display text-stone-900 font-semibold text-sm sm:text-base" data-i18n="cardStatusTitle">ตรวจสอบสถานะใบสมัคร</h3>
+                                <p class="text-[11px] text-stone-500 mt-0.5" data-i18n="cardStatusSub">เช็คผลอนุมัติ / พิมพ์ใบสมัครด้วยเลข ปชช.</p>
+                            </div>
+                        </button>
+
+                        <!-- Feature 1 -->
+                        <div class="bento-item p-5 flex flex-col justify-between">
+                            <span class="w-9 h-9 rounded-xl bg-stone-100 text-amber-700 flex items-center justify-center"><i data-lucide="book-open" class="w-4 h-4"></i></span>
+                            <div class="mt-4">
+                                <h3 class="font-display font-semibold text-stone-900 text-sm" data-i18n="feat1Title">ปริยัติธรรมเข้มข้น</h3>
+                                <p class="text-[11px] text-stone-500 mt-0.5 leading-relaxed" data-i18n="feat1Sub">ศึกษาแผนกธรรม (นักธรรมตรี–เอก) และแผนกบาลีสนามหลวง</p>
+                            </div>
+                        </div>
+
+                        <!-- Feature 2 -->
+                        <div class="bento-item p-5 flex flex-col justify-between">
+                            <span class="w-9 h-9 rounded-xl bg-stone-100 text-stone-800 flex items-center justify-center"><i data-lucide="laptop" class="w-4 h-4"></i></span>
+                            <div class="mt-4">
+                                <h3 class="font-display font-semibold text-stone-900 text-sm" data-i18n="feat2Title">สามัญศึกษาทันสมัย</h3>
+                                <p class="text-[11px] text-stone-500 mt-0.5 leading-relaxed" data-i18n="feat2Sub">หลักสูตร ม.1–ม.6 บูรณาการวิชาการและเทคโนโลยีสู่รั้วมหาวิทยาลัย</p>
+                            </div>
+                        </div>
+
+                        <!-- Feature 3 -->
+                        <div class="bento-item bento-dark p-5 flex flex-col justify-between">
+                            <span class="w-9 h-9 rounded-xl bg-white/10 text-amber-300 flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
+                            <div class="mt-4">
+                                <h3 class="font-display font-semibold text-white text-sm" data-i18n="feat3Title">ทุนการศึกษา & ภัตตาหาร</h3>
+                                <p class="text-[11px] text-stone-300 mt-0.5 leading-relaxed" data-i18n="feat3Sub">สนับสนุนโอกาสทางการศึกษาและจริยวัตรงดงามตามวิถีพุทธ</p>
+                            </div>
+                        </div>
+
+                        <!-- Contact Info Bento Bar -->
+                        <div class="bento-item md:col-span-3 p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-left">
+                            <div class="flex items-start gap-3 flex-1">
+                                <span class="w-10 h-10 bg-stone-100 text-stone-700 rounded-2xl flex items-center justify-center shrink-0"><i data-lucide="map-pin" class="w-4 h-4 text-amber-700"></i></span>
+                                <div>
+                                    <p class="font-display font-semibold text-stone-900 text-xs" data-i18n="addrLabel">ที่อยู่โรงเรียน</p>
+                                    <p id="admissionSchoolAddress" class="text-xs text-stone-500 leading-relaxed mt-0.5">593 ถ.กลางเมือง ต.ในเมือง อ.เมืองขอนแก่น จ.ขอนแก่น 40000</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3 flex-1">
+                                <span class="w-10 h-10 bg-stone-100 text-stone-700 rounded-2xl flex items-center justify-center shrink-0"><i data-lucide="phone" class="w-4 h-4 text-amber-700"></i></span>
+                                <div>
+                                    <p class="font-display font-semibold text-stone-900 text-xs" data-i18n="phoneLabel">ติดต่อสอบถาม</p>
+                                    <p id="admissionSchoolPhone" class="text-xs text-stone-700 font-medium mt-0.5">โทร: 043-320-171</p>
+                                    <p class="text-[10px] text-stone-400">จ.–ศ. 08:00–16:00</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto shrink-0">
+                                <a id="admissionFacebookLink" href="https://www.facebook.com/profile.php?id=100063745052570" target="_blank" rel="noopener" class="flex-1 md:flex-none bg-stone-900 hover:bg-amber-600 text-white px-4 py-2.5 rounded-full inline-flex items-center justify-center gap-2 transition text-xs font-semibold">
+                                    <i class="fab fa-facebook"></i> Facebook
+                                </a>
+                                <a href="./manager/index.html" class="px-4 py-2.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition">
+                                    <i data-lucide="shield" class="w-3.5 h-3.5"></i> <span data-i18n="adminBtn">เจ้าหน้าที่</span>
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            <!-- Step 2: Policy & PDPA (Minimal Bento) -->
+            <div id="step2" class="step-content p-5 sm:p-8 md:p-10">
+                <div class="text-center mb-6">
+                    <p class="font-num text-[10px] font-semibold tracking-[0.2em] uppercase text-amber-700">REGULATIONS & PDPA</p>
+                    <h2 class="font-display text-2xl sm:text-3xl font-semibold text-stone-950 mt-1">ระเบียบการรับสมัคร</h2>
+                </div>
+
+                <div class="bg-[#f6f5f1] p-5 sm:p-6 rounded-[1.5rem] border border-stone-200/80 max-h-80 overflow-y-auto custom-scroll mb-5 text-sm text-stone-700 space-y-4">
+                    <h3 class="font-display font-semibold text-stone-950 text-sm flex items-center gap-2"><i class="fas fa-info-circle text-amber-600"></i> คุณสมบัติผู้สมัคร</h3>
+                    <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm leading-relaxed">
                         <li>เป็นเยาวชนชายที่ผ่านการบรรพชาเป็นสามเณรแล้ว หรือมีความตั้งใจที่จะบรรพชา</li>
-                        <li><strong>ระดับ ม.ต้น (ม.1 - ม.3):</strong> สำเร็จการศึกษาชั้นประถมศึกษาปีที่ 6 หรือเทียบเท่า</li>
-                        <li><strong>ระดับ ม.ปลาย (ม.4 - ม.6):</strong> สำเร็จการศึกษาชั้นมัธยมศึกษาปีที่ 3 หรือเทียบเท่า</li>
+                        <li><strong>ระดับ ม.ต้น (ม.1 – ม.3):</strong> สำเร็จการศึกษาชั้นประถมศึกษาปีที่ 6 หรือเทียบเท่า</li>
+                        <li><strong>ระดับ ม.ปลาย (ม.4 – ม.6):</strong> สำเร็จการศึกษาชั้นมัธยมศึกษาปีที่ 3 หรือเทียบเท่า</li>
                         <li>มีความประพฤติเรียบร้อย มีความศรัทธาในพระพุทธศาสนา และปฏิบัติตามกฎระเบียบของโรงเรียนและวัดได้</li>
                     </ul>
 
-                    <h3 class="font-bold text-orange-600 text-base mt-4"><i class="fas fa-file-alt"></i> เอกสารที่ต้องเตรียมอัปโหลด</h3>
-                    <ul class="list-disc pl-5 space-y-2">
+                    <h3 class="font-display font-semibold text-stone-950 text-sm flex items-center gap-2 pt-2 border-t border-stone-200/70"><i class="fas fa-file-alt text-amber-600"></i> เอกสารที่ต้องเตรียมอัปโหลด</h3>
+                    <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm leading-relaxed">
                         <li>รูปถ่ายหน้าตรง 1.5 นิ้ว ห่มจีวร หรือชุดนักเรียน (กรณีเตรียมบรรพชา) ถ่ายไม่เกิน 6 เดือน</li>
                         <li>สำเนาผลการเรียน (ปพ.1) หรือ ใบรับรองการเป็นนักเรียน (ปพ.7)</li>
                         <li>สำเนาใบสุทธิ (สำหรับผู้ที่บรรพชาแล้ว) หรือ สำเนาบัตรประจำตัวประชาชน</li>
-                        <li>สำเนาใบ ปพ.2</li>
-                        <li>สำเนาทะเบียนบ้าน</li>
+                        <li>สำเนาใบ ปพ.2 และสำเนาทะเบียนบ้าน</li>
                         <li>ใบประกาศนียบัตรนักธรรม (ถ้ามี)</li>
                     </ul>
 
-                    <div class="bg-amber-100/50 border border-amber-200 p-4 rounded-2xl mt-4">
-                        <strong class="text-amber-700"><i class="fas fa-exclamation-triangle"></i> คำเตือน</strong>
-                        <p class="text-amber-700 mt-1">ผู้สมัครต้องกรอกข้อมูลที่เป็นความจริงทุกประการ หากตรวจพบว่าข้อมูลหรือเอกสารเป็นเท็จ โรงเรียนขอสงวนสิทธิ์ในการยกเลิกการรับสมัครทันที</p>
+                    <div class="bg-white border border-amber-200 p-4 rounded-2xl">
+                        <strong class="text-amber-800 text-xs font-semibold flex items-center gap-1.5"><i class="fas fa-exclamation-triangle text-amber-600"></i> คำรับรองความถูกต้อง</strong>
+                        <p class="text-stone-600 text-xs mt-1 leading-relaxed">ผู้สมัครต้องกรอกข้อมูลที่เป็นความจริงทุกประการ หากตรวจพบว่าข้อมูลหรือเอกสารเป็นเท็จ โรงเรียนขอสงวนสิทธิ์ในการยกเลิกการรับสมัครทันที</p>
                     </div>
                 </div>
-                <!-- Updated PDPA Checkbox -->
-                <label class="flex items-start space-x-3 p-5 bg-white border-2 border-orange-100 rounded-2xl cursor-pointer hover:border-orange-400 transition shadow-sm">
-                    <input type="checkbox" id="pdpaCheck" class="w-5 h-5 text-orange-500 rounded focus:ring-orange-400 mt-0.5">
-                    <span class="text-slate-700 font-medium text-sm">ข้าพเจ้าขอยินยอมให้โรงเรียนวัดหนองแวงวิทยา เก็บรวบรวม ใช้ และประมวลผลข้อมูลส่วนบุคคลของข้าพเจ้า เพื่อการดำเนินการในระบบรับสมัครเรียน ตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA) และพระราชบัญญัติการศึกษา รวมถึงขอรับรองว่าข้อมูลที่จะกรอกเป็นความจริงทุกประการ</span>
+
+                <!-- PDPA Consent Bento Card -->
+                <label class="flex items-start gap-3.5 p-4 sm:p-5 bg-white border border-stone-200 rounded-2xl cursor-pointer hover:border-stone-900 transition">
+                    <input type="checkbox" id="pdpaCheck" class="w-5 h-5 accent-stone-900 rounded mt-0.5 shrink-0">
+                    <span class="text-stone-700 font-medium text-xs sm:text-sm leading-relaxed">ข้าพเจ้าขอยินยอมให้โรงเรียนวัดหนองแวงวิทยา เก็บรวบรวม ใช้ และประมวลผลข้อมูลส่วนบุคคลของข้าพเจ้า เพื่อการดำเนินการในระบบรับสมัครเรียน ตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA) รวมถึงขอรับรองว่าข้อมูลที่จะกรอกเป็นความจริงทุกประการ</span>
                 </label>
-                <div class="flex gap-4 mt-8">
-                    <button type="button" onclick="showStep('step1')" class="w-1/3 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-2xl py-4 font-bold transition">ย้อนกลับ</button>
-                    <button type="button" onclick="validateStep2()" class="w-2/3 bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 rounded-2xl shadow-lg transition transform hover:-translate-y-1">รับทราบและดำเนินการต่อ</button>
+
+                <div class="flex gap-3 mt-7">
+                    <button type="button" onclick="showStep('step1')" class="w-1/3 bg-stone-100 text-stone-700 hover:bg-stone-200 rounded-full py-3.5 font-semibold text-xs sm:text-sm transition">ย้อนกลับ</button>
+                    <button type="button" onclick="validateStep2()" class="w-2/3 bg-orange-500 text-white font-semibold py-3.5 rounded-full transition text-xs sm:text-sm">รับทราบและดำเนินการต่อ →</button>
                 </div>
             </div>
 
-            <!-- Step 3: Select Level -->
-            <div id="step3" class="step-content p-6 md:p-10 text-center">
-                <h2 class="text-2xl font-bold text-slate-800 mb-2">เลือกระดับชั้นที่ต้องการสมัคร 🎓</h2>
-                <p class="text-slate-500 text-sm mb-8">ปีการศึกษา 2569</p>
-                
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    
-                    <!-- Section: มัธยมศึกษาตอนต้น -->
+            <!-- Step 3: Select Level (Architectural Minimal Bento Cards) -->
+            <div id="step3" class="step-content p-5 sm:p-8 md:p-10 text-center">
+                <p class="font-num text-[10px] font-semibold tracking-[0.2em] uppercase text-amber-700">ADMISSION 2569</p>
+                <h2 class="font-display text-2xl sm:text-3xl font-semibold text-stone-950 mt-1 mb-7">เลือกระดับชั้นที่ต้องการสมัคร</h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-left">
+                    <!-- มัธยมศึกษาตอนต้น -->
                     <div class="space-y-3">
-                        <div class="flex items-center gap-2 mb-2">
-                            <i class="fas fa-seedling text-emerald-500"></i>
-                            <h3 class="font-bold text-slate-700 text-left">มัธยมศึกษาตอนต้น</h3>
-                        </div>
+                        <p class="font-display text-xs font-semibold text-stone-500 uppercase tracking-wider px-1">มัธยมศึกษาตอนต้น (Junior High)</p>
                         <label class="cursor-pointer group block">
                             <input type="radio" name="admissionLevel" value="m1" class="peer sr-only" onchange="selectLevel('m1', 'มัธยมศึกษาปีที่ 1')">
-                            <div class="bg-gradient-to-br from-orange-500 to-amber-500 border border-orange-600 p-6 rounded-[2rem] hover:shadow-xl peer-checked:ring-4 peer-checked:ring-orange-300 peer-checked:shadow-2xl transition-all text-white relative overflow-hidden flex items-center justify-between">
-                                <div class="relative z-10 flex items-center gap-4">
-                                    <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center text-3xl font-bold backdrop-blur-sm">1</div>
-                                    <div class="text-left">
-                                        <h3 class="font-bold text-xl">มัธยมศึกษาปีที่ 1</h3>
-                                        <p class="text-orange-100 text-sm">รับผู้จบ ป.6</p>
+                            <div class="bg-[#141413] border-2 border-stone-800 p-5 sm:p-6 rounded-[1.5rem] hover:border-amber-500 peer-checked:border-amber-400 peer-checked:ring-4 peer-checked:ring-amber-400/25 transition-all text-white relative overflow-hidden flex items-center justify-between">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-14 h-14 bg-white/10 border border-white/15 rounded-2xl flex items-center justify-center font-num text-2xl font-bold text-amber-300">1</div>
+                                    <div>
+                                        <h3 class="font-display font-semibold text-lg text-white">มัธยมศึกษาปีที่ 1</h3>
+                                        <p class="text-stone-400 text-xs mt-0.5">รับผู้สำเร็จการศึกษา ป.6</p>
                                     </div>
                                 </div>
-                                <i class="fas fa-check-circle text-3xl text-white opacity-0 peer-checked:opacity-100 transition relative z-10"></i>
-                                <i class="fas fa-award absolute -right-4 -bottom-4 text-7xl text-white opacity-10"></i>
+                                <i class="fas fa-check-circle text-2xl text-amber-400 opacity-0 peer-checked:opacity-100 transition"></i>
                             </div>
                         </label>
-                        
+
                         <div class="grid grid-cols-2 gap-3">
-                            <label class="cursor-pointer group h-full">
+                            <label class="cursor-pointer group">
                                 <input type="radio" name="admissionLevel" value="m2" class="peer sr-only" onchange="selectLevel('m2', 'มัธยมศึกษาปีที่ 2')">
-                                <div class="bg-white border-2 border-orange-100 p-4 rounded-2xl hover:border-orange-300 peer-checked:border-orange-500 peer-checked:bg-orange-50 transition-all text-center relative h-full flex flex-col items-center justify-center">
-                                    <span class="font-bold text-slate-700 text-lg group-hover:text-orange-600">ม.2</span>
-                                    <div class="absolute top-2 right-2 text-orange-500 opacity-0 peer-checked:opacity-100"><i class="fas fa-check-circle"></i></div>
+                                <div class="bg-[#f6f5f1] border-2 border-stone-200/80 p-4 rounded-2xl hover:border-stone-400 peer-checked:border-stone-900 peer-checked:bg-white transition-all text-center relative">
+                                    <span class="font-display font-semibold text-stone-900 text-base">ม.2</span>
+                                    <p class="text-[10px] text-stone-500 mt-0.5">เทียบโอน / ย้ายเข้า</p>
+                                    <i class="fas fa-check-circle text-stone-900 absolute top-2.5 right-2.5 opacity-0 peer-checked:opacity-100 transition"></i>
                                 </div>
                             </label>
-                            <label class="cursor-pointer group h-full">
+                            <label class="cursor-pointer group">
                                 <input type="radio" name="admissionLevel" value="m3" class="peer sr-only" onchange="selectLevel('m3', 'มัธยมศึกษาปีที่ 3')">
-                                <div class="bg-white border-2 border-orange-100 p-4 rounded-2xl hover:border-orange-300 peer-checked:border-orange-500 peer-checked:bg-orange-50 transition-all text-center relative h-full flex flex-col items-center justify-center">
-                                    <span class="font-bold text-slate-700 text-lg group-hover:text-orange-600">ม.3</span>
-                                    <div class="absolute top-2 right-2 text-orange-500 opacity-0 peer-checked:opacity-100"><i class="fas fa-check-circle"></i></div>
+                                <div class="bg-[#f6f5f1] border-2 border-stone-200/80 p-4 rounded-2xl hover:border-stone-400 peer-checked:border-stone-900 peer-checked:bg-white transition-all text-center relative">
+                                    <span class="font-display font-semibold text-stone-900 text-base">ม.3</span>
+                                    <p class="text-[10px] text-stone-500 mt-0.5">เทียบโอน / ย้ายเข้า</p>
+                                    <i class="fas fa-check-circle text-stone-900 absolute top-2.5 right-2.5 opacity-0 peer-checked:opacity-100 transition"></i>
                                 </div>
                             </label>
                         </div>
                     </div>
 
-                    <!-- Section: มัธยมศึกษาตอนปลาย -->
+                    <!-- มัธยมศึกษาตอนปลาย -->
                     <div class="space-y-3">
-                        <div class="flex items-center gap-2 mb-2">
-                            <i class="fas fa-tree text-emerald-600"></i>
-                            <h3 class="font-bold text-slate-700 text-left">มัธยมศึกษาตอนปลาย</h3>
-                        </div>
+                        <p class="font-display text-xs font-semibold text-stone-500 uppercase tracking-wider px-1">มัธยมศึกษาตอนปลาย (Senior High)</p>
                         <label class="cursor-pointer group block">
                             <input type="radio" name="admissionLevel" value="m4" class="peer sr-only" onchange="selectLevel('m4', 'มัธยมศึกษาปีที่ 4')">
-                            <div class="bg-gradient-to-br from-amber-500 to-yellow-500 border border-amber-600 p-6 rounded-[2rem] hover:shadow-xl peer-checked:ring-4 peer-checked:ring-amber-300 peer-checked:shadow-2xl transition-all text-white relative overflow-hidden flex items-center justify-between">
-                                <div class="relative z-10 flex items-center gap-4">
-                                    <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center text-3xl font-bold backdrop-blur-sm">4</div>
-                                    <div class="text-left">
-                                        <h3 class="font-bold text-xl">มัธยมศึกษาปีที่ 4</h3>
-                                        <p class="text-amber-100 text-sm">รับผู้จบ ม.3</p>
+                            <div class="bg-[#f9f5ec] border-2 border-amber-300/70 p-5 sm:p-6 rounded-[1.5rem] hover:border-amber-600 peer-checked:border-stone-900 peer-checked:ring-4 peer-checked:ring-stone-900/15 transition-all text-stone-950 relative overflow-hidden flex items-center justify-between">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-14 h-14 bg-stone-900 rounded-2xl flex items-center justify-center font-num text-2xl font-bold text-amber-300">4</div>
+                                    <div>
+                                        <h3 class="font-display font-semibold text-lg text-stone-950">มัธยมศึกษาปีที่ 4</h3>
+                                        <p class="text-stone-600 text-xs mt-0.5">รับผู้สำเร็จการศึกษา ม.3</p>
                                     </div>
                                 </div>
-                                <i class="fas fa-check-circle text-3xl text-white opacity-0 peer-checked:opacity-100 transition relative z-10"></i>
-                                <i class="fas fa-graduation-cap absolute -right-4 -bottom-4 text-7xl text-white opacity-10"></i>
+                                <i class="fas fa-check-circle text-2xl text-stone-900 opacity-0 peer-checked:opacity-100 transition"></i>
                             </div>
                         </label>
-                        
+
                         <div class="grid grid-cols-2 gap-3">
-                            <label class="cursor-pointer group h-full">
+                            <label class="cursor-pointer group">
                                 <input type="radio" name="admissionLevel" value="m5" class="peer sr-only" onchange="selectLevel('m5', 'มัธยมศึกษาปีที่ 5')">
-                                <div class="bg-white border-2 border-orange-100 p-4 rounded-2xl hover:border-orange-300 peer-checked:border-orange-500 peer-checked:bg-orange-50 transition-all text-center relative h-full flex flex-col items-center justify-center">
-                                    <span class="font-bold text-slate-700 text-lg group-hover:text-orange-600">ม.5</span>
-                                    <div class="absolute top-2 right-2 text-orange-500 opacity-0 peer-checked:opacity-100"><i class="fas fa-check-circle"></i></div>
+                                <div class="bg-[#f6f5f1] border-2 border-stone-200/80 p-4 rounded-2xl hover:border-stone-400 peer-checked:border-stone-900 peer-checked:bg-white transition-all text-center relative">
+                                    <span class="font-display font-semibold text-stone-900 text-base">ม.5</span>
+                                    <p class="text-[10px] text-stone-500 mt-0.5">เทียบโอน / ย้ายเข้า</p>
+                                    <i class="fas fa-check-circle text-stone-900 absolute top-2.5 right-2.5 opacity-0 peer-checked:opacity-100 transition"></i>
                                 </div>
                             </label>
-                            <label class="cursor-pointer group h-full">
+                            <label class="cursor-pointer group">
                                 <input type="radio" name="admissionLevel" value="m6" class="peer sr-only" onchange="selectLevel('m6', 'มัธยมศึกษาปีที่ 6')">
-                                <div class="bg-white border-2 border-orange-100 p-4 rounded-2xl hover:border-orange-300 peer-checked:border-orange-500 peer-checked:bg-orange-50 transition-all text-center relative h-full flex flex-col items-center justify-center">
-                                    <span class="font-bold text-slate-700 text-lg group-hover:text-orange-600">ม.6</span>
-                                    <div class="absolute top-2 right-2 text-orange-500 opacity-0 peer-checked:opacity-100"><i class="fas fa-check-circle"></i></div>
+                                <div class="bg-[#f6f5f1] border-2 border-stone-200/80 p-4 rounded-2xl hover:border-stone-400 peer-checked:border-stone-900 peer-checked:bg-white transition-all text-center relative">
+                                    <span class="font-display font-semibold text-stone-900 text-base">ม.6</span>
+                                    <p class="text-[10px] text-stone-500 mt-0.5">เทียบโอน / ย้ายเข้า</p>
+                                    <i class="fas fa-check-circle text-stone-900 absolute top-2.5 right-2.5 opacity-0 peer-checked:opacity-100 transition"></i>
                                 </div>
                             </label>
                         </div>
                     </div>
-
                 </div>
-                
-                <div class="flex gap-4 mt-10">
-                    <button type="button" onclick="showStep('step2')" class="w-1/3 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-2xl py-4 font-bold transition">ย้อนกลับ</button>
-                    <button type="button" onclick="validateStep3()" class="w-2/3 bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 rounded-2xl shadow-lg transition transform hover:-translate-y-1">อัปโหลดรูปถ่าย</button>
+
+                <div class="flex gap-3 mt-8">
+                    <button type="button" onclick="showStep('step2')" class="w-1/3 bg-stone-100 text-stone-700 hover:bg-stone-200 rounded-full py-3.5 font-semibold text-xs sm:text-sm transition">ย้อนกลับ</button>
+                    <button type="button" onclick="validateStep3()" class="w-2/3 bg-orange-500 text-white font-semibold py-3.5 rounded-full transition text-xs sm:text-sm">ถัดไป: อัปโหลดรูปถ่าย →</button>
                 </div>
             </div>
 
-            <!-- Step Photo: Upload Photo -->
-            <div id="stepPhoto" class="step-content p-6 md:p-10 text-center">
-                <h2 class="text-2xl font-bold text-slate-800 mb-2">อัปโหลดรูปถ่าย 📸</h2>
-                <p class="text-slate-500 text-sm mb-8">รูปถ่ายหน้าตรง ขนาด 1.5 นิ้ว ห่มจีวรหรือชุดนักเรียน (ไม่เกิน 6 เดือน)</p>
+            <!-- Step Photo: Upload Photo (Minimal) -->
+            <div id="stepPhoto" class="step-content p-5 sm:p-8 md:p-10 text-center">
+                <p class="font-num text-[10px] font-semibold tracking-[0.2em] uppercase text-amber-700">APPLICANT PHOTO</p>
+                <h2 class="font-display text-2xl sm:text-3xl font-semibold text-stone-950 mt-1 mb-1">อัปโหลดรูปถ่ายผู้สมัคร</h2>
+                <p class="text-stone-500 text-xs sm:text-sm mb-7">รูปถ่ายหน้าตรง ขนาด 1.5 นิ้ว ห่มจีวรหรือชุดนักเรียน (ถ่ายไม่เกิน 6 เดือน)</p>
 
-                <div class="bg-white p-6 md:p-8 rounded-[2rem] border border-orange-100 shadow-sm max-w-sm mx-auto">
-                    <div id="photoPreviewContainer" class="w-32 h-40 md:w-40 md:h-48 mx-auto mb-6 bg-slate-50 rounded-2xl border-2 border-dashed border-orange-200 flex flex-col items-center justify-center overflow-hidden relative">
-                        <img id="photoPreviewInStep" src="" class="w-full h-full object-cover hidden absolute inset-0 z-10">
-                        <i class="fas fa-user-circle text-5xl text-slate-300 mb-2 relative z-0"></i>
-                        <p class="text-xs text-slate-400 relative z-0">ยังไม่มีรูปถ่าย</p>
+                <div class="bg-[#f6f5f1] p-6 sm:p-8 rounded-[1.75rem] border border-stone-200/80 max-w-sm mx-auto">
+                    <div id="photoPreviewContainer" class="w-36 h-44 sm:w-40 sm:h-52 mx-auto mb-5 bg-white rounded-2xl border-2 border-dashed border-stone-300 flex flex-col items-center justify-center overflow-hidden relative">
+                        <img id="photoPreviewInStep" src="" alt="ตัวอย่างรูปถ่าย" class="w-full h-full object-cover hidden absolute inset-0 z-10">
+                        <i class="fas fa-user text-4xl text-stone-300 mb-2 relative z-0"></i>
+                        <p class="text-xs text-stone-400 relative z-0">ยังไม่ได้เลือกรูปถ่าย</p>
                     </div>
 
                     <div class="relative overflow-hidden w-full">
-                        <button type="button" class="w-full bg-orange-100 text-orange-700 hover:bg-orange-200 font-bold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2">
+                        <button type="button" class="w-full bg-white hover:bg-stone-900 hover:text-white text-stone-800 border border-stone-200 font-semibold py-3 px-4 rounded-full transition flex items-center justify-center gap-2 text-xs sm:text-sm shadow-xs">
                             <i class="fas fa-camera"></i> เลือกรูปถ่าย 1.5 นิ้ว
                         </button>
                         <input type="file" id="inputPhotoOnly" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="handlePhotoUpload(this)">
                     </div>
                 </div>
 
-                <div class="flex gap-4 mt-10">
-                    <button type="button" onclick="showStep('step3')" class="w-1/3 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-2xl py-4 font-bold transition">ย้อนกลับ</button>
-                    <button type="button" onclick="validateStepPhoto()" class="w-2/3 bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 rounded-2xl shadow-lg transition transform hover:-translate-y-1">ถัดไป</button>
+                <div class="flex gap-3 mt-8 max-w-sm mx-auto">
+                    <button type="button" onclick="showStep('step3')" class="w-1/3 bg-stone-100 text-stone-700 hover:bg-stone-200 rounded-full py-3.5 font-semibold text-xs sm:text-sm transition">ย้อนกลับ</button>
+                    <button type="button" onclick="validateStepPhoto()" class="w-2/3 bg-orange-500 text-white font-semibold py-3.5 rounded-full transition text-xs sm:text-sm">ถัดไป →</button>
                 </div>
             </div>
 
             <!-- Step Name: Minimal Name Input -->
-            <div id="stepName" class="step-content p-6 md:p-14 text-center">
-                <h2 class="text-3xl font-bold text-slate-800 mb-2">ยินดีต้อนรับ! 🙏</h2>
-                <p class="text-slate-500 mb-10">กรุณาระบุชื่อและนามสกุลของคุณ</p>
-                
-                <div class="max-w-sm mx-auto space-y-5 text-left">
+            <div id="stepName" class="step-content p-5 sm:p-8 md:p-12 text-center">
+                <p class="font-num text-[10px] font-semibold tracking-[0.2em] uppercase text-amber-700">APPLICANT NAME</p>
+                <h2 class="font-display text-2xl sm:text-3xl font-semibold text-stone-950 mt-1 mb-1">ระบุชื่อ–นามสกุล</h2>
+                <p class="text-stone-500 text-xs sm:text-sm mb-8">กรุณาเลือกคำนำหน้าและกรอกชื่อจริง–นามสกุลให้ถูกต้อง</p>
+
+                <div class="max-w-sm mx-auto space-y-3.5 text-left">
                     <div>
-                        <select id="inpTitle" class="input-pastel w-full p-4 rounded-2xl text-xl font-bold text-center appearance-none focus:outline-none cursor-pointer text-slate-700" required onchange="this.classList.remove('input-error')">
+                        <label class="block text-[11px] font-semibold text-stone-500 mb-1 pl-1">คำนำหน้าชื่อ</label>
+                        <select id="inpTitle" class="input-pastel w-full p-3.5 rounded-2xl text-base font-semibold cursor-pointer" required onchange="this.classList.remove('input-error')">
                             <option value="" disabled selected>-- เลือกคำนำหน้า --</option>
                             <option value="สามเณร">สามเณร</option>
                             <option value="พระภิกษุ">พระภิกษุ</option>
@@ -419,260 +571,251 @@
                         </select>
                     </div>
                     <div>
-                        <input type="text" id="inpFname" class="input-pastel w-full p-4 rounded-2xl text-xl font-bold text-center placeholder-slate-300 focus:placeholder-transparent" placeholder="ชื่อจริง (ไม่ต้องใส่คำนำหน้า)" required>
+                        <label class="block text-[11px] font-semibold text-stone-500 mb-1 pl-1">ชื่อจริง</label>
+                        <input type="text" id="inpFname" class="input-pastel w-full p-3.5 rounded-2xl text-base font-semibold" placeholder="ไม่ต้องใส่คำนำหน้า" required>
                     </div>
                     <div>
-                        <input type="text" id="inpLname" class="input-pastel w-full p-4 rounded-2xl text-xl font-bold text-center placeholder-slate-300 focus:placeholder-transparent" placeholder="นามสกุล" required>
+                        <label class="block text-[11px] font-semibold text-stone-500 mb-1 pl-1">นามสกุล</label>
+                        <input type="text" id="inpLname" class="input-pastel w-full p-3.5 rounded-2xl text-base font-semibold" placeholder="กรอกนามสกุล" required>
                     </div>
                 </div>
-                
-                <div class="flex gap-4 mt-12 max-w-sm mx-auto">
-                    <button type="button" onclick="showStep('stepPhoto')" class="w-1/3 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-2xl py-4 font-bold transition">ย้อนกลับ</button>
-                    <button type="button" onclick="validateStepName()" class="w-2/3 bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 rounded-2xl shadow-lg transition transform hover:-translate-y-1">ถัดไป</button>
+
+                <div class="flex gap-3 mt-9 max-w-sm mx-auto">
+                    <button type="button" onclick="showStep('stepPhoto')" class="w-1/3 bg-stone-100 text-stone-700 hover:bg-stone-200 rounded-full py-3.5 font-semibold text-xs sm:text-sm transition">ย้อนกลับ</button>
+                    <button type="button" onclick="validateStepName()" class="w-2/3 bg-orange-500 text-white font-semibold py-3.5 rounded-full transition text-xs sm:text-sm">ถัดไป →</button>
                 </div>
             </div>
 
-            <!-- Step Ordination Status -->
-            <div id="stepOrdination" class="step-content p-6 md:p-10 text-center">
-                <h2 class="text-3xl font-bold text-orange-600 mb-2" id="greetingName">สวัสดี ... 👋</h2>
-                <p class="text-slate-500 mb-8">ปัจจุบันคุณมีสถานภาพใด?</p>
-                
+            <!-- Step Ordination Status (Minimal Bento) -->
+            <div id="stepOrdination" class="step-content p-5 sm:p-8 md:p-10 text-center">
+                <p class="font-num text-[10px] font-semibold tracking-[0.2em] uppercase text-amber-700" id="greetingName">สวัสดี ...</p>
+                <h2 class="font-display text-2xl sm:text-3xl font-semibold text-stone-950 mt-1 mb-7">สถานภาพการบรรพชาในปัจจุบัน</h2>
+
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto">
                     <label class="cursor-pointer group h-full">
                         <input type="radio" name="ordinationStatus" value="ordained" class="peer sr-only" onchange="toggleOrdinationOptions()">
-                        <div class="bg-white border-2 border-orange-100 p-6 rounded-[2rem] hover:border-orange-300 peer-checked:border-orange-500 peer-checked:bg-orange-50 peer-checked:shadow-lg transition-all text-center relative h-full flex flex-col items-center justify-center gap-3">
-                            <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center text-3xl peer-checked:bg-orange-500 peer-checked:text-white transition-colors"><i class="fas fa-praying-hands"></i></div>
-                            <h3 class="font-bold text-slate-700 text-lg mt-1">บวชแล้ว</h3>
-                            <p class="text-xs text-slate-500">เป็นสามเณร หรือ พระภิกษุ</p>
-                            <div class="absolute top-4 right-4 text-orange-500 opacity-0 peer-checked:opacity-100 transition"><i class="fas fa-check-circle text-xl"></i></div>
+                        <div class="bg-[#f6f5f1] border-2 border-stone-200/80 p-6 rounded-[1.5rem] hover:border-stone-400 peer-checked:border-stone-900 peer-checked:bg-white peer-checked:shadow-md transition-all text-center relative h-full flex flex-col items-center justify-center gap-2.5">
+                            <div class="w-14 h-14 bg-white border border-stone-200 text-amber-700 rounded-2xl flex items-center justify-center text-2xl peer-checked:bg-stone-900 peer-checked:text-amber-300 transition-colors"><i class="fas fa-praying-hands"></i></div>
+                            <h3 class="font-display font-semibold text-stone-950 text-base mt-1">บวชแล้ว</h3>
+                            <p class="text-xs text-stone-500">เป็นสามเณร หรือ พระภิกษุ</p>
+                            <i class="fas fa-check-circle text-stone-900 text-lg absolute top-4 right-4 opacity-0 peer-checked:opacity-100 transition"></i>
                         </div>
                     </label>
                     <label class="cursor-pointer group h-full">
                         <input type="radio" name="ordinationStatus" value="not_ordained" class="peer sr-only" onchange="toggleOrdinationOptions()">
-                        <div class="bg-white border-2 border-orange-100 p-6 rounded-[2rem] hover:border-orange-300 peer-checked:border-orange-500 peer-checked:bg-orange-50 peer-checked:shadow-lg transition-all text-center relative h-full flex flex-col items-center justify-center gap-3">
-                            <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-3xl peer-checked:bg-orange-500 peer-checked:text-white transition-colors"><i class="fas fa-child"></i></div>
-                            <h3 class="font-bold text-slate-700 text-lg mt-1">ยังไม่ได้บวช</h3>
-                            <p class="text-xs text-slate-500">เป็นเด็กชาย หรือ นาย (เตรียมบรรพชา)</p>
-                            <div class="absolute top-4 right-4 text-orange-500 opacity-0 peer-checked:opacity-100 transition"><i class="fas fa-check-circle text-xl"></i></div>
+                        <div class="bg-[#f6f5f1] border-2 border-stone-200/80 p-6 rounded-[1.5rem] hover:border-stone-400 peer-checked:border-stone-900 peer-checked:bg-white peer-checked:shadow-md transition-all text-center relative h-full flex flex-col items-center justify-center gap-2.5">
+                            <div class="w-14 h-14 bg-white border border-stone-200 text-stone-700 rounded-2xl flex items-center justify-center text-2xl peer-checked:bg-stone-900 peer-checked:text-amber-300 transition-colors"><i class="fas fa-user-graduate"></i></div>
+                            <h3 class="font-display font-semibold text-stone-950 text-base mt-1">ยังไม่ได้บวช</h3>
+                            <p class="text-xs text-stone-500">เป็นเด็กชาย หรือ นาย (เตรียมบรรพชา)</p>
+                            <i class="fas fa-check-circle text-stone-900 text-lg absolute top-4 right-4 opacity-0 peer-checked:opacity-100 transition"></i>
                         </div>
                     </label>
                 </div>
-                
+
                 <!-- Ordained Additional Options -->
-                <div id="ordainedOptions" class="hidden mt-6 text-left max-w-2xl mx-auto p-5 bg-orange-50 rounded-2xl border border-orange-200 animate-fade-in">
-                    <label class="block text-sm font-bold text-orange-800 mb-3">ปัจจุบันพำนักอยู่ที่วัดใด? <span class="text-red-500">*</span></label>
-                    <div class="space-y-2">
-                        <label class="flex items-center space-x-3 cursor-pointer p-2 hover:bg-orange-100 rounded-lg transition">
-                            <input type="radio" name="templeResidence" value="วัดหนองแวง พระอารามหลวง" class="w-5 h-5 text-orange-500 focus:ring-orange-400" onchange="toggleTempleOther()">
-                            <span class="text-slate-700 font-medium">วัดหนองแวง พระอารามหลวง</span>
+                <div id="ordainedOptions" class="hidden mt-5 text-left max-w-2xl mx-auto p-5 bg-[#f9f5ec] rounded-2xl border border-amber-200/80">
+                    <label class="block text-xs sm:text-sm font-semibold text-stone-900 mb-3">ปัจจุบันพำนักอยู่ที่วัดใด? <span class="text-red-500">*</span></label>
+                    <div class="space-y-1.5">
+                        <label class="flex items-center space-x-3 cursor-pointer p-2.5 bg-white/80 hover:bg-white rounded-xl border border-stone-200/60 transition">
+                            <input type="radio" name="templeResidence" value="วัดหนองแวง พระอารามหลวง" class="w-4 h-4 accent-stone-900" onchange="toggleTempleOther()">
+                            <span class="text-stone-800 text-sm font-medium">วัดหนองแวง พระอารามหลวง</span>
                         </label>
-                        <label class="flex items-center space-x-3 cursor-pointer p-2 hover:bg-orange-100 rounded-lg transition">
-                            <input type="radio" name="templeResidence" value="วัดกลาง" class="w-5 h-5 text-orange-500 focus:ring-orange-400" onchange="toggleTempleOther()">
-                            <span class="text-slate-700 font-medium">วัดกลาง</span>
+                        <label class="flex items-center space-x-3 cursor-pointer p-2.5 bg-white/80 hover:bg-white rounded-xl border border-stone-200/60 transition">
+                            <input type="radio" name="templeResidence" value="วัดกลาง" class="w-4 h-4 accent-stone-900" onchange="toggleTempleOther()">
+                            <span class="text-stone-800 text-sm font-medium">วัดกลาง</span>
                         </label>
-                        <label class="flex items-center space-x-3 cursor-pointer p-2 hover:bg-orange-100 rounded-lg transition">
-                            <input type="radio" name="templeResidence" value="อื่นๆ" class="w-5 h-5 text-orange-500 focus:ring-orange-400" onchange="toggleTempleOther()">
-                            <span class="text-slate-700 font-medium">วัดอื่นๆ (โปรดระบุ)</span>
+                        <label class="flex items-center space-x-3 cursor-pointer p-2.5 bg-white/80 hover:bg-white rounded-xl border border-stone-200/60 transition">
+                            <input type="radio" name="templeResidence" value="อื่นๆ" class="w-4 h-4 accent-stone-900" onchange="toggleTempleOther()">
+                            <span class="text-stone-800 text-sm font-medium">วัดอื่นๆ (โปรดระบุ)</span>
                         </label>
                     </div>
-                    <div id="templeOtherContainer" class="hidden mt-2 pl-8">
-                        <input type="text" id="templeOtherInput" class="input-pastel w-full p-2.5 rounded-xl text-sm" placeholder="ระบุชื่อวัดที่พำนัก">
+                    <div id="templeOtherContainer" class="hidden mt-3">
+                        <input type="text" id="templeOtherInput" class="input-pastel w-full p-3 rounded-xl text-sm" placeholder="ระบุชื่อวัดที่พำนัก">
                     </div>
                 </div>
 
                 <!-- Not Ordained Additional Options -->
-                <div id="notOrdainedOptions" class="hidden mt-6 text-left max-w-2xl mx-auto p-5 bg-blue-50 rounded-2xl border border-blue-200 animate-fade-in">
-                    <label class="block text-sm font-bold text-blue-800 mb-3">ความประสงค์ในการบรรพชา? <span class="text-red-500">*</span></label>
-                    <div class="space-y-2">
-                        <label class="flex items-center space-x-3 cursor-pointer p-2 hover:bg-blue-100 rounded-lg transition">
-                            <input type="radio" name="ordinationIntention" value="ให้โรงเรียนจัดการบรรพชาให้ที่วัดหนองแวง" class="w-5 h-5 text-blue-500 focus:ring-blue-400">
-                            <span class="text-slate-700 font-medium text-sm">ประสงค์ให้โรงเรียนจัดการบรรพชาให้ (บวชที่วัดหนองแวง)</span>
+                <div id="notOrdainedOptions" class="hidden mt-5 text-left max-w-2xl mx-auto p-5 bg-[#f6f5f1] rounded-2xl border border-stone-200">
+                    <label class="block text-xs sm:text-sm font-semibold text-stone-900 mb-3">ความประสงค์ในการบรรพชา? <span class="text-red-500">*</span></label>
+                    <div class="space-y-1.5">
+                        <label class="flex items-center space-x-3 cursor-pointer p-2.5 bg-white rounded-xl border border-stone-200/60 transition">
+                            <input type="radio" name="ordinationIntention" value="ให้โรงเรียนจัดการบรรพชาให้ที่วัดหนองแวง" class="w-4 h-4 accent-stone-900">
+                            <span class="text-stone-800 font-medium text-xs sm:text-sm">ประสงค์ให้โรงเรียนจัดการบรรพชาให้ (บวชที่วัดหนองแวง)</span>
                         </label>
-                        <label class="flex items-center space-x-3 cursor-pointer p-2 hover:bg-blue-100 rounded-lg transition">
-                            <input type="radio" name="ordinationIntention" value="บวชมาจากวัดตามภูมิลำเนา" class="w-5 h-5 text-blue-500 focus:ring-blue-400">
-                            <span class="text-slate-700 font-medium text-sm">จะบรรพชามาจากวัดตามภูมิลำเนา</span>
+                        <label class="flex items-center space-x-3 cursor-pointer p-2.5 bg-white rounded-xl border border-stone-200/60 transition">
+                            <input type="radio" name="ordinationIntention" value="บวชมาจากวัดตามภูมิลำเนา" class="w-4 h-4 accent-stone-900">
+                            <span class="text-stone-800 font-medium text-xs sm:text-sm">จะบรรพชามาจากวัดตามภูมิลำเนา</span>
                         </label>
                     </div>
                 </div>
 
-                <div class="flex gap-4 mt-10 max-w-sm mx-auto">
-                    <button type="button" onclick="showStep('stepName')" class="w-1/3 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-2xl py-4 font-bold transition">ย้อนกลับ</button>
-                    <button type="button" onclick="validateStepOrdination()" class="w-2/3 bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 rounded-2xl shadow-lg transition transform hover:-translate-y-1">ถัดไป</button>
+                <div class="flex gap-3 mt-8 max-w-sm mx-auto">
+                    <button type="button" onclick="showStep('stepName')" class="w-1/3 bg-stone-100 text-stone-700 hover:bg-stone-200 rounded-full py-3.5 font-semibold text-xs sm:text-sm transition">ย้อนกลับ</button>
+                    <button type="button" onclick="validateStepOrdination()" class="w-2/3 bg-orange-500 text-white font-semibold py-3.5 rounded-full transition text-xs sm:text-sm">ถัดไป →</button>
                 </div>
             </div>
 
-            <!-- Step Plan: Select Study Plan -->
-            <div id="stepPlan" class="step-content p-6 md:p-10 text-center">
-                <h2 class="text-2xl font-bold text-orange-600 mb-2" id="greetingNamePlan">สวัสดี ... 👋</h2>
-                <h3 class="text-xl font-bold text-slate-800 mb-2">เลือกแผนการเรียน 📚</h3>
-                <p class="text-slate-500 text-sm mb-8" id="planSubtitle">สำหรับระดับชั้นมัธยมศึกษาตอนปลาย</p>
+            <!-- Step Plan: Select Study Plan (Minimal Bento) -->
+            <div id="stepPlan" class="step-content p-5 sm:p-8 md:p-10 text-center">
+                <p class="font-num text-[10px] font-semibold tracking-[0.2em] uppercase text-amber-700" id="greetingNamePlan">สวัสดี ...</p>
+                <h2 class="font-display text-2xl sm:text-3xl font-semibold text-stone-950 mt-1 mb-1">เลือกแผนการเรียน</h2>
+                <p class="text-stone-500 text-xs sm:text-sm mb-7" id="planSubtitle">สำหรับระดับชั้นมัธยมศึกษาตอนปลาย</p>
 
-                <div class="grid grid-cols-1 gap-3 text-left">
+                <div class="grid grid-cols-1 gap-3 text-left max-w-xl mx-auto">
                     <label class="cursor-pointer group">
                         <input type="radio" name="studyPlan" value="นักธรรม-บาลี" class="peer sr-only">
-                        <div class="bg-white border-2 border-orange-100 p-5 rounded-2xl hover:border-amber-400 peer-checked:border-orange-500 peer-checked:bg-orange-50 peer-checked:shadow-md transition flex items-center justify-between">
-                            <div class="flex items-center gap-4">
-                                <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-lg peer-checked:bg-orange-500 peer-checked:text-white"><i class="fas fa-book-open"></i></div>
+                        <div class="bg-[#f6f5f1] border-2 border-stone-200/80 p-4 sm:p-5 rounded-2xl hover:border-stone-400 peer-checked:border-stone-900 peer-checked:bg-white transition flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-11 h-11 rounded-xl bg-white border border-stone-200 text-amber-700 flex items-center justify-center shrink-0"><i class="fas fa-book-open"></i></div>
                                 <div>
-                                    <h3 class="font-bold text-slate-800">แผนการเรียน บาลี-นักธรรม (พระปริยัติธรรม)</h3>
-                                    <p class="text-xs text-slate-500">เน้นการศึกษาพระธรรมวินัย ภาษาบาลี และนักธรรม</p>
+                                    <h3 class="font-display font-semibold text-stone-950 text-sm sm:text-base">แผนการเรียน บาลี–นักธรรม (พระปริยัติธรรม)</h3>
+                                    <p class="text-xs text-stone-500 mt-0.5">เน้นการศึกษาพระธรรมวินัย ภาษาบาลี และนักธรรม</p>
                                 </div>
                             </div>
-                            <i class="fas fa-check-circle text-orange-500 opacity-0 peer-checked:opacity-100 text-xl"></i>
+                            <i class="fas fa-check-circle text-stone-900 opacity-0 peer-checked:opacity-100 text-lg shrink-0"></i>
                         </div>
                     </label>
                     <label class="cursor-pointer group">
                         <input type="radio" name="studyPlan" value="วิทย์-คณิต" class="peer sr-only">
-                        <div class="bg-white border-2 border-orange-100 p-5 rounded-2xl hover:border-amber-400 peer-checked:border-orange-500 peer-checked:bg-orange-50 peer-checked:shadow-md transition flex items-center justify-between">
-                            <div class="flex items-center gap-4">
-                                <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-lg peer-checked:bg-orange-500 peer-checked:text-white"><i class="fas fa-flask"></i></div>
+                        <div class="bg-[#f6f5f1] border-2 border-stone-200/80 p-4 sm:p-5 rounded-2xl hover:border-stone-400 peer-checked:border-stone-900 peer-checked:bg-white transition flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-11 h-11 rounded-xl bg-white border border-stone-200 text-stone-800 flex items-center justify-center shrink-0"><i class="fas fa-flask"></i></div>
                                 <div>
-                                    <h3 class="font-bold text-slate-800">แผนการเรียน วิทยาศาสตร์ - คณิตศาสตร์</h3>
-                                    <p class="text-xs text-slate-500">บูรณาการวิชาวิทยาศาสตร์และคณิตศาสตร์ควบคู่ปริยัติธรรม</p>
+                                    <h3 class="font-display font-semibold text-stone-950 text-sm sm:text-base">แผนการเรียน วิทยาศาสตร์ – คณิตศาสตร์</h3>
+                                    <p class="text-xs text-stone-500 mt-0.5">บูรณาการวิชาวิทยาศาสตร์และคณิตศาสตร์ควบคู่ปริยัติธรรม</p>
                                 </div>
                             </div>
-                            <i class="fas fa-check-circle text-orange-500 opacity-0 peer-checked:opacity-100 text-xl"></i>
+                            <i class="fas fa-check-circle text-stone-900 opacity-0 peer-checked:opacity-100 text-lg shrink-0"></i>
                         </div>
                     </label>
                     <label class="cursor-pointer group">
                         <input type="radio" name="studyPlan" value="ศิลป์-ทั่วไป" class="peer sr-only">
-                        <div class="bg-white border-2 border-orange-100 p-5 rounded-2xl hover:border-amber-400 peer-checked:border-orange-500 peer-checked:bg-orange-50 peer-checked:shadow-md transition flex items-center justify-between">
-                            <div class="flex items-center gap-4">
-                                <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg peer-checked:bg-orange-500 peer-checked:text-white"><i class="fas fa-globe-asia"></i></div>
+                        <div class="bg-[#f6f5f1] border-2 border-stone-200/80 p-4 sm:p-5 rounded-2xl hover:border-stone-400 peer-checked:border-stone-900 peer-checked:bg-white transition flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-11 h-11 rounded-xl bg-white border border-stone-200 text-stone-800 flex items-center justify-center shrink-0"><i class="fas fa-globe-asia"></i></div>
                                 <div>
-                                    <h3 class="font-bold text-slate-800">แผนการเรียน ทั่วไป (ศิลป์-สังคม)</h3>
-                                    <p class="text-xs text-slate-500">บูรณาการวิชาสังคมศึกษาและทักษะทั่วไปควบคู่ปริยัติธรรม</p>
+                                    <h3 class="font-display font-semibold text-stone-950 text-sm sm:text-base">แผนการเรียน ทั่วไป (ศิลป์–สังคม)</h3>
+                                    <p class="text-xs text-stone-500 mt-0.5">บูรณาการวิชาสังคมศึกษาและทักษะทั่วไปควบคู่ปริยัติธรรม</p>
                                 </div>
                             </div>
-                            <i class="fas fa-check-circle text-orange-500 opacity-0 peer-checked:opacity-100 text-xl"></i>
+                            <i class="fas fa-check-circle text-stone-900 opacity-0 peer-checked:opacity-100 text-lg shrink-0"></i>
                         </div>
                     </label>
                 </div>
 
-                <div class="flex gap-4 mt-8">
-                    <button type="button" onclick="showStep('stepOrdination')" class="w-1/3 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-2xl py-4 font-bold transition">ย้อนกลับ</button>
-                    <button type="button" onclick="validatePlan()" class="w-2/3 bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 rounded-2xl shadow-lg transition transform hover:-translate-y-1">ถัดไป</button>
+                <div class="flex gap-3 mt-8 max-w-xl mx-auto">
+                    <button type="button" onclick="showStep('stepOrdination')" class="w-1/3 bg-stone-100 text-stone-700 hover:bg-stone-200 rounded-full py-3.5 font-semibold text-xs sm:text-sm transition">ย้อนกลับ</button>
+                    <button type="button" onclick="validatePlan()" class="w-2/3 bg-orange-500 text-white font-semibold py-3.5 rounded-full transition text-xs sm:text-sm">ถัดไป →</button>
                 </div>
             </div>
 
-            <!-- Step 4: Personal Info -->
-            <div id="step4" class="step-content p-6 md:p-8"> 
-                <h2 class="text-2xl font-bold text-orange-600 mb-2 mt-4 md:mt-0" id="greetingNameInfo">สวัสดี ... 👋</h2>
-                <h3 class="text-xl font-bold text-slate-800 mb-6 flex items-center gap-3">
-                    กรอกข้อมูลส่วนตัว
-                </h3>
-                
-                <div class="bg-white p-5 md:p-6 rounded-[2rem] border border-orange-100 shadow-sm space-y-4">
-                    <!-- ประวัตินักเรียน -->
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-2">
-                        <h3 class="text-sm font-bold text-orange-700 bg-orange-50 inline-block px-3 py-1 rounded-lg"><i class="fas fa-user mr-1"></i> ประวัติผู้สมัคร</h3>
-                        <div class="text-right">
-                            <p class="text-xs text-slate-400">ชื่อ-นามสกุล</p>
-                            <p id="displayFullName" class="font-bold text-slate-700 text-sm"></p>
-                        </div>
-                    </div>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="flex gap-2 col-span-1 md:col-span-2">
-                            <label class="block text-xs font-bold text-slate-500 mb-1 w-full max-w-[120px] md:max-w-[160px]">คำนำหน้าชื่อ
-                                <select id="stuTitle" class="input-pastel w-full p-3.5 rounded-xl appearance-none mt-1 bg-slate-50" disabled>
-                                    <!-- Options injected dynamically via JS -->
-                                </select>
-                            </label>
-                            
-                            <div class="flex-1 hidden" id="chayaContainer">
-                                <label class="block text-xs font-bold text-slate-500 mb-1">ฉายา (ถ้ามี)</label>
-                                <input type="text" id="stuChaya" class="input-pastel w-full p-3.5 rounded-xl" placeholder="เช่น ญาณเมธี">
-                            </div>
+            <!-- Step 4: Personal Info (Minimal Bento Sections) -->
+            <div id="step4" class="step-content p-5 sm:p-8">
+                <p class="font-num text-[10px] font-semibold tracking-[0.2em] uppercase text-amber-700" id="greetingNameInfo">สวัสดี ...</p>
+                <h2 class="font-display text-2xl font-semibold text-stone-950 mt-1 mb-5">กรอกข้อมูลส่วนตัวและประวัติการศึกษา</h2>
+
+                <div class="space-y-5">
+                    <div class="bg-[#f6f5f1]/70 p-5 sm:p-6 rounded-[1.5rem] border border-stone-200/80 space-y-4">
+                        <div class="flex items-center justify-between border-b border-stone-200/70 pb-3">
+                            <h3 class="font-display text-xs font-semibold uppercase tracking-wider text-stone-900">1. ประวัติผู้สมัคร</h3>
+                            <p id="displayFullName" class="font-display font-semibold text-amber-800 text-xs sm:text-sm"></p>
                         </div>
 
-                        <div>
-                            <label class="block text-xs font-bold text-slate-500 mb-1">เลขประจำตัวประชาชน <span class="text-red-500">*</span></label>
-                            <div class="relative">
-                                <input type="text" id="stuIdCard" class="input-pastel w-full p-3.5 rounded-xl font-mono text-center tracking-widest" placeholder="13 หลัก" maxlength="13" required oninput="this.value = this.value.replace(/[^0-9]/g, ''); validateIDCardRealtime(this.value);">
-                                <div id="idCardStatus" class="absolute right-3 top-1/2 transform -translate-y-1/2 hidden"></div>
-                            </div>
-                            <p id="idCardErrorText" class="text-xs mt-1 hidden"></p>
-                        </div>
-                        <div class="flex gap-2">
-                            <div class="flex-1">
-                                <label class="block text-xs font-bold text-slate-500 mb-1">วัน/เดือน/ปีเกิด <span class="text-red-500">*</span></label>
-                                <input type="date" id="stuDob" class="input-pastel w-full p-3.5 rounded-xl text-slate-500" required onchange="calculateAge()">
-                            </div>
-                            <div class="w-1/3">
-                                <label class="block text-xs font-bold text-slate-500 mb-1">อายุ (ปี)</label>
-                                <input type="text" id="stuAge" class="input-pastel w-full p-3.5 rounded-xl bg-slate-50 text-center font-bold text-orange-600" readonly placeholder="-">
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-500 mb-1">เบอร์โทรศัพท์ติดต่อ <span class="text-red-500">*</span></label>
-                            <input type="tel" id="stuPhone" class="input-pastel w-full p-3.5 rounded-xl" placeholder="08xxxxxxxx" maxlength="12" oninput="formatPhone(this)" required>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-500 mb-1">อีเมล</label>
-                            <input type="email" id="stuEmail" class="input-pastel w-full p-3.5 rounded-xl" placeholder="Email (ถ้ามี)">
-                        </div>
-                        <div class="col-span-1 md:col-span-2">
-                            <label class="block text-xs font-bold text-slate-500 mb-1">ที่อยู่ตามทะเบียนบ้าน <span class="text-red-500">*</span></label>
-                            <textarea id="stuAddress" class="input-pastel w-full p-3.5 rounded-xl h-24" placeholder="บ้านเลขที่ หมู่ที่ ซอย ถนน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์" required></textarea>
-                        </div>
-                    </div>
-
-                    <div class="border-t border-slate-100 my-4"></div>
-
-                    <!-- ประวัติการศึกษา -->
-                    <div><h3 class="text-sm font-bold text-orange-700 bg-orange-50 inline-block px-3 py-1 rounded-lg mb-3"><i class="fas fa-graduation-cap mr-1"></i> ประวัติการศึกษา</h3></div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        
-                        <!-- Checkbox สำหรับ ม.4 ศิษย์เก่า -->
-                        <div id="nongwangAlumniContainer" class="hidden col-span-1 md:col-span-2 mb-2">
-                            <label class="flex items-center space-x-3 cursor-pointer p-4 bg-orange-50/50 rounded-xl border border-orange-200 hover:bg-orange-50 transition">
-                                <input type="checkbox" id="isNongwangAlumni" class="w-5 h-5 text-orange-500 rounded focus:ring-orange-400" onchange="toggleNongwangAlumni()">
-                                <span class="text-sm font-bold text-orange-800">สำเร็จการศึกษาชั้น ม.3 จากโรงเรียนวัดหนองแวงวิทยา</span>
-                            </label>
-                        </div>
-
-                        <div class="col-span-1 md:col-span-2">
-                            <label class="block text-xs font-bold text-slate-500 mb-1">จบการศึกษา/กำลังศึกษาจากโรงเรียน <span class="text-red-500">*</span></label>
-                            <input type="text" id="oldSchool" class="input-pastel w-full p-3.5 rounded-xl transition-colors" placeholder="ชื่อโรงเรียนเดิม" required>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-500 mb-1">จังหวัดของโรงเรียนเดิม <span class="text-red-500">*</span></label>
-                            <input type="text" id="oldProvince" class="input-pastel w-full p-3.5 rounded-xl transition-colors" placeholder="ระบุจังหวัด" required>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-500 mb-1">เกรดเฉลี่ยสะสม (GPAX) <span class="text-red-500">*</span></label>
-                            <input type="number" step="0.01" min="0" max="4.00" id="stuGpa" class="input-pastel w-full p-3.5 rounded-xl" placeholder="เช่น 3.50" required>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="flex gap-4 mt-8">
-                    <button type="button" onclick="goBackFromInfo()" class="w-1/3 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-2xl py-4 font-bold transition">ย้อนกลับ</button>
-                    <button type="button" onclick="validateStep4()" class="w-2/3 bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 rounded-2xl shadow-lg transition transform hover:-translate-y-1">หน้าถัดไป (ข้อมูลครอบครัว)</button>
-                </div>
-            </div>
-
-            <!-- NEW STEP: Family Info -->
-            <div id="stepFamily" class="step-content p-6 md:p-8">
-                <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-3 mt-4 md:mt-0">
-                    <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center text-orange-600 shadow-inner"><i class="fas fa-users text-xl"></i></div> ข้อมูลครอบครัว
-                </h2>
-
-                <div class="bg-white p-5 md:p-6 rounded-[2rem] border border-orange-100 shadow-sm space-y-6">
-                    
-                    <!-- ข้อมูลบิดา -->
-                    <div>
-                        <h3 class="text-sm font-bold text-orange-700 bg-orange-50 inline-block px-3 py-1 rounded-lg mb-3">ข้อมูลบิดา</h3>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div class="col-span-1 md:col-span-2 flex gap-2">
-                                <div class="flex-1">
-                                    <label class="block text-xs font-bold text-slate-500 mb-1">ชื่อ-นามสกุล บิดา <span class="text-red-500">*</span></label>
-                                    <input type="text" id="fatherName" class="input-pastel w-full p-3.5 rounded-xl" placeholder="ชื่อ นามสกุล" required>
+                            <div class="flex gap-3 col-span-1 md:col-span-2">
+                                <label class="block text-xs font-semibold text-stone-600 w-full max-w-[130px] sm:max-w-[160px]">คำนำหน้าชื่อ
+                                    <select id="stuTitle" class="input-pastel w-full p-3 rounded-xl appearance-none mt-1 bg-stone-100" disabled></select>
+                                </label>
+                                <div class="flex-1 hidden" id="chayaContainer">
+                                    <label class="block text-xs font-semibold text-stone-600 mb-1">ฉายา (ถ้ามี)</label>
+                                    <input type="text" id="stuChaya" class="input-pastel w-full p-3 rounded-xl" placeholder="เช่น ญาณเมธี">
                                 </div>
-                                <div class="w-1/3">
-                                    <label class="block text-xs font-bold text-slate-500 mb-1">สถานภาพ <span class="text-red-500">*</span></label>
-                                    <select id="fatherStatus" class="input-pastel w-full p-3.5 rounded-xl appearance-none" required>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-600 mb-1">เลขประจำตัวประชาชน <span class="text-red-500">*</span></label>
+                                <div class="relative">
+                                    <input type="text" id="stuIdCard" class="input-pastel w-full p-3 rounded-xl font-num text-center tracking-widest" placeholder="13 หลัก" maxlength="13" required oninput="this.value = this.value.replace(/[^0-9]/g, ''); validateIDCardRealtime(this.value);">
+                                    <div id="idCardStatus" class="absolute right-3 top-1/2 -translate-y-1/2 hidden"></div>
+                                </div>
+                                <p id="idCardErrorText" class="text-xs mt-1 hidden"></p>
+                            </div>
+
+                            <div class="flex gap-2.5">
+                                <div class="flex-1">
+                                    <label class="block text-xs font-semibold text-stone-600 mb-1">วัน/เดือน/ปีเกิด <span class="text-red-500">*</span></label>
+                                    <input type="date" id="stuDob" class="input-pastel w-full p-3 rounded-xl" required onchange="calculateAge()">
+                                </div>
+                                <div class="w-24">
+                                    <label class="block text-xs font-semibold text-stone-600 mb-1">อายุ (ปี)</label>
+                                    <input type="text" id="stuAge" class="input-pastel w-full p-3 rounded-xl bg-stone-100 text-center font-num font-bold text-stone-900" readonly placeholder="-">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-600 mb-1">เบอร์โทรศัพท์ติดต่อ <span class="text-red-500">*</span></label>
+                                <input type="tel" id="stuPhone" class="input-pastel w-full p-3 rounded-xl" placeholder="08x-xxx-xxxx" maxlength="12" oninput="formatPhone(this)" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-600 mb-1">อีเมล</label>
+                                <input type="email" id="stuEmail" class="input-pastel w-full p-3 rounded-xl" placeholder="Email (ถ้ามี)">
+                            </div>
+                            <div class="col-span-1 md:col-span-2">
+                                <label class="block text-xs font-semibold text-stone-600 mb-1">ที่อยู่ตามทะเบียนบ้าน <span class="text-red-500">*</span></label>
+                                <textarea id="stuAddress" class="input-pastel w-full p-3 rounded-xl h-24" placeholder="บ้านเลขที่ หมู่ที่ ซอย ถนน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#f6f5f1]/70 p-5 sm:p-6 rounded-[1.5rem] border border-stone-200/80 space-y-4">
+                        <h3 class="font-display text-xs font-semibold uppercase tracking-wider text-stone-900 border-b border-stone-200/70 pb-3">2. ประวัติการศึกษาเดิม</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div id="nongwangAlumniContainer" class="hidden col-span-1 md:col-span-2">
+                                <label class="flex items-center space-x-3 cursor-pointer p-3.5 bg-white rounded-xl border border-amber-300/80 hover:border-stone-900 transition">
+                                    <input type="checkbox" id="isNongwangAlumni" class="w-5 h-5 accent-stone-900 rounded" onchange="toggleNongwangAlumni()">
+                                    <span class="text-xs sm:text-sm font-semibold text-stone-900">สำเร็จการศึกษาชั้น ม.3 จากโรงเรียนวัดหนองแวงวิทยา</span>
+                                </label>
+                            </div>
+                            <div class="col-span-1 md:col-span-2">
+                                <label class="block text-xs font-semibold text-stone-600 mb-1">จบการศึกษา/กำลังศึกษาจากโรงเรียน <span class="text-red-500">*</span></label>
+                                <input type="text" id="oldSchool" class="input-pastel w-full p-3 rounded-xl" placeholder="ชื่อโรงเรียนเดิม" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-600 mb-1">จังหวัดของโรงเรียนเดิม <span class="text-red-500">*</span></label>
+                                <input type="text" id="oldProvince" class="input-pastel w-full p-3 rounded-xl" placeholder="ระบุจังหวัด" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-600 mb-1">เกรดเฉลี่ยสะสม (GPAX) <span class="text-red-500">*</span></label>
+                                <input type="number" step="0.01" min="0" max="4.00" id="stuGpa" class="input-pastel w-full p-3 rounded-xl" placeholder="เช่น 3.50" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-3 mt-7">
+                    <button type="button" onclick="goBackFromInfo()" class="w-1/3 bg-stone-100 text-stone-700 hover:bg-stone-200 rounded-full py-3.5 font-semibold text-xs sm:text-sm transition">ย้อนกลับ</button>
+                    <button type="button" onclick="validateStep4()" class="w-2/3 bg-orange-500 text-white font-semibold py-3.5 rounded-full transition text-xs sm:text-sm">ถัดไป: ข้อมูลครอบครัว →</button>
+                </div>
+            </div>
+
+            <!-- Step Family: Family & Guardian Info (Minimal Bento) -->
+            <div id="stepFamily" class="step-content p-5 sm:p-8">
+                <p class="font-num text-[10px] font-semibold tracking-[0.2em] uppercase text-amber-700">FAMILY & GUARDIAN</p>
+                <h2 class="font-display text-2xl font-semibold text-stone-950 mt-1 mb-5">ข้อมูลครอบครัวและผู้ปกครอง</h2>
+
+                <div class="space-y-4">
+                    <!-- ข้อมูลบิดา -->
+                    <div class="bg-[#f6f5f1]/70 p-5 rounded-[1.5rem] border border-stone-200/80 space-y-3.5">
+                        <h3 class="font-display text-xs font-semibold uppercase tracking-wider text-stone-900">ข้อมูลบิดา</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                            <div class="col-span-1 md:col-span-2 flex gap-2.5">
+                                <div class="flex-1">
+                                    <label class="block text-xs font-semibold text-stone-600 mb-1">ชื่อ–นามสกุล บิดา <span class="text-red-500">*</span></label>
+                                    <input type="text" id="fatherName" class="input-pastel w-full p-3 rounded-xl" placeholder="ชื่อ นามสกุล" required>
+                                </div>
+                                <div class="w-32 sm:w-40">
+                                    <label class="block text-xs font-semibold text-stone-600 mb-1">สถานภาพ <span class="text-red-500">*</span></label>
+                                    <select id="fatherStatus" class="input-pastel w-full p-3 rounded-xl appearance-none" required>
                                         <option value="">เลือก...</option>
                                         <option value="มีชีวิต">มีชีวิต</option>
                                         <option value="ถึงแก่กรรม">ถึงแก่กรรม</option>
@@ -680,30 +823,28 @@
                                 </div>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-500 mb-1">เลขประจำตัวประชาชนบิดา</label>
-                                <input type="text" id="fatherIdCard" class="input-pastel w-full p-3.5 rounded-xl" placeholder="13 หลัก (ถ้ามี)" maxlength="13" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                                <label class="block text-xs font-semibold text-stone-600 mb-1">เลขประจำตัวประชาชนบิดา</label>
+                                <input type="text" id="fatherIdCard" class="input-pastel w-full p-3 rounded-xl font-num" placeholder="13 หลัก (ถ้ามี)" maxlength="13" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-500 mb-1">อาชีพ</label>
-                                <input type="text" id="fatherOcc" class="input-pastel w-full p-3.5 rounded-xl" placeholder="เช่น เกษตรกร, ค้าขาย, รับจ้าง (ถ้ามี)">
+                                <label class="block text-xs font-semibold text-stone-600 mb-1">อาชีพ</label>
+                                <input type="text" id="fatherOcc" class="input-pastel w-full p-3 rounded-xl" placeholder="เช่น เกษตรกร, ค้าขาย (ถ้ามี)">
                             </div>
                         </div>
                     </div>
-
-                    <div class="border-t border-slate-100"></div>
 
                     <!-- ข้อมูลมารดา -->
-                    <div>
-                        <h3 class="text-sm font-bold text-orange-700 bg-orange-50 inline-block px-3 py-1 rounded-lg mb-3">ข้อมูลมารดา</h3>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div class="col-span-1 md:col-span-2 flex gap-2">
+                    <div class="bg-[#f6f5f1]/70 p-5 rounded-[1.5rem] border border-stone-200/80 space-y-3.5">
+                        <h3 class="font-display text-xs font-semibold uppercase tracking-wider text-stone-900">ข้อมูลมารดา</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                            <div class="col-span-1 md:col-span-2 flex gap-2.5">
                                 <div class="flex-1">
-                                    <label class="block text-xs font-bold text-slate-500 mb-1">ชื่อ-นามสกุล มารดา <span class="text-red-500">*</span></label>
-                                    <input type="text" id="motherName" class="input-pastel w-full p-3.5 rounded-xl" placeholder="ชื่อ นามสกุล" required>
+                                    <label class="block text-xs font-semibold text-stone-600 mb-1">ชื่อ–นามสกุล มารดา <span class="text-red-500">*</span></label>
+                                    <input type="text" id="motherName" class="input-pastel w-full p-3 rounded-xl" placeholder="ชื่อ นามสกุล" required>
                                 </div>
-                                <div class="w-1/3">
-                                    <label class="block text-xs font-bold text-slate-500 mb-1">สถานภาพ <span class="text-red-500">*</span></label>
-                                    <select id="motherStatus" class="input-pastel w-full p-3.5 rounded-xl appearance-none" required>
+                                <div class="w-32 sm:w-40">
+                                    <label class="block text-xs font-semibold text-stone-600 mb-1">สถานภาพ <span class="text-red-500">*</span></label>
+                                    <select id="motherStatus" class="input-pastel w-full p-3 rounded-xl appearance-none" required>
                                         <option value="">เลือก...</option>
                                         <option value="มีชีวิต">มีชีวิต</option>
                                         <option value="ถึงแก่กรรม">ถึงแก่กรรม</option>
@@ -711,25 +852,23 @@
                                 </div>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-500 mb-1">เลขประจำตัวประชาชนมารดา</label>
-                                <input type="text" id="motherIdCard" class="input-pastel w-full p-3.5 rounded-xl" placeholder="13 หลัก (ถ้ามี)" maxlength="13" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                                <label class="block text-xs font-semibold text-stone-600 mb-1">เลขประจำตัวประชาชนมารดา</label>
+                                <input type="text" id="motherIdCard" class="input-pastel w-full p-3 rounded-xl font-num" placeholder="13 หลัก (ถ้ามี)" maxlength="13" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-500 mb-1">อาชีพ</label>
-                                <input type="text" id="motherOcc" class="input-pastel w-full p-3.5 rounded-xl" placeholder="เช่น เกษตรกร, ค้าขาย, รับจ้าง (ถ้ามี)">
+                                <label class="block text-xs font-semibold text-stone-600 mb-1">อาชีพ</label>
+                                <input type="text" id="motherOcc" class="input-pastel w-full p-3 rounded-xl" placeholder="เช่น เกษตรกร, ค้าขาย (ถ้ามี)">
                             </div>
                         </div>
                     </div>
 
-                    <div class="border-t border-slate-100"></div>
-
-                    <!-- ข้อมูลครอบครัว & พี่น้อง -->
-                    <div>
-                        <h3 class="text-sm font-bold text-orange-700 bg-orange-50 inline-block px-3 py-1 rounded-lg mb-3">สถานภาพและการติดต่อ</h3>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- สถานภาพครอบครัว & พี่น้อง -->
+                    <div class="bg-[#f6f5f1]/70 p-5 rounded-[1.5rem] border border-stone-200/80 space-y-3.5">
+                        <h3 class="font-display text-xs font-semibold uppercase tracking-wider text-stone-900">สถานภาพครอบครัวและพี่น้อง</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                             <div>
-                                <label class="block text-xs font-bold text-slate-500 mb-1">สถานภาพบิดา-มารดา <span class="text-red-500">*</span></label>
-                                <select id="parentsStatus" class="input-pastel w-full p-3.5 rounded-xl appearance-none" required>
+                                <label class="block text-xs font-semibold text-stone-600 mb-1">สถานภาพบิดา–มารดา <span class="text-red-500">*</span></label>
+                                <select id="parentsStatus" class="input-pastel w-full p-3 rounded-xl appearance-none" required>
                                     <option value="">เลือกสถานภาพ...</option>
                                     <option value="อยู่ด้วยกัน">อยู่ด้วยกัน</option>
                                     <option value="แยกกันอยู่">แยกกันอยู่</option>
@@ -740,8 +879,8 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-500 mb-1">ผู้สมัครมีพี่น้องทั้งหมดกี่คน (ไม่รวมตัวผู้สมัคร) <span class="text-red-500">*</span></label>
-                                <select id="siblingCount" class="input-pastel w-full p-3.5 rounded-xl appearance-none" required onchange="generateSiblingInputs()">
+                                <label class="block text-xs font-semibold text-stone-600 mb-1">จำนวนพี่น้อง (ไม่รวมผู้สมัคร) <span class="text-red-500">*</span></label>
+                                <select id="siblingCount" class="input-pastel w-full p-3 rounded-xl appearance-none" required onchange="generateSiblingInputs()">
                                     <option value="0">ไม่มีพี่น้อง (เป็นลูกคนเดียว)</option>
                                     <option value="1">1 คน</option>
                                     <option value="2">2 คน</option>
@@ -750,22 +889,18 @@
                                     <option value="5">5 คนขึ้นไป</option>
                                 </select>
                             </div>
-                            <!-- Dynamic Sibling Inputs -->
-                            <div id="siblingInputsContainer" class="col-span-1 md:col-span-2 space-y-2 mt-2"></div>
-
+                            <div id="siblingInputsContainer" class="col-span-1 md:col-span-2 space-y-2"></div>
                         </div>
                     </div>
 
-                    <div class="border-t border-slate-100"></div>
-
-                    <!-- ข้อมูลผู้ปกครอง (สำหรับติดต่อ) -->
-                    <div>
-                        <h3 class="text-sm font-bold text-orange-700 bg-orange-50 inline-block px-3 py-1 rounded-lg mb-3">บุคคลที่สามารถติดต่อได้ (ผู้ปกครอง/พระอุปัชฌาย์)</h3>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div class="flex gap-2 col-span-1 md:col-span-2">
-                                <div class="w-1/3">
-                                    <label class="block text-xs font-bold text-slate-500 mb-1">คำนำหน้า <span class="text-red-500">*</span></label>
-                                    <select id="parentTitle" class="input-pastel w-full p-3.5 rounded-xl appearance-none" required>
+                    <!-- ผู้ปกครองที่ติดต่อได้ -->
+                    <div class="bg-[#f9f5ec] p-5 rounded-[1.5rem] border border-amber-200/70 space-y-3.5">
+                        <h3 class="font-display text-xs font-semibold uppercase tracking-wider text-amber-900">บุคคลที่สามารถติดต่อได้ (ผู้ปกครอง / พระอุปัชฌาย์)</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 col-span-1 md:col-span-2">
+                                <div>
+                                    <label class="block text-xs font-semibold text-stone-600 mb-1">คำนำหน้า <span class="text-red-500">*</span></label>
+                                    <select id="parentTitle" class="input-pastel w-full p-3 rounded-xl appearance-none" required>
                                         <option value="">เลือก...</option>
                                         <option value="พระครู">พระครู</option>
                                         <option value="พระอธิการ">พระอธิการ</option>
@@ -776,18 +911,18 @@
                                         <option value="นางสาว">นางสาว</option>
                                     </select>
                                 </div>
-                                <div class="flex-1">
-                                    <label class="block text-xs font-bold text-slate-500 mb-1">ชื่อจริง <span class="text-red-500">*</span></label>
-                                    <input type="text" id="parentFname" class="input-pastel w-full p-3.5 rounded-xl" placeholder="ชื่อ" required>
+                                <div>
+                                    <label class="block text-xs font-semibold text-stone-600 mb-1">ชื่อจริง <span class="text-red-500">*</span></label>
+                                    <input type="text" id="parentFname" class="input-pastel w-full p-3 rounded-xl" placeholder="ชื่อ" required>
                                 </div>
-                                <div class="flex-1">
-                                    <label class="block text-xs font-bold text-slate-500 mb-1">นามสกุล <span class="text-red-500">*</span></label>
-                                    <input type="text" id="parentLname" class="input-pastel w-full p-3.5 rounded-xl" placeholder="นามสกุล" required>
+                                <div>
+                                    <label class="block text-xs font-semibold text-stone-600 mb-1">นามสกุล <span class="text-red-500">*</span></label>
+                                    <input type="text" id="parentLname" class="input-pastel w-full p-3 rounded-xl" placeholder="นามสกุล" required>
                                 </div>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-500 mb-1">ความสัมพันธ์ <span class="text-red-500">*</span></label>
-                                <select id="parentRelation" class="input-pastel w-full p-3.5 rounded-xl appearance-none" required>
+                                <label class="block text-xs font-semibold text-stone-600 mb-1">ความสัมพันธ์ <span class="text-red-500">*</span></label>
+                                <select id="parentRelation" class="input-pastel w-full p-3 rounded-xl appearance-none" required>
                                     <option value="">เลือกความสัมพันธ์...</option>
                                     <option value="พระอุปัชฌาย์">พระอุปัชฌาย์ / เจ้าอาวาส</option>
                                     <option value="พระอาจารย์/พระพี่เลี้ยง">พระอาจารย์ / พระพี่เลี้ยง</option>
@@ -798,235 +933,504 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-500 mb-1">เบอร์โทรศัพท์ติดต่อ <span class="text-red-500">*</span></label>
-                                <input type="tel" id="parentPhone" class="input-pastel w-full p-3.5 rounded-xl" placeholder="เบอร์โทรศัพท์ *" maxlength="12" oninput="formatPhone(this)" required>
+                                <label class="block text-xs font-semibold text-stone-600 mb-1">เบอร์โทรศัพท์ติดต่อ <span class="text-red-500">*</span></label>
+                                <input type="tel" id="parentPhone" class="input-pastel w-full p-3 rounded-xl" placeholder="08x-xxx-xxxx" maxlength="12" oninput="formatPhone(this)" required>
                             </div>
                         </div>
                     </div>
-
                 </div>
 
-                <div class="flex gap-4 mt-8">
-                    <button type="button" onclick="showStep('step4')" class="w-1/3 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-2xl py-4 font-bold transition">ย้อนกลับ</button>
-                    <button type="button" onclick="validateStepFamily()" class="w-2/3 bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 rounded-2xl shadow-lg transition transform hover:-translate-y-1">อัปโหลดเอกสาร</button>
+                <div class="flex gap-3 mt-7">
+                    <button type="button" onclick="showStep('step4')" class="w-1/3 bg-stone-100 text-stone-700 hover:bg-stone-200 rounded-full py-3.5 font-semibold text-xs sm:text-sm transition">ย้อนกลับ</button>
+                    <button type="button" onclick="validateStepFamily()" class="w-2/3 bg-orange-500 text-white font-semibold py-3.5 rounded-full transition text-xs sm:text-sm">ถัดไป: อัปโหลดเอกสาร →</button>
                 </div>
             </div>
 
-            <!-- Step 5: Document Upload -->
-            <div id="step5" class="step-content p-6 md:p-8">
-                <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-3 mt-4 md:mt-0">
-                    <div class="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center text-amber-600 shadow-inner"><i class="fas fa-file-upload text-xl"></i></div> อัปโหลดหลักฐานเพิ่มเติม
-                </h2>
-                <p class="text-sm text-amber-800 mb-6 bg-amber-50 p-4 rounded-2xl border border-amber-200"><i class="fas fa-info-circle text-amber-500 mr-1"></i> กรุณาแนบไฟล์ภาพ (JPG, PNG) หรือ PDF ขนาดไม่เกินไฟล์ละ 5MB</p>
+            <!-- Step 5: Document Upload (Minimal Bento Upload Tiles) -->
+            <div id="step5" class="step-content p-5 sm:p-8">
+                <p class="font-num text-[10px] font-semibold tracking-[0.2em] uppercase text-amber-700">DOCUMENTS</p>
+                <h2 class="font-display text-2xl font-semibold text-stone-950 mt-1 mb-2">อัปโหลดหลักฐานประกอบการสมัคร</h2>
+                <p class="text-xs sm:text-sm text-stone-600 mb-6 bg-[#f6f5f1] px-4 py-3 rounded-2xl border border-stone-200/80"><i class="fas fa-info-circle text-amber-600 mr-1.5"></i> รองรับไฟล์ภาพ (JPG, PNG) หรือ PDF ขนาดไม่เกินไฟล์ละ 5MB</p>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <!-- Transcript 1 -->
-                    <div class="bg-white p-4 rounded-[2rem] border border-orange-100 shadow-sm flex flex-col">
-                        <label class="block text-sm font-bold text-slate-700 mb-3 text-center">1. ผลการเรียน <span class="text-red-500">*</span><br><span class="text-[10px] font-normal text-slate-400">(ปพ.1 หรือ ปพ.7)</span></label>
-                        <div class="file-drop-area flex-1 rounded-2xl p-4 text-center cursor-pointer relative flex flex-col justify-center items-center">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="bg-white p-4 rounded-3xl border border-stone-200/80 flex flex-col">
+                        <label class="block text-xs sm:text-sm font-semibold text-stone-900 mb-3 text-center">1. ผลการเรียน <span class="text-red-500">*</span><br><span class="text-[11px] font-normal text-stone-400">(ปพ.1 หรือ ปพ.7)</span></label>
+                        <div class="file-drop-area flex-1 rounded-2xl p-4 text-center cursor-pointer relative flex flex-col justify-center items-center min-h-[115px]">
                             <input type="file" id="fileTranscript" accept="image/*,.pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onchange="updateFileName(this, 'nameTranscript')" required>
-                            <div class="w-12 h-12 bg-orange-50 rounded-full flex items-center justify-center mb-2"><i class="fas fa-file-invoice text-xl text-orange-400"></i></div>
-                            <p id="nameTranscript" class="text-xs text-slate-500">คลิกหรือลากไฟล์มาวาง</p>
+                            <div class="w-10 h-10 bg-white border border-stone-200 rounded-xl flex items-center justify-center mb-2 text-stone-700"><i class="fas fa-file-invoice"></i></div>
+                            <p id="nameTranscript" class="text-xs text-stone-500">แตะเพื่อเลือกไฟล์</p>
                         </div>
                     </div>
 
-                    <!-- P.P. 2 -->
-                    <div class="bg-white p-4 rounded-[2rem] border border-orange-100 shadow-sm flex flex-col">
-                        <label class="block text-sm font-bold text-slate-700 mb-3 text-center">2. สำเนาใบ ปพ.2 <span class="text-red-500">*</span><br><span class="text-[10px] font-normal text-slate-400">(ใบประกาศนียบัตร)</span></label>
-                        <div class="file-drop-area flex-1 rounded-2xl p-4 text-center cursor-pointer relative flex flex-col justify-center items-center">
+                    <div class="bg-white p-4 rounded-3xl border border-stone-200/80 flex flex-col">
+                        <label class="block text-xs sm:text-sm font-semibold text-stone-900 mb-3 text-center">2. สำเนาใบ ปพ.2 <span class="text-red-500">*</span><br><span class="text-[11px] font-normal text-stone-400">(ใบประกาศนียบัตร)</span></label>
+                        <div class="file-drop-area flex-1 rounded-2xl p-4 text-center cursor-pointer relative flex flex-col justify-center items-center min-h-[115px]">
                             <input type="file" id="filePorPor2" accept="image/*,.pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onchange="updateFileName(this, 'namePorPor2')" required>
-                            <div class="w-12 h-12 bg-orange-50 rounded-full flex items-center justify-center mb-2"><i class="fas fa-certificate text-xl text-orange-400"></i></div>
-                            <p id="namePorPor2" class="text-xs text-slate-500">คลิกหรือลากไฟล์มาวาง</p>
+                            <div class="w-10 h-10 bg-white border border-stone-200 rounded-xl flex items-center justify-center mb-2 text-stone-700"><i class="fas fa-certificate"></i></div>
+                            <p id="namePorPor2" class="text-xs text-stone-500">แตะเพื่อเลือกไฟล์</p>
                         </div>
                     </div>
 
-                    <!-- House Registration -->
-                    <div class="bg-white p-4 rounded-[2rem] border border-orange-100 shadow-sm flex flex-col">
-                        <label class="block text-sm font-bold text-slate-700 mb-3 text-center">3. สำเนาทะเบียนบ้าน <span class="text-red-500">*</span><br><span class="text-[10px] font-normal text-slate-400">(หน้าที่มีชื่อนักเรียน)</span></label>
-                        <div class="file-drop-area flex-1 rounded-2xl p-4 text-center cursor-pointer relative flex flex-col justify-center items-center">
+                    <div class="bg-white p-4 rounded-3xl border border-stone-200/80 flex flex-col">
+                        <label class="block text-xs sm:text-sm font-semibold text-stone-900 mb-3 text-center">3. สำเนาทะเบียนบ้าน <span class="text-red-500">*</span><br><span class="text-[11px] font-normal text-stone-400">(หน้าที่มีชื่อผู้สมัคร)</span></label>
+                        <div class="file-drop-area flex-1 rounded-2xl p-4 text-center cursor-pointer relative flex flex-col justify-center items-center min-h-[115px]">
                             <input type="file" id="fileHouseReg" accept="image/*,.pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onchange="updateFileName(this, 'nameHouseReg')" required>
-                            <div class="w-12 h-12 bg-orange-50 rounded-full flex items-center justify-center mb-2"><i class="fas fa-home text-xl text-orange-400"></i></div>
-                            <p id="nameHouseReg" class="text-xs text-slate-500">คลิกหรือลากไฟล์มาวาง</p>
+                            <div class="w-10 h-10 bg-white border border-stone-200 rounded-xl flex items-center justify-center mb-2 text-stone-700"><i class="fas fa-home"></i></div>
+                            <p id="nameHouseReg" class="text-xs text-stone-500">แตะเพื่อเลือกไฟล์</p>
                         </div>
                     </div>
 
-                    <!-- ID Card / Monk ID -->
-                    <div class="bg-white p-4 rounded-[2rem] border border-orange-100 shadow-sm flex flex-col">
-                        <label class="block text-sm font-bold text-slate-700 mb-3 text-center">4. เอกสารยืนยันตัวตน <span class="text-red-500">*</span><br><span class="text-[10px] font-normal text-slate-400">(ใบสุทธิ/บัตรประชาชน)</span></label>
-                        <div class="file-drop-area flex-1 rounded-2xl p-4 text-center cursor-pointer relative flex flex-col justify-center items-center">
+                    <div class="bg-white p-4 rounded-3xl border border-stone-200/80 flex flex-col">
+                        <label class="block text-xs sm:text-sm font-semibold text-stone-900 mb-3 text-center">4. เอกสารยืนยันตัวตน <span class="text-red-500">*</span><br><span class="text-[11px] font-normal text-stone-400">(ใบสุทธิ / บัตรประชาชน)</span></label>
+                        <div class="file-drop-area flex-1 rounded-2xl p-4 text-center cursor-pointer relative flex flex-col justify-center items-center min-h-[115px]">
                             <input type="file" id="fileIdCard" accept="image/*,.pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onchange="updateFileName(this, 'nameIdCard')" required>
-                            <div class="w-12 h-12 bg-orange-50 rounded-full flex items-center justify-center mb-2"><i class="fas fa-id-card text-xl text-orange-400"></i></div>
-                            <p id="nameIdCard" class="text-xs text-slate-500">คลิกหรือลากไฟล์มาวาง</p>
+                            <div class="w-10 h-10 bg-white border border-stone-200 rounded-xl flex items-center justify-center mb-2 text-stone-700"><i class="fas fa-id-card"></i></div>
+                            <p id="nameIdCard" class="text-xs text-stone-500">แตะเพื่อเลือกไฟล์</p>
                         </div>
                     </div>
 
-                    <!-- Dhamma Certificate (Optional) -->
-                    <div class="bg-white p-4 rounded-[2rem] border border-orange-100 shadow-sm flex flex-col lg:col-span-2">
-                        <label class="block text-sm font-bold text-slate-700 mb-3 text-center">5. ใบประกาศนียบัตรนักธรรม <span class="text-slate-400 font-normal text-xs">(ถ้ามี)</span><br><span class="text-[10px] font-normal text-slate-400">(ตรี / โท / เอก)</span></label>
-                        <div class="file-drop-area flex-1 rounded-2xl p-4 text-center cursor-pointer relative flex flex-col justify-center items-center">
+                    <div class="bg-[#f9f5ec] p-4 rounded-3xl border border-amber-200/70 flex flex-col sm:col-span-2">
+                        <label class="block text-xs sm:text-sm font-semibold text-stone-900 mb-3 text-center">5. ใบประกาศนียบัตรนักธรรม <span class="text-stone-400 font-normal text-xs">(ถ้ามี)</span><br><span class="text-[11px] font-normal text-stone-500">(ตรี / โท / เอก)</span></label>
+                        <div class="file-drop-area flex-1 rounded-2xl p-4 text-center cursor-pointer relative flex flex-col justify-center items-center min-h-[115px]">
                             <input type="file" id="fileDhamma" accept="image/*,.pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onchange="updateFileName(this, 'nameDhamma')">
-                            <div class="w-12 h-12 bg-amber-50 rounded-full flex items-center justify-center mb-2"><i class="fas fa-scroll text-xl text-amber-500"></i></div>
-                            <p id="nameDhamma" class="text-xs text-slate-500">คลิกหรือลากไฟล์มาวาง</p>
+                            <div class="w-10 h-10 bg-white border border-amber-200 rounded-xl flex items-center justify-center mb-2 text-amber-700"><i class="fas fa-scroll"></i></div>
+                            <p id="nameDhamma" class="text-xs text-stone-500">แตะเพื่อเลือกไฟล์ (ไม่บังคับ)</p>
                         </div>
                     </div>
                 </div>
 
-                <div class="flex gap-4 mt-8">
-                    <button type="button" onclick="showStep('stepFamily')" class="w-1/3 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-2xl py-4 font-bold transition">กลับ</button>
-                    <button type="button" onclick="validateStep5()" class="w-2/3 bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 rounded-2xl shadow-lg transition transform hover:-translate-y-1">สร้างใบตรวจสอบข้อมูล</button>
+                <div class="flex gap-3 mt-7">
+                    <button type="button" onclick="showStep('stepFamily')" class="w-1/3 bg-stone-100 text-stone-700 hover:bg-stone-200 rounded-full py-3.5 font-semibold text-xs sm:text-sm transition">ย้อนกลับ</button>
+                    <button type="button" onclick="validateStep5()" class="w-2/3 bg-orange-500 text-white font-semibold py-3.5 rounded-full transition text-xs sm:text-sm">สร้างใบตรวจสอบข้อมูล →</button>
                 </div>
             </div>
 
-            <!-- Step 6: Summary (Beautiful Ticket Layout) -->
-            <div id="step6" class="step-content p-4 md:p-8">
-                <div class="flex items-center justify-center gap-3 mb-6 mt-6 md:mt-0">
-                    <img src="https://img5.pic.in.th/file/secure-sv1/Screenshot_2026-03-05_230255-removebg-preview.png" class="h-10 md:h-12 w-auto object-contain">
-                    <h2 class="text-2xl font-bold text-slate-800">
-                        ใบตรวจสอบข้อมูล
-                    </h2>
+            <!-- Step 6: Summary Ticket (Minimal Editorial + Official A4 Print) -->
+            <div id="step6" class="step-content p-5 sm:p-8">
+                <div class="text-center mb-6">
+                    <p class="font-num text-[10px] font-semibold tracking-[0.2em] uppercase text-amber-700">REVIEW APPLICATION</p>
+                    <h2 class="font-display text-2xl sm:text-3xl font-semibold text-stone-950 mt-1">ตรวจสอบข้อมูลก่อนส่งใบสมัคร</h2>
                 </div>
-                
-                <div class="bg-white rounded-[2rem] p-6 shadow-xl border border-orange-100 relative overflow-hidden max-w-2xl mx-auto">
-                    <!-- Ticket top decoration -->
-                    <div class="absolute top-0 left-0 w-full h-3 bg-gradient-to-r from-orange-400 via-amber-400 to-orange-500"></div>
+
+                <div class="bg-white rounded-[1.75rem] p-5 sm:p-7 border border-stone-200 shadow-sm relative overflow-hidden max-w-2xl mx-auto">
+                    <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-stone-900 via-amber-600 to-amber-400"></div>
 
                     <!-- Personal Section -->
-                    <div class="flex flex-col md:flex-row gap-6 border-b border-slate-100 pb-6 mt-2">
-                        <div class="w-28 h-36 mx-auto md:mx-0 rounded-xl overflow-hidden border-4 border-orange-100 shadow-md bg-slate-50 flex-shrink-0">
-                            <img id="sumRealPhoto" src="" class="w-full h-full object-cover">
+                    <div class="flex flex-col sm:flex-row gap-5 border-b border-stone-100 pb-5 mt-1">
+                        <div class="w-24 h-32 mx-auto sm:mx-0 rounded-2xl overflow-hidden border border-stone-200 bg-stone-100 shrink-0">
+                            <img id="sumRealPhoto" src="" alt="รูปผู้สมัคร" class="w-full h-full object-cover">
                         </div>
-                        <div class="flex-1 text-center md:text-left">
-                            <span id="sumBadgeLevel" class="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-bold mb-2 inline-block">ระดับชั้น</span>
-                            <span id="sumOrdinationStatus" class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-bold mb-2 inline-block ml-1">สถานะ</span>
-                            <h3 id="sumFullName" class="text-xl md:text-2xl font-bold text-slate-800 mb-3 leading-tight mt-1"></h3>
-                            
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-left">
-                                <p class="text-slate-600 text-sm"><i class="fas fa-id-card text-slate-400 w-5 text-center"></i> <span id="sumIdCardText" class="font-mono"></span></p>
-                                <p class="text-slate-600 text-sm"><i class="fas fa-birthday-cake text-slate-400 w-5 text-center"></i> <span id="sumDobText"></span> (อายุ <span id="sumAgeText" class="font-bold text-orange-600"></span> ปี)</p>
-                                <p class="text-slate-600 text-sm"><i class="fas fa-phone-alt text-slate-400 w-5 text-center"></i> <span id="sumPhoneText"></span></p>
-                                <p class="text-slate-600 text-sm"><i class="fas fa-envelope text-slate-400 w-5 text-center"></i> <span id="sumEmailText"></span></p>
+                        <div class="flex-1 text-center sm:text-left">
+                            <div class="flex flex-wrap justify-center sm:justify-start gap-1.5 mb-2">
+                                <span id="sumBadgeLevel" class="bg-stone-900 text-white px-3 py-0.5 rounded-full text-[11px] font-semibold">ระดับชั้น</span>
+                                <span id="sumOrdinationStatus" class="bg-amber-50 text-amber-900 border border-amber-200 px-3 py-0.5 rounded-full text-[11px] font-semibold">สถานะ</span>
+                            </div>
+                            <h3 id="sumFullName" class="font-display text-xl sm:text-2xl font-semibold text-stone-950 leading-tight mb-3"></h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-left text-xs sm:text-sm text-stone-600">
+                                <p><i class="fas fa-id-card text-stone-400 w-5 text-center"></i> <span id="sumIdCardText" class="font-num"></span></p>
+                                <p><i class="fas fa-birthday-cake text-stone-400 w-5 text-center"></i> <span id="sumDobText"></span> (<span id="sumAgeText" class="font-semibold text-stone-900"></span> ปี)</p>
+                                <p><i class="fas fa-phone-alt text-stone-400 w-5 text-center"></i> <span id="sumPhoneText"></span></p>
+                                <p><i class="fas fa-envelope text-stone-400 w-5 text-center"></i> <span id="sumEmailText"></span></p>
                             </div>
                         </div>
                     </div>
 
                     <!-- Education Section -->
-                    <div class="grid grid-cols-2 gap-4 py-5 border-b border-slate-100">
+                    <div class="grid grid-cols-2 gap-3.5 py-4 border-b border-stone-100 text-xs sm:text-sm">
                         <div id="summaryPlanContainer">
-                            <p class="text-xs text-slate-400 mb-0.5">แผนการเรียน</p>
-                            <p id="sumPlanText" class="font-bold text-slate-700 text-sm">-</p>
+                            <p class="text-[11px] text-stone-400">แผนการเรียน</p>
+                            <p id="sumPlanText" class="font-semibold text-stone-900 mt-0.5">-</p>
                         </div>
                         <div>
-                            <p class="text-xs text-slate-400 mb-0.5">เกรดเฉลี่ยสะสม</p>
-                            <p id="sumGpaText" class="font-bold text-emerald-600 text-lg leading-none"></p>
+                            <p class="text-[11px] text-stone-400">เกรดเฉลี่ยสะสม (GPAX)</p>
+                            <p id="sumGpaText" class="font-num font-bold text-emerald-700 text-base mt-0.5"></p>
                         </div>
                         <div class="col-span-2">
-                            <p class="text-xs text-slate-400 mb-0.5">จบจากโรงเรียน</p>
-                            <p id="sumSchoolText" class="font-bold text-slate-700 text-sm"></p>
+                            <p class="text-[11px] text-stone-400">จบจากโรงเรียน</p>
+                            <p id="sumSchoolText" class="font-semibold text-stone-900 mt-0.5"></p>
                         </div>
                         <div class="col-span-2">
-                            <p class="text-xs text-slate-400 mb-0.5">ที่อยู่ตามทะเบียนบ้าน</p>
-                            <p id="sumAddressText" class="font-bold text-slate-700 text-sm"></p>
+                            <p class="text-[11px] text-stone-400">ที่อยู่ตามทะเบียนบ้าน</p>
+                            <p id="sumAddressText" class="font-medium text-stone-800 mt-0.5"></p>
                         </div>
                     </div>
 
-                    <!-- Family & Parent Section -->
-                    <div class="py-5 border-b border-slate-100 space-y-3">
-                        <div>
-                            <p class="text-xs text-slate-400 mb-1">ข้อมูลบิดา</p>
-                            <p class="text-sm font-bold text-slate-700"><span id="sumFatherName"></span> <span id="sumFatherStatus" class="text-xs font-normal text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md ml-1"></span></p>
-                        </div>
-                        <div>
-                            <p class="text-xs text-slate-400 mb-1">ข้อมูลมารดา</p>
-                            <p class="text-sm font-bold text-slate-700"><span id="sumMotherName"></span> <span id="sumMotherStatus" class="text-xs font-normal text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md ml-1"></span></p>
-                        </div>
-                        <div class="flex items-center gap-4">
+                    <!-- Family Section -->
+                    <div class="py-4 border-b border-stone-100 space-y-2.5 text-xs sm:text-sm">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <div>
-                                <p class="text-xs text-slate-400 mb-1">สถานภาพสมรส</p>
-                                <p id="sumParentsStatus" class="text-sm font-bold text-slate-700"></p>
+                                <p class="text-[11px] text-stone-400">บิดา</p>
+                                <p class="font-semibold text-stone-900"><span id="sumFatherName"></span> <span id="sumFatherStatus" class="text-[11px] font-normal text-stone-500 bg-stone-100 px-2 py-0.5 rounded-full ml-1"></span></p>
                             </div>
                             <div>
-                                <p class="text-xs text-slate-400 mb-1">มีพี่น้องร่วมบิดามารดา</p>
-                                <p id="sumSiblings" class="text-sm font-bold text-slate-700"></p>
+                                <p class="text-[11px] text-stone-400">มารดา</p>
+                                <p class="font-semibold text-stone-900"><span id="sumMotherName"></span> <span id="sumMotherStatus" class="text-[11px] font-normal text-stone-500 bg-stone-100 px-2 py-0.5 rounded-full ml-1"></span></p>
                             </div>
                         </div>
-                        <div class="pt-2 border-t border-slate-50">
-                            <p class="text-xs text-slate-400 mb-1">ข้อมูลบุคคลติดต่อ (ผู้ปกครอง/พระอุปัชฌาย์)</p>
-                            <p id="sumParentText" class="font-bold text-slate-700"></p>
-                            <p class="text-sm text-slate-600 mt-1"><i class="fas fa-phone-alt text-slate-400 mr-1"></i> <span id="sumParentPhoneText"></span></p>
+                        <div class="flex flex-wrap gap-6 pt-1">
+                            <div><p class="text-[11px] text-stone-400">สถานภาพสมรส</p><p id="sumParentsStatus" class="font-semibold text-stone-900"></p></div>
+                            <div><p class="text-[11px] text-stone-400">จำนวนพี่น้อง</p><p id="sumSiblings" class="font-semibold text-stone-900"></p></div>
+                        </div>
+                        <div class="pt-2 border-t border-stone-100">
+                            <p class="text-[11px] text-stone-400">บุคคลที่ติดต่อได้ (ผู้ปกครอง / พระอุปัชฌาย์)</p>
+                            <p id="sumParentText" class="font-semibold text-stone-900"></p>
+                            <p class="text-stone-600 mt-0.5"><i class="fas fa-phone-alt text-stone-400 mr-1"></i> <span id="sumParentPhoneText"></span></p>
                         </div>
                     </div>
 
                     <!-- Checklist Section -->
-                    <div class="pt-5">
-                        <p class="text-xs text-slate-400 mb-2">เอกสารที่แนบเข้าระบบ</p>
-                        <div class="flex flex-wrap gap-2 text-xs">
-                            <span class="bg-emerald-50 text-emerald-700 px-2.5 py-1.5 rounded-lg border border-emerald-200 font-medium"><i class="fas fa-check-circle mr-1"></i> รูปถ่าย 1.5 นิ้ว</span>
-                            <span class="bg-emerald-50 text-emerald-700 px-2.5 py-1.5 rounded-lg border border-emerald-200 font-medium"><i class="fas fa-check-circle mr-1"></i> ปพ.1/ปพ.7</span>
-                            <span class="bg-emerald-50 text-emerald-700 px-2.5 py-1.5 rounded-lg border border-emerald-200 font-medium"><i class="fas fa-check-circle mr-1"></i> ปพ.2</span>
-                            <span class="bg-emerald-50 text-emerald-700 px-2.5 py-1.5 rounded-lg border border-emerald-200 font-medium"><i class="fas fa-check-circle mr-1"></i> ทะเบียนบ้าน</span>
-                            <span class="bg-emerald-50 text-emerald-700 px-2.5 py-1.5 rounded-lg border border-emerald-200 font-medium"><i class="fas fa-check-circle mr-1"></i> ยืนยันตัวตน</span>
-                            <span id="sumDhammaBadge" class="hidden bg-amber-50 text-amber-700 px-2.5 py-1.5 rounded-lg border border-amber-200 font-medium"><i class="fas fa-check-circle mr-1"></i> ใบนักธรรม</span>
+                    <div class="pt-4">
+                        <p class="text-[11px] text-stone-400 mb-2">เอกสารที่แนบเข้าระบบ</p>
+                        <div class="flex flex-wrap gap-1.5 text-[11px]">
+                            <span class="bg-stone-100 text-stone-800 px-2.5 py-1 rounded-full font-medium">✓ รูปถ่าย 1.5 นิ้ว</span>
+                            <span class="bg-stone-100 text-stone-800 px-2.5 py-1 rounded-full font-medium">✓ ปพ.1 / ปพ.7</span>
+                            <span class="bg-stone-100 text-stone-800 px-2.5 py-1 rounded-full font-medium">✓ ปพ.2</span>
+                            <span class="bg-stone-100 text-stone-800 px-2.5 py-1 rounded-full font-medium">✓ ทะเบียนบ้าน</span>
+                            <span class="bg-stone-100 text-stone-800 px-2.5 py-1 rounded-full font-medium">✓ ยืนยันตัวตน</span>
+                            <span id="sumDhammaBadge" class="hidden bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-1 rounded-full font-medium">✓ ใบนักธรรม</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl flex gap-3 shadow-inner max-w-2xl mx-auto mt-6">
-                    <i class="fas fa-exclamation-triangle text-amber-500 mt-0.5 text-xl"></i>
-                    <p class="text-xs text-amber-800 leading-relaxed font-medium">กรุณาตรวจสอบข้อมูลให้ถูกต้อง หากกดยืนยันการส่งใบสมัครแล้ว จะไม่สามารถแก้ไขข้อมูลได้ด้วยตนเองอีก</p>
+                <div class="bg-[#f9f5ec] border border-amber-200/80 p-3.5 rounded-2xl flex items-center gap-3 max-w-2xl mx-auto mt-5">
+                    <i class="fas fa-info-circle text-amber-700 text-base shrink-0"></i>
+                    <p class="text-xs text-stone-700 leading-relaxed">กรุณาตรวจสอบข้อมูลให้ถูกต้อง สามารถกด <strong>พิมพ์ใบสมัคร (A4)</strong> เพื่อเก็บสำเนาไว้ก่อน หรือกดยืนยันส่งใบสมัครเข้าสู่ระบบได้ทันที</p>
                 </div>
 
-                <div class="flex gap-4 mt-8 max-w-2xl mx-auto">
-                    <button type="button" onclick="showStep('step5')" class="w-1/3 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-2xl py-4 font-bold transition">แก้ไข</button>
-                    <button type="button" onclick="submitApplication()" id="btnSubmit" class="w-2/3 bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 rounded-2xl shadow-lg transition transform hover:-translate-y-1 flex justify-center items-center gap-2 text-lg">
+                <div class="flex flex-col sm:flex-row gap-2.5 mt-6 max-w-2xl mx-auto">
+                    <button type="button" onclick="showStep('step5')" class="sm:w-1/4 bg-stone-100 text-stone-700 hover:bg-stone-200 rounded-full py-3.5 font-semibold text-xs sm:text-sm transition">แก้ไข</button>
+                    <button type="button" onclick="printApplicationForm()" class="sm:w-1/3 bg-white hover:bg-stone-100 text-stone-900 border border-stone-300 rounded-full py-3.5 font-semibold text-xs sm:text-sm transition flex justify-center items-center gap-2">
+                        <i class="fas fa-print"></i> พิมพ์ใบสมัคร (A4)
+                    </button>
+                    <button type="button" onclick="submitApplication()" id="btnSubmit" class="sm:flex-1 bg-orange-500 text-white font-semibold py-3.5 rounded-full transition flex justify-center items-center gap-2 text-sm">
                         <span>ยืนยันส่งใบสมัคร</span> <i class="fas fa-paper-plane"></i>
                     </button>
                 </div>
             </div>
-            
 
         </form>
-        
-        <!-- Success View -->
-        <div id="successView" class="hidden p-8 md:p-12 animate-fade-in relative z-20 bg-white min-h-[500px] flex flex-col justify-center">
+
+        <!-- Success View (Minimal Obsidian × Gold Confirmation + Official A4 Print) -->
+        <div id="successView" class="hidden p-6 sm:p-12 relative z-20 bg-white min-h-[500px] flex flex-col justify-center">
             <div class="text-center mb-6 no-print">
-                <div class="w-24 h-24 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner animate-bounce-slow border-4 border-orange-50"><i class="fas fa-check text-5xl text-orange-500"></i></div>
-                <h2 class="text-3xl font-bold text-slate-800 mb-1">ส่งใบสมัครสำเร็จ! 🎉</h2>
-                <p class="text-slate-500 text-sm">ระบบได้รับข้อมูลการสมัครเรียนของคุณเรียบร้อยแล้ว</p>
+                <div class="w-16 h-16 bg-stone-900 text-amber-300 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg"><i class="fas fa-check text-2xl"></i></div>
+                <p class="font-num text-[10px] font-semibold tracking-[0.22em] uppercase text-amber-700">APPLICATION RECEIVED</p>
+                <h2 class="font-display text-2xl sm:text-3xl font-semibold text-stone-950 mt-1">ส่งใบสมัครเรียบร้อยแล้ว</h2>
+                <p class="text-stone-500 text-xs sm:text-sm mt-1">กรุณาพิมพ์ใบสมัครฉบับสมบูรณ์ (A4) หรือบันทึกหน้าจอไว้เป็นหลักฐาน</p>
             </div>
-            
-            <div class="bg-orange-50/50 border-2 border-orange-200 rounded-[2rem] p-6 md:p-8 mx-auto max-w-md mb-8 w-full relative shadow-sm">
-                <div class="absolute -top-4 -right-2 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-md transform rotate-3">บันทึกหน้าจอไว้ได้</div>
-                
-                <div class="flex flex-col items-center border-b border-orange-200/50 pb-5 mb-5">
-                    <div class="w-20 h-24 rounded-lg overflow-hidden border-2 border-white shadow-md mb-3 bg-slate-100">
-                        <img id="finalPhotoPreview" src="" class="w-full h-full object-cover">
+
+            <div class="bg-[#141413] text-white rounded-[1.75rem] p-6 sm:p-8 mx-auto max-w-md mb-7 w-full relative shadow-xl">
+                <div class="flex flex-col items-center border-b border-white/10 pb-5 mb-5">
+                    <div class="w-20 h-24 rounded-xl overflow-hidden border border-white/20 shadow-md mb-3 bg-stone-800">
+                        <img id="finalPhotoPreview" src="" alt="รูปผู้สมัคร" class="w-full h-full object-cover">
                     </div>
-                    <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wider">เลขที่ใบสมัคร (อ้างอิง)</h3>
-                    <p id="appNumber" class="text-2xl font-mono font-bold text-orange-600 mt-1 tracking-widest"></p>
+                    <p class="font-num text-[10px] uppercase tracking-[0.2em] text-stone-400">เลขที่ใบสมัคร (APPLICATION NO.)</p>
+                    <p id="appNumber" class="font-num text-2xl font-bold text-amber-300 mt-1 tracking-widest">-</p>
                 </div>
-                
-                <div class="space-y-3 text-sm text-slate-600">
-                    <div class="flex justify-between items-start"><span>ชื่อผู้สมัคร:</span><span id="finalName" class="font-bold text-slate-800 text-right max-w-[65%] leading-tight"></span></div>
-                    <div class="flex justify-between"><span>ระดับชั้น:</span><span id="finalLevel" class="text-slate-800 font-medium"></span></div>
-                    <div class="flex justify-between"><span>วันที่สมัคร:</span><span id="finalDate" class="text-slate-500 font-mono text-xs mt-1"></span></div>
-                </div>
-                
-                <div class="mt-5 pt-5 border-t border-orange-200/50 text-center">
-                    <p class="text-xs text-orange-700 font-medium"><i class="fas fa-bullhorn mr-1"></i> รอประกาศรายชื่อผู้มีสิทธิ์สอบผ่านทางเว็บไซต์โรงเรียน</p>
+
+                <div class="space-y-2.5 text-xs sm:text-sm text-stone-300">
+                    <div class="flex justify-between items-start gap-2"><span class="text-stone-400">ชื่อผู้สมัคร</span><span id="finalName" class="font-semibold text-white text-right"></span></div>
+                    <div class="flex justify-between gap-2"><span class="text-stone-400">ระดับชั้น</span><span id="finalLevel" class="text-white font-medium text-right"></span></div>
+                    <div class="flex justify-between gap-2"><span class="text-stone-400">วันที่สมัคร</span><span id="finalDate" class="text-stone-300 font-num text-xs"></span></div>
                 </div>
             </div>
-            
-            <div class="text-center space-y-4 no-print flex flex-col md:flex-row justify-center gap-4">
-                <button type="button" onclick="window.print()" class="bg-orange-100 text-orange-700 px-8 py-3.5 rounded-2xl hover:bg-orange-200 transition font-bold w-full md:w-auto flex items-center justify-center gap-2">
-                    <i class="fas fa-print"></i> พิมพ์ / บันทึก PDF
+
+            <div class="no-print flex flex-col sm:flex-row justify-center gap-3 max-w-md mx-auto w-full">
+                <button type="button" onclick="printApplicationForm()" class="flex-1 bg-stone-900 hover:bg-amber-600 text-white px-6 py-3.5 rounded-full transition font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg">
+                    <i class="fas fa-print"></i> พิมพ์ใบสมัครทางการ (A4 / PDF)
                 </button>
-                <button type="button" onclick="goHome()" class="bg-slate-800 text-white px-8 py-3.5 rounded-2xl hover:bg-slate-900 transition font-bold shadow-lg w-full md:w-auto flex items-center justify-center gap-2">
-                    <i class="fas fa-home"></i> กลับหน้าหลัก
+                <button type="button" onclick="goHome()" class="bg-stone-100 hover:bg-stone-200 text-stone-800 px-6 py-3.5 rounded-full transition font-semibold text-xs sm:text-sm flex items-center justify-center gap-2">
+                    <i class="fas fa-home"></i> กลับหน้าแรก
                 </button>
             </div>
         </div>
 
     </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- OFFICIAL A4 PRINTABLE APPLICATION FORM (ONLY VISIBLE ON PRINT / PDF)   -->
+    <!-- ====================================================================== -->
+    <section id="official-print-sheet" aria-label="ใบสมัครเข้าศึกษาต่อ (ฉบับพิมพ์ A4)">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #111110; padding-bottom:10px; margin-bottom:12px;">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <img id="pf-logo" src="https://img5.pic.in.th/file/secure-sv1/Screenshot_2026-03-05_230255-removebg-preview.png" alt="ตราโรงเรียน" style="width:62px; height:62px; object-fit:contain;">
+                <div>
+                    <h1 style="font-family:'Prompt','Noto Sans Thai',sans-serif; font-size:18px; font-weight:700; margin:0; color:#000;">ใบสมัครเข้าศึกษาต่อ โรงเรียนวัดหนองแวงวิทยา</h1>
+                    <p style="font-size:12px; margin:2px 0 0; color:#444;">โรงเรียนพระปริยัติธรรม แผนกสามัญศึกษา ณ วัดหนองแวง พระอารามหลวง จ.ขอนแก่น</p>
+                    <p style="font-size:11.5px; margin:2px 0 0; font-weight:600;">ปีการศึกษา 2569 &nbsp;|&nbsp; เลขที่ใบสมัคร: <span id="pf-app-no" style="font-family:monospace; font-size:13px;">(ฉบับร่างก่อนยืนยัน)</span></p>
+                </div>
+            </div>
+            <div style="width:92px; height:116px; border:1px solid #111110; border-radius:4px; overflow:hidden; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:#fafaf9; text-align:center;">
+                <img id="pf-photo" src="" alt="รูปถ่าย 1.5 นิ้ว" style="width:100%; height:100%; object-fit:cover; display:none;">
+                <span id="pf-photo-placeholder" style="font-size:10px; color:#78716c; padding:4px;">ติดรูปถ่าย<br>1.5 นิ้ว</span>
+            </div>
+        </div>
+
+        <!-- Section 1 -->
+        <div class="pf-box">
+            <div class="pf-sec-title">ส่วนที่ 1 : ข้อมูลการสมัครและข้อมูลส่วนตัวผู้สมัคร</div>
+            <div class="pf-grid-2">
+                <div><span class="pf-label">ระดับชั้นที่สมัคร:</span> <span class="pf-val" id="pf-level">-</span></div>
+                <div><span class="pf-label">แผนการเรียน:</span> <span class="pf-val" id="pf-plan">-</span></div>
+                <div><span class="pf-label">ชื่อ–นามสกุล:</span> <span class="pf-val" id="pf-fullname">-</span></div>
+                <div><span class="pf-label">เลขประจำตัวประชาชน:</span> <span class="pf-val" id="pf-idcard" style="font-family:monospace;">-</span></div>
+                <div><span class="pf-label">วัน/เดือน/ปีเกิด:</span> <span class="pf-val" id="pf-dob">-</span></div>
+                <div><span class="pf-label">สถานภาพการบรรพชา:</span> <span class="pf-val" id="pf-ordination">-</span></div>
+                <div><span class="pf-label">วัดที่พำนัก / ความประสงค์:</span> <span class="pf-val" id="pf-temple">-</span></div>
+                <div><span class="pf-label">โทรศัพท์ / อีเมล:</span> <span class="pf-val" id="pf-contact">-</span></div>
+                <div style="grid-column:span 2;"><span class="pf-label">ที่อยู่ตามทะเบียนบ้าน:</span> <span class="pf-val" id="pf-address">-</span></div>
+            </div>
+        </div>
+
+        <!-- Section 2 -->
+        <div class="pf-box">
+            <div class="pf-sec-title">ส่วนที่ 2 : ประวัติการศึกษา</div>
+            <div class="pf-grid-2">
+                <div><span class="pf-label">โรงเรียนเดิม:</span> <span class="pf-val" id="pf-oldschool">-</span></div>
+                <div><span class="pf-label">จังหวัด:</span> <span class="pf-val" id="pf-oldprov">-</span></div>
+                <div><span class="pf-label">เกรดเฉลี่ยสะสม (GPAX):</span> <span class="pf-val" id="pf-gpa">-</span></div>
+                <div><span class="pf-label">วันที่พิมพ์เอกสาร:</span> <span class="pf-val" id="pf-date">-</span></div>
+            </div>
+        </div>
+
+        <!-- Section 3 -->
+        <div class="pf-box">
+            <div class="pf-sec-title">ส่วนที่ 3 : ข้อมูลครอบครัวและบุคคลที่ติดต่อได้</div>
+            <div class="pf-grid-2">
+                <div><span class="pf-label">บิดา:</span> <span class="pf-val" id="pf-father">-</span></div>
+                <div><span class="pf-label">อาชีพบิดา:</span> <span class="pf-val" id="pf-father-occ">-</span></div>
+                <div><span class="pf-label">มารดา:</span> <span class="pf-val" id="pf-mother">-</span></div>
+                <div><span class="pf-label">อาชีพมารดา:</span> <span class="pf-val" id="pf-mother-occ">-</span></div>
+                <div><span class="pf-label">สถานภาพบิดา–มารดา:</span> <span class="pf-val" id="pf-pstatus">-</span></div>
+                <div><span class="pf-label">จำนวนพี่น้อง:</span> <span class="pf-val" id="pf-siblings">-</span></div>
+                <div style="grid-column:span 2; border-top:1px dashed #d6d3d1; padding-top:4px; margin-top:2px;">
+                    <span class="pf-label">ผู้ปกครอง / บุคคลที่ติดต่อได้:</span> <span class="pf-val" id="pf-guardian">-</span>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <span class="pf-label">โทรศัพท์:</span> <span class="pf-val" id="pf-guardian-phone">-</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4 -->
+        <div class="pf-box">
+            <div class="pf-sec-title">ส่วนที่ 4 : หลักฐานเอกสารประกอบการสมัคร</div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px 18px; font-size:11.5px;">
+                <span id="pf-doc-photo">[✓] รูปถ่าย 1.5 นิ้ว</span>
+                <span id="pf-doc-trans">[✓] ปพ.1 / ปพ.7</span>
+                <span id="pf-doc-pp2">[✓] สำเนา ปพ.2</span>
+                <span id="pf-doc-house">[✓] สำเนาทะเบียนบ้าน</span>
+                <span id="pf-doc-id">[✓] บัตรประชาชน / ใบสุทธิ</span>
+                <span id="pf-doc-dhamma">[ ] ใบประกาศนียบัตรนักธรรม</span>
+            </div>
+        </div>
+
+        <!-- Signatures & Officer Verification Box -->
+        <div style="margin-top:14px; font-size:11.5px;">
+            <p style="margin:0 0 18px; text-indent:24px;">ข้าพเจ้าขอรับรองว่าข้อความข้างต้นเป็นความจริงทุกประการ และยินยอมปฏิบัติตามระเบียบของโรงเรียนวัดหนองแวงวิทยาทุกประการ</p>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; text-align:center; margin-bottom:16px;">
+                <div>
+                    <p style="margin:0;">ลงชื่อ ...................................................... ผู้สมัคร</p>
+                    <p style="margin:4px 0 0;">( <span id="pf-sign-student">................................................</span> )</p>
+                    <p style="margin:2px 0 0; color:#57534e;">วันที่ ........ / ...................... / ............</p>
+                </div>
+                <div>
+                    <p style="margin:0;">ลงชื่อ ...................................................... ผู้ปกครอง</p>
+                    <p style="margin:4px 0 0;">( <span id="pf-sign-guardian">................................................</span> )</p>
+                    <p style="margin:2px 0 0; color:#57534e;">วันที่ ........ / ...................... / ............</p>
+                </div>
+            </div>
+
+            <div style="border:1px solid #111110; border-radius:6px; padding:8px 12px; background:#fafaf9;">
+                <p style="font-weight:700; margin:0 0 6px; font-size:12px;">สำหรับเจ้าหน้าที่รับสมัคร</p>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <span>ผลการตรวจเอกสาร: &nbsp;[ &nbsp; ] ครบถ้วน &nbsp;&nbsp; [ &nbsp; ] ขาดเอกสาร .....................................</span>
+                    <span>ลงชื่อ ............................................. ผู้รับสมัคร</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Minimal Mobile Bottom Dock (< 1024px) -->
+    <nav class="mobile-dock no-print fixed bottom-0 inset-x-0 z-[70] lg:hidden px-2 pt-1.5" aria-label="Mobile Navigation">
+        <div class="grid grid-cols-5 gap-1 max-w-md mx-auto text-center">
+            <a href="../index.html?lang=th" class="home-nav-link flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+                <i data-lucide="home" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navHome">หน้าหลัก</span>
+            </a>
+            <a href="../about/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+                <i data-lucide="landmark" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navAbout">เกี่ยวกับ</span>
+            </a>
+            <a href="../personnel/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+                <i data-lucide="users" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navPeople">บุคลากร</span>
+            </a>
+            <a href="../alumni/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+                <i data-lucide="book-open" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navAlumni">ทำเนียบรุ่น</span>
+            </a>
+            <a href="../news/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+                <i data-lucide="newspaper" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navNews">ข่าวสาร</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Minimal Bilingual & Accessibility Chrome Controller (Zero interference with admission wizard) -->
+    <script id="wnw-admission-chrome">
+        const ADM_I18N = {
+            th: {
+                navBrand: 'โรงเรียนวัดหนองแวงวิทยา', navSub: 'Online Admission • รับสมัครเรียน',
+                navHome: 'หน้าหลัก', navAbout: 'เกี่ยวกับ', navPeople: 'บุคลากร', navNews: 'ข่าวสาร', navAlumni: 'ทำเนียบรุ่น',
+                btnCheckStatus: 'ตรวจสอบสถานะ', tuitionFree: 'เรียนฟรี ไม่มีค่าเล่าเรียน',
+                heroRole: 'โรงเรียนพระปริยัติธรรม แผนกสามัญศึกษา (ม.1 – ม.6)',
+                heroMotto: '"ความรู้คู่คุณธรรม นำพระพุทธศาสนา สู่มาตรฐานสากล"',
+                ctaStartApply: 'เริ่มสมัครเรียนออนไลน์', royalMonastery: 'วัดหนองแวง พระอารามหลวง',
+                cardStatusTitle: 'ตรวจสอบสถานะใบสมัคร', cardStatusSub: 'เช็คผลอนุมัติ / พิมพ์ใบสมัครด้วยเลข ปชช.',
+                feat1Title: 'ปริยัติธรรมเข้มข้น', feat1Sub: 'ศึกษาแผนกธรรม (นักธรรมตรี–เอก) และแผนกบาลีสนามหลวง',
+                feat2Title: 'สามัญศึกษาทันสมัย', feat2Sub: 'หลักสูตร ม.1–ม.6 บูรณาการวิชาการและเทคโนโลยีสู่รั้วมหาวิทยาลัย',
+                feat3Title: 'ทุนการศึกษา & ภัตตาหาร', feat3Sub: 'สนับสนุนโอกาสทางการศึกษาและจริยวัตรงดงามตามวิถีพุทธ',
+                addrLabel: 'ที่อยู่โรงเรียน', phoneLabel: 'ติดต่อสอบถาม', adminBtn: 'เจ้าหน้าที่',
+                a11yFontLabel: 'ขนาดตัวอักษร', fontSm: 'ก- เล็ก', fontMd: 'ก ปกติ', fontLg: 'ก+ ใหญ่',
+                a11yModeLabel: 'โทนสีหน้าจอ', modeLight: 'สว่างปกติ', modeSepia: 'ถนอมสายตา'
+            },
+            en: {
+                navBrand: 'Wat Nongwang Wittaya School', navSub: 'Online Admission Portal',
+                navHome: 'Home', navAbout: 'About', navPeople: 'People', navNews: 'News', navAlumni: 'Alumni',
+                btnCheckStatus: 'Check Status', tuitionFree: 'Tuition-Free Program',
+                heroRole: 'Monastic General Education School (Grades 7–12)',
+                heroMotto: '"Wisdom rooted in Dhamma, preparing future scholars"',
+                ctaStartApply: 'Start Application', royalMonastery: 'Wat Nongwang Royal Monastery',
+                cardStatusTitle: 'Check Application Status', cardStatusSub: 'Track approval or reprint slip via Thai ID',
+                feat1Title: 'Dhamma & Pali Studies', feat1Sub: 'Comprehensive Naktham and Royal Pali curriculum',
+                feat2Title: 'Modern Academics', feat2Sub: 'Full Grades 7–12 curriculum integrated with modern technology',
+                feat3Title: 'Scholarships & Support', feat3Sub: 'Meals, scholarships, and mindful monastic mentorship',
+                addrLabel: 'Campus Address', phoneLabel: 'Admissions Office', adminBtn: 'Staff',
+                a11yFontLabel: 'Font Size', fontSm: 'A- Small', fontMd: 'A Normal', fontLg: 'A+ Large',
+                a11yModeLabel: 'Reading Tone', modeLight: 'Light', modeSepia: 'Warm Sepia'
+            }
+        };
+
+        function setAdmLang(lang) {
+            const l = lang === 'en' ? 'en' : 'th';
+            document.documentElement.lang = l;
+            try { localStorage.setItem('wnw_lang', l); } catch (_) {}
+            const dict = ADM_I18N[l];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const k = el.dataset.i18n;
+                if (dict[k] !== undefined) el.textContent = dict[k];
+            });
+            document.querySelectorAll('[data-lang-switch]').forEach(btn => {
+                btn.classList.toggle('is-active', btn.dataset.langSwitch === l);
+            });
+            document.querySelectorAll('.home-nav-link').forEach(a => a.href = `../index.html?lang=${l}`);
+            const bl = document.getElementById('home-brand-link');
+            if (bl) bl.href = `../index.html?lang=${l}`;
+        }
+
+        function toggleNavA11y(force) {
+            const p = document.getElementById('nav-a11y-popover');
+            if (!p) return;
+            const open = typeof force === 'boolean' ? force : p.classList.contains('hidden');
+            p.classList.toggle('hidden', !open);
+        }
+        function setFontScale(scale) {
+            const v = ['sm', 'md', 'lg'].includes(scale) ? scale : 'md';
+            document.documentElement.setAttribute('data-font-scale', v);
+            try { localStorage.setItem('wnw_font_scale', v); } catch (_) {}
+            document.querySelectorAll('.a11y-font-btn').forEach(b => {
+                const a = b.dataset.fontBtn === v;
+                b.className = a
+                    ? 'a11y-font-btn py-1.5 rounded-xl border border-stone-900 bg-stone-900 text-white text-xs font-semibold'
+                    : 'a11y-font-btn py-1.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50';
+            });
+        }
+        function setReadMode(mode) {
+            const v = mode === 'sepia' ? 'sepia' : 'light';
+            document.documentElement.setAttribute('data-read-mode', v);
+            try { localStorage.setItem('wnw_read_mode', v); } catch (_) {}
+            document.querySelectorAll('.a11y-read-btn').forEach(b => {
+                const a = b.dataset.readBtn === v;
+                b.className = a
+                    ? 'a11y-read-btn py-1.5 rounded-xl border border-stone-900 bg-stone-900 text-white text-xs font-semibold'
+                    : 'a11y-read-btn py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs font-semibold';
+            });
+        }
+        document.addEventListener('click', e => {
+            const pop = document.getElementById('nav-a11y-popover'), btn = document.getElementById('nav-a11y-btn');
+            if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && e.target !== btn) pop.classList.add('hidden');
+        });
+        function printApplicationForm(overrideData) {
+            const d = Object.assign({}, typeof admissionData !== 'undefined' ? admissionData : {}, overrideData || {});
+            const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v || '-'; };
+
+            const appNo = d.appNumber || document.getElementById('appNumber')?.textContent?.trim() || '';
+            set('pf-app-no', appNo && appNo !== '-' ? appNo : '(ฉบับตรวจสอบก่อนยืนยัน)');
+            set('pf-level', d.level || '-');
+            set('pf-plan', d.plan && d.plan !== '-' ? d.plan : 'สามัญ–ปริยัติธรรม');
+
+            let fullName = d.fullName || `${d.title || ''}${d.fname || ''} ${d.lname || ''}`.trim();
+            if (!d.fullName && d.isOrdained && d.chaya) fullName = `${d.title || ''}${d.fname || ''} ${d.chaya} ${d.lname || ''}`.trim();
+            set('pf-fullname', fullName || '-');
+            set('pf-sign-student', fullName || '................................................');
+
+            set('pf-idcard', d.idCard || '-');
+            let dobText = d.dob || '-';
+            if (d.dob && d.dob.includes('-')) {
+                const p = d.dob.split('-');
+                if (p.length === 3) dobText = `${p[2]}/${p[1]}/${parseInt(p[0], 10) + 543}`;
+            }
+            set('pf-dob', d.age ? `${dobText} (อายุ ${d.age} ปี)` : dobText);
+            set('pf-ordination', d.ordinationStatus || (d.isOrdained ? 'บวชแล้ว (สามเณร/พระภิกษุ)' : 'ยังไม่ได้บวช (เตรียมบรรพชา)'));
+            set('pf-temple', d.templeResidence || d.ordinationIntention || '-');
+            set('pf-contact', [d.phone, d.email].filter(Boolean).join(' / ') || '-');
+            set('pf-address', d.address || '-');
+
+            set('pf-oldschool', d.oldSchool || '-');
+            set('pf-oldprov', d.oldProvince || '-');
+            set('pf-gpa', d.gpa || '-');
+            set('pf-date', d.submittedAt || new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' }));
+
+            set('pf-father', d.fatherName ? `${d.fatherName}${d.fatherStatus ? ' (' + d.fatherStatus + ')' : ''}` : '-');
+            set('pf-father-occ', d.fatherOcc || '-');
+            set('pf-mother', d.motherName ? `${d.motherName}${d.motherStatus ? ' (' + d.motherStatus + ')' : ''}` : '-');
+            set('pf-mother-occ', d.motherOcc || '-');
+            set('pf-pstatus', d.parentsStatus || '-');
+            set('pf-siblings', d.siblingCount !== undefined && d.siblingCount !== '' ? `${d.siblingCount} คน` : '-');
+
+            const guardFull = d.parentFullName || `${d.parentTitle || ''}${d.parentFname || ''} ${d.parentLname || ''}`.trim();
+            set('pf-guardian', guardFull ? `${guardFull}${d.parentRelation ? ' (' + d.parentRelation + ')' : ''}` : '-');
+            set('pf-sign-guardian', guardFull || '................................................');
+            set('pf-guardian-phone', d.parentPhone || '-');
+
+            const dhEl = document.getElementById('pf-doc-dhamma');
+            if (dhEl) dhEl.textContent = d.hasDhamma ? '[✓] ใบประกาศนียบัตรนักธรรม' : '[  ] ใบประกาศนียบัตรนักธรรม';
+
+            const logoSrc = document.getElementById('admissionSchoolLogo')?.src;
+            const pfLogo = document.getElementById('pf-logo');
+            if (logoSrc && pfLogo) pfLogo.src = logoSrc;
+
+            const photoUrl = d.photoDataUrl || document.getElementById('finalPhotoPreview')?.src || document.getElementById('sumRealPhoto')?.src || '';
+            const pfPhoto = document.getElementById('pf-photo');
+            const pfPlace = document.getElementById('pf-photo-placeholder');
+            if (photoUrl && !photoUrl.endsWith('/admission/') && !photoUrl.endsWith('index.html')) {
+                pfPhoto.src = photoUrl;
+                pfPhoto.style.display = 'block';
+                if (pfPlace) pfPlace.style.display = 'none';
+            } else {
+                pfPhoto.style.display = 'none';
+                if (pfPlace) pfPlace.style.display = 'block';
+            }
+
+            window.print();
+        }
+        window.printApplicationForm = printApplicationForm;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                const l = localStorage.getItem('wnw_lang'); if (l) setAdmLang(l);
+                const fs = localStorage.getItem('wnw_font_scale'); if (fs) setFontScale(fs);
+                const rm = localStorage.getItem('wnw_read_mode'); if (rm) setReadMode(rm);
+            } catch (_) {}
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
 
     <script>
         // Data storage
@@ -1153,6 +1557,29 @@
                 document.getElementById('progressContainer').classList.add('hidden');
             } else {
                 document.getElementById('progressContainer').classList.remove('hidden');
+            }
+
+            const stepMeta = {
+                step2: [1, 'ระเบียบการและเงื่อนไข PDPA'],
+                step3: [2, 'เลือกระดับชั้น'],
+                stepPhoto: [3, 'อัปโหลดรูปถ่าย 1.5 นิ้ว'],
+                stepName: [4, 'ระบุชื่อ–นามสกุล'],
+                stepOrdination: [5, 'สถานภาพการบรรพชา'],
+                stepPlan: [6, 'เลือกแผนการเรียน'],
+                step4: [7, 'ข้อมูลส่วนตัวและการศึกษา'],
+                stepFamily: [8, 'ข้อมูลครอบครัวและผู้ปกครอง'],
+                step5: [9, 'อัปโหลดหลักฐานเอกสาร'],
+                step6: [10, 'ตรวจสอบข้อมูลก่อนส่ง']
+            };
+            const stepBar = document.getElementById('wizard-step-bar');
+            const stepLabel = document.getElementById('wizard-step-label');
+            const stepCount = document.getElementById('wizard-step-count');
+            if (stepBar && stepMeta[stepId]) {
+                stepBar.classList.remove('hidden');
+                if (stepLabel) stepLabel.textContent = stepMeta[stepId][1];
+                if (stepCount) stepCount.textContent = `${stepMeta[stepId][0]} / 10`;
+            } else if (stepBar) {
+                stepBar.classList.add('hidden');
             }
 
             let progress = 0;
@@ -1989,5 +2416,6 @@
     </script>
     <!-- Supabase integration overrides Google Apps Script / embedded admin -->
     <script src="./admission-supabase.js"></script>
+  <script src="../assets/samanera-r-ai.js?v=20261129" data-base=".."></script>
 </body>
 </html>

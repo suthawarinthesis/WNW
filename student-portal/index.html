@@ -1,204 +1,533 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Student Portal | โรงเรียนวัดหนองแวงวิทยา</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Student Portal — โรงเรียนวัดหนองแวงวิทยา</title>
+
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/wnw-bento-theme.css?v=20261128-v2">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Self-Contained Minimal × Architectural Bento Grid CSS -->
   <style>
-    .tab-btn.active{background:#161311;color:white;box-shadow:0 8px 20px rgba(20,18,16,.18)}
-    .hide{display:none!important}
-    .line-clamp-2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-    @media print{.no-print{display:none!important}.print-card{box-shadow:none!important;border:1px solid #ddd!important}body{background:white!important}}
+    :root { --bg: #f6f5f1; --surface: #ffffff; --ink: #111110; --line: rgba(17, 17, 16, 0.085); }
+    html { scroll-behavior: smooth; font-size: 16px; transition: font-size 0.2s ease; }
+    html[data-font-scale="sm"] { font-size: 14.5px; }
+    html[data-font-scale="lg"] { font-size: 18px; }
+    html[data-read-mode="sepia"] body { background-color: #efe5d2 !important; color: #2b2116; }
+    html[data-read-mode="sepia"] .bento, html[data-read-mode="sepia"] .glass, html[data-read-mode="sepia"] .soft-card { background-color: #faf3e4 !important; border-color: rgba(110, 78, 35, 0.14) !important; }
+    html[data-read-mode="sepia"] .nav-glass { background: rgba(250, 243, 228, 0.94) !important; }
+
+    body {
+      font-family: 'Noto Sans Thai', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased;
+    }
+    .font-display { font-family: 'Prompt', 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif; letter-spacing: -0.02em; }
+    .font-num { font-family: 'Plus Jakarta Sans', 'Prompt', sans-serif; font-variant-numeric: tabular-nums; }
+    .lucide { width: 1em; height: 1em; }
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    .nav-glass {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(17, 17, 16, 0.09);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      box-shadow: 0 10px 30px -12px rgba(17, 17, 16, 0.09);
+    }
+    .nav-a11y-popover {
+      position: absolute; top: calc(100% + 10px); right: 0; width: 224px;
+      background: #ffffff; color: #111110; border: 1px solid rgba(17, 17, 16, 0.1);
+      border-radius: 1.25rem; padding: 0.9rem;
+      box-shadow: 0 24px 48px -12px rgba(17, 17, 16, 0.18);
+      z-index: 90; opacity: 0; pointer-events: none;
+      transform: translateY(-6px) scale(0.98); transition: all 0.2s ease;
+    }
+    .nav-a11y-popover.open { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+
+    .bento, .glass, .soft-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 1.75rem;
+    }
+    .bento-dark {
+      background: #141413;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 1.75rem;
+    }
+
+    .field {
+      width: 100%; background: #f6f5f1; border: 1px solid rgba(17, 17, 16, 0.1);
+      border-radius: 1rem; padding: 0.78rem 1rem; font-size: 16px; color: #111110; outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    @media (min-width: 640px) { .field { font-size: 0.92rem; } }
+    .field:focus { background: #ffffff; border-color: #111110; box-shadow: 0 0 0 3px rgba(17, 17, 16, 0.08); }
+
+    .tab-btn.active { background: #141413 !important; color: #ffffff !important; border-color: #141413 !important; }
+    .hide { display: none !important; }
+    .line-clamp-2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+
+    .mobile-dock {
+      padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--line);
+    }
+    @media (max-width: 1023px) { body { padding-bottom: 72px; } }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; padding-bottom: 0 !important; }
+      .bento, .soft-card { box-shadow: none !important; border: 1px solid #d6d3d1 !important; }
+    }
   </style>
 </head>
-<body class="wnw-subweb-skin min-h-screen overflow-x-hidden">
-  <div class="hidden">
-    <div class="absolute -top-32 -left-24 w-96 h-96 bg-orange-200/45 rounded-full blur-3xl"></div>
-    <div class="absolute top-1/3 -right-24 w-96 h-96 bg-sky-200/40 rounded-full blur-3xl"></div>
-    <div class="absolute bottom-0 left-1/3 w-80 h-80 bg-amber-100/70 rounded-full blur-3xl"></div>
-  </div>
+<body class="min-h-screen overflow-x-hidden">
 
-  <header class="sticky top-0 z-40 border-b border-white/80 bg-white/75 backdrop-blur-xl no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
-      <a href="../" class="flex items-center gap-3 min-w-0">
-        <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
-          <img id="schoolLogo" class="w-full h-full object-contain hidden" alt="โลโก้โรงเรียน" />
-          <i id="schoolLogoIcon" data-lucide="graduation-cap" class="w-6 h-6 text-orange-500"></i>
+  <!-- UNIFIED MINIMAL FLOATING NAVBAR -->
+  <header class="fixed top-0 inset-x-0 z-50 px-3 sm:px-6 pt-3 sm:pt-4 no-print">
+    <nav class="nav-glass max-w-6xl mx-auto rounded-full px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <a href="../index.html?lang=th" class="nav-home-link flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-stone-900 border border-amber-400/35 flex items-center justify-center overflow-hidden shrink-0 p-1">
+          <img id="schoolLogo" class="w-full h-full object-contain hidden" alt="โลโก้โรงเรียน">
+          <i id="schoolLogoIcon" data-lucide="graduation-cap" class="w-4 h-4 text-amber-300"></i>
         </div>
         <div class="min-w-0">
-          <p id="schoolName" class="font-extrabold text-slate-900 truncate">โรงเรียนวัดหนองแวงวิทยา</p>
-          <p class="text-xs font-semibold text-orange-600">Student Portal</p>
+          <p id="schoolName" class="font-display font-semibold text-sm text-stone-900 leading-tight truncate">โรงเรียนวัดหนองแวงวิทยา</p>
+          <p class="text-[10px] text-stone-500 font-medium truncate">Student Portal</p>
         </div>
       </a>
-      <div class="flex items-center gap-2">
-        <a href="../university-admission/" class="hidden sm:flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-orange-50 hover:text-orange-700"><i data-lucide="university" class="w-4 h-4"></i> ศึกษาต่อ</a>
-        <button id="logoutBtn" onclick="portalLogout()" class="hide items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800"><i data-lucide="log-out" class="w-4 h-4"></i> ออกจากระบบ</button>
-      </div>
-    </div>
-  </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-10">
-    <!-- PUBLIC / LOGIN -->
-    <div id="publicView">
-      <section class="grid lg:grid-cols-5 gap-6 items-stretch mb-8">
-        <div class="lg:col-span-3 subweb-hero rounded-[2rem] overflow-hidden relative min-h-[380px] text-white shadow-xl">
-          <div class="relative z-10 p-8 md:p-10 h-full flex flex-col justify-between">
-            <div>
-              <span class="inline-flex items-center gap-2 bg-white/10 border border-white/15 rounded-full px-3 py-1.5 text-xs font-semibold"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i> พื้นที่สำหรับนักเรียน</span>
-              <h1 class="text-4xl md:text-5xl font-black mt-6 leading-tight">Student Portal<br><span class="text-orange-400">เรียน • สอบ • ศึกษาต่อ</span></h1>
-              <p class="mt-5 max-w-xl text-slate-300 leading-relaxed">ตรวจสอบข้อมูลส่วนตัว ตารางเรียนของวันนี้ ตารางสอบ อัปโหลดผลการเรียน และติดตามประกาศรับสมัครมหาวิทยาลัยได้จากที่เดียว</p>
+      <div class="hidden lg:flex items-center gap-1 text-xs font-medium text-stone-600">
+        <a href="../index.html?lang=th" class="nav-home-link px-3 py-1.5 rounded-full hover:bg-stone-100 hover:text-stone-950 transition-colors" data-i18n="navHome">หน้าหลัก</a>
+        <a href="../about/index.html" class="px-3 py-1.5 rounded-full hover:bg-stone-100 hover:text-stone-950 transition-colors" data-i18n="navAbout">เกี่ยวกับ</a>
+        <a href="../university-admission/index.html" class="px-3 py-1.5 rounded-full hover:bg-stone-100 hover:text-stone-950 transition-colors" data-i18n="navUni">ศึกษาต่อมหาวิทยาลัย</a>
+        <a href="./index.html" class="px-3 py-1.5 rounded-full bg-stone-900 text-white font-semibold">Student Portal</a>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <div class="inline-flex items-center bg-stone-100 border border-stone-200/80 rounded-full p-0.5 text-[11px] font-num font-bold">
+          <button type="button" data-lang-switch="th" onclick="setPortalLang('th')" class="px-2 py-1 rounded-full bg-stone-900 text-white transition-all">TH</button>
+          <button type="button" data-lang-switch="en" onclick="setPortalLang('en')" class="px-2 py-1 rounded-full text-stone-600 transition-all">EN</button>
+        </div>
+
+        <div class="relative">
+          <button type="button" id="nav-a11y-btn" onclick="toggleNavA11y()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-display font-semibold text-xs flex items-center justify-center" aria-label="ปรับขนาดตัวอักษร">ก+</button>
+          <div id="nav-a11y-popover" class="nav-a11y-popover">
+            <p class="text-[11px] font-semibold text-stone-500 mb-2" data-i18n="a11ySize">ขนาดตัวอักษร</p>
+            <div class="grid grid-cols-3 gap-1.5 mb-3">
+              <button type="button" onclick="setFontScale('sm')" data-fs="sm" class="py-1.5 rounded-lg border border-stone-200 text-xs font-semibold hover:bg-stone-100">ก-</button>
+              <button type="button" onclick="setFontScale('md')" data-fs="md" class="py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold">ปกติ</button>
+              <button type="button" onclick="setFontScale('lg')" data-fs="lg" class="py-1.5 rounded-lg border border-stone-200 text-xs font-semibold hover:bg-stone-100">ก+</button>
             </div>
-            <div class="grid grid-cols-3 gap-3 mt-8 max-w-lg">
-              <div class="rounded-2xl bg-white/8 border border-white/10 p-4"><i data-lucide="calendar-days" class="w-5 h-5 text-orange-300 mb-2"></i><p class="text-xs text-slate-400">วันนี้เรียนอะไร</p><p class="font-bold text-sm mt-1">ดูอัตโนมัติ</p></div>
-              <div class="rounded-2xl bg-white/8 border border-white/10 p-4"><i data-lucide="clipboard-check" class="w-5 h-5 text-sky-300 mb-2"></i><p class="text-xs text-slate-400">วันสอบ</p><p class="font-bold text-sm mt-1">ไม่พลาดกำหนด</p></div>
-              <div class="rounded-2xl bg-white/8 border border-white/10 p-4"><i data-lucide="school" class="w-5 h-5 text-emerald-300 mb-2"></i><p class="text-xs text-slate-400">มหาวิทยาลัย</p><p class="font-bold text-sm mt-1">ลิงก์สมัครตรง</p></div>
+            <p class="text-[11px] font-semibold text-stone-500 mb-2" data-i18n="a11yTheme">โทนสีพื้นหลัง</p>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="setReadMode('light')" data-rm="light" class="py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold" data-i18n="themeLight">ขาวนวล</button>
+              <button type="button" onclick="setReadMode('sepia')" data-rm="sepia" class="py-1.5 rounded-lg border border-stone-200 bg-[#efe5d2] text-stone-800 text-xs font-semibold" data-i18n="themeSepia">ถนอมสายตา</button>
             </div>
           </div>
         </div>
 
-        <div class="lg:col-span-2 glass rounded-[2rem] p-6 md:p-8 flex flex-col justify-center">
-          <div class="w-14 h-14 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center mb-5"><i data-lucide="key-round" class="w-7 h-7"></i></div>
-          <h2 class="text-2xl font-extrabold">เข้าสู่ระบบนักเรียน</h2>
-          <p class="text-sm text-slate-500 mt-2 mb-6">ใช้รหัสนักเรียนและ PIN ที่โรงเรียนกำหนด</p>
+        <button id="logoutBtn" type="button" onclick="portalLogout()" class="hide items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-stone-900 hover:bg-rose-600 text-white transition-colors">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline" data-i18n="btnLogout">ออกจากระบบ</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-16">
+    <!-- ==================== PUBLIC / LOGIN VIEW ==================== -->
+    <div id="publicView" class="space-y-8">
+      <section class="grid lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Obsidian Architectural Intro Tile -->
+        <div class="lg:col-span-7 bento-dark relative overflow-hidden p-7 sm:p-10 flex flex-col justify-between min-h-[380px]">
+          <div class="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-amber-500/15 blur-3xl pointer-events-none"></div>
+          <div class="relative z-10">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-amber-300 text-[11px] font-semibold">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> <span data-i18n="heroBadge">พื้นที่ดิจิทัลสำหรับสามเณรนักเรียน</span>
+            </span>
+            <h1 class="font-display text-3xl sm:text-5xl font-semibold mt-5 leading-[1.12] text-white">
+              Student Portal<br><span class="text-amber-300" data-i18n="heroSubTitle">เรียน • สอบ • ศึกษาต่อ</span>
+            </h1>
+            <p class="mt-4 max-w-lg text-sm sm:text-base text-stone-300 leading-relaxed" data-i18n="heroDesc">
+              ตรวจสอบข้อมูลส่วนตัว ตารางเรียนวันนี้ กำหนดการสอบ อัปโหลดผลการเรียน และติดตามประกาศรับสมัครมหาวิทยาลัยได้ครบในที่เดียว
+            </p>
+          </div>
+
+          <div class="relative z-10 grid grid-cols-3 gap-2.5 mt-8">
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5">
+              <i data-lucide="calendar-days" class="w-5 h-5 text-amber-300 mb-2"></i>
+              <p class="text-[11px] text-stone-400" data-i18n="feat1Label">วันนี้เรียนอะไร</p>
+              <p class="font-display font-semibold text-xs sm:text-sm text-white mt-0.5" data-i18n="feat1Val">แสดงอัตโนมัติ</p>
+            </div>
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5">
+              <i data-lucide="clipboard-check" class="w-5 h-5 text-sky-300 mb-2"></i>
+              <p class="text-[11px] text-stone-400" data-i18n="feat2Label">กำหนดวันสอบ</p>
+              <p class="font-display font-semibold text-xs sm:text-sm text-white mt-0.5" data-i18n="feat2Val">ไม่พลาดทุกวิชา</p>
+            </div>
+            <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5">
+              <i data-lucide="school" class="w-5 h-5 text-emerald-300 mb-2"></i>
+              <p class="text-[11px] text-stone-400" data-i18n="feat3Label">ศึกษาต่อ</p>
+              <p class="font-display font-semibold text-xs sm:text-sm text-white mt-0.5" data-i18n="feat3Val">ลิงก์สมัครตรง</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Minimal Login Bento Card -->
+        <div class="lg:col-span-5 bento p-6 sm:p-8 flex flex-col justify-center">
+          <div class="w-12 h-12 rounded-2xl bg-stone-900 text-amber-300 flex items-center justify-center mb-5">
+            <i data-lucide="key-round" class="w-6 h-6"></i>
+          </div>
+          <h2 class="font-display text-2xl font-semibold text-stone-900" data-i18n="loginTitle">เข้าสู่ระบบนักเรียน</h2>
+          <p class="text-xs sm:text-sm text-stone-500 mt-1.5 mb-6" data-i18n="loginSub">ใช้รหัสนักเรียนและรหัส PIN ที่โรงเรียนกำหนด</p>
+
           <form id="loginForm" class="space-y-4">
             <div>
-              <label class="text-xs font-bold text-slate-500">รหัสนักเรียน</label>
-              <input id="loginStudentCode" autocomplete="username" required class="mt-1 w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-white focus:outline-none focus:ring-4 focus:ring-orange-100 focus:border-orange-400 font-semibold" placeholder="เช่น 690001">
+              <label class="text-xs font-semibold text-stone-700" data-i18n="lblCode">รหัสนักเรียน</label>
+              <input id="loginStudentCode" autocomplete="username" required class="field mt-1.5 font-num font-semibold" placeholder="เช่น 690001">
             </div>
             <div>
-              <label class="text-xs font-bold text-slate-500">PIN</label>
-              <div class="relative mt-1">
-                <input id="loginPin" type="password" autocomplete="current-password" required class="w-full px-4 py-3.5 pr-12 rounded-2xl border border-slate-200 bg-white focus:outline-none focus:ring-4 focus:ring-orange-100 focus:border-orange-400 font-semibold" placeholder="PIN อย่างน้อย 6 หลัก">
-                <button type="button" onclick="togglePin()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"><i data-lucide="eye" class="w-5 h-5"></i></button>
+              <label class="text-xs font-semibold text-stone-700">PIN</label>
+              <div class="relative mt-1.5">
+                <input id="loginPin" type="password" autocomplete="current-password" required class="field pr-12 font-num font-semibold" placeholder="PIN อย่างน้อย 6 หลัก">
+                <button type="button" onclick="togglePin()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-900" aria-label="Show PIN"><i data-lucide="eye" class="w-5 h-5"></i></button>
               </div>
             </div>
-            <button id="loginSubmit" class="w-full py-3.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-bold shadow-lg shadow-orange-200 transition">เข้าสู่ Student Portal</button>
+            <button id="loginSubmit" type="submit" class="w-full py-3.5 rounded-full bg-stone-900 hover:bg-amber-600 text-white font-display font-semibold text-sm shadow-lg transition-colors" data-i18n="btnLogin">เข้าสู่ Student Portal</button>
           </form>
-          <div id="loginMsg" class="mt-4 text-sm text-center"></div>
-          <p class="text-[11px] text-slate-400 mt-6 leading-relaxed">เพื่อความเป็นส่วนตัว ระบบใช้ PIN ร่วมกับรหัสนักเรียน หากลืม PIN กรุณาติดต่อเจ้าหน้าที่โรงเรียน</p>
+
+          <div id="loginMsg" class="mt-4 text-xs sm:text-sm text-center"></div>
+          <p class="text-[11px] text-stone-400 mt-5 leading-relaxed" data-i18n="loginHint">เพื่อความเป็นส่วนตัว ระบบใช้รหัส PIN ร่วมกับรหัสนักเรียน หากลืม PIN กรุณาติดต่อเจ้าหน้าที่โรงเรียน</p>
         </div>
       </section>
 
-      <section class="mb-8">
+      <!-- Samanera R AI Student Companion (Public View) -->
+      <section id="samanera-r-portal-public" aria-label="Samanera R AI Companion"></section>
+
+      <!-- Public University Admission Preview -->
+      <section>
         <div class="flex items-end justify-between gap-4 mb-5">
-          <div><p class="text-xs font-bold text-orange-600 uppercase tracking-wider">University Admission</p><h2 class="text-2xl font-extrabold mt-1">ประชาสัมพันธ์วันรับสมัครมหาวิทยาลัย</h2><p class="text-sm text-slate-500 mt-1">ประกาศล่าสุดที่ควรติดตาม</p></div>
-          <a href="../university-admission/" class="text-sm font-bold text-orange-600 hover:text-orange-700">ดูทั้งหมด →</a>
+          <div>
+            <p class="font-num text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-700">UNIVERSITY ADMISSION</p>
+            <h2 class="font-display text-xl sm:text-2xl font-semibold text-stone-900 mt-1" data-i18n="uniTitle">ประชาสัมพันธ์วันรับสมัครมหาวิทยาลัย</h2>
+            <p class="text-xs sm:text-sm text-stone-500 mt-0.5" data-i18n="uniSub">ประกาศล่าสุดที่ควรติดตาม</p>
+          </div>
+          <a href="../university-admission/index.html" class="text-xs sm:text-sm font-semibold text-stone-700 hover:text-amber-700 inline-flex items-center gap-1 transition-colors shrink-0">
+            <span data-i18n="viewAll">ดูทั้งหมด</span> <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+          </a>
         </div>
         <div id="publicUniversityCards" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </section>
     </div>
 
-    <!-- PORTAL -->
-    <div id="portalView" class="hide">
-      <section class="grid lg:grid-cols-4 gap-5 mb-6">
-        <div class="lg:col-span-3 glass rounded-[2rem] p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center gap-5">
-          <div class="w-24 h-24 rounded-[1.75rem] bg-slate-100 border-4 border-white shadow-lg overflow-hidden shrink-0 flex items-center justify-center">
-            <img id="heroPhoto" class="w-full h-full object-cover hidden" alt="รูปนักเรียน"><i id="heroPhotoIcon" data-lucide="user-round" class="w-10 h-10 text-slate-300"></i>
+    <!-- ==================== AUTHENTICATED PORTAL VIEW ==================== -->
+    <div id="portalView" class="hide space-y-6">
+      <section class="grid lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 bento p-6 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+          <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-stone-100 border border-stone-200 overflow-hidden shrink-0 flex items-center justify-center">
+            <img id="heroPhoto" class="w-full h-full object-cover hidden" alt="รูปนักเรียน">
+            <i id="heroPhotoIcon" data-lucide="user-round" class="w-9 h-9 text-stone-300"></i>
           </div>
           <div class="flex-1 min-w-0">
-            <div class="flex flex-wrap items-center gap-2 mb-2"><span id="heroClass" class="px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-bold"></span><span id="heroCode" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold"></span></div>
-            <h1 id="heroName" class="text-3xl font-black text-slate-900"></h1>
-            <p id="heroSub" class="text-sm text-slate-500 mt-1"></p>
+            <div class="flex flex-wrap items-center gap-1.5 mb-2">
+              <span id="heroClass" class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200/70 text-amber-800 text-xs font-semibold"></span>
+              <span id="heroCode" class="font-num px-3 py-1 rounded-full bg-stone-100 text-stone-600 text-xs font-semibold"></span>
+            </div>
+            <h1 id="heroName" class="font-display text-2xl sm:text-3xl font-semibold text-stone-900"></h1>
+            <p id="heroSub" class="text-xs sm:text-sm text-stone-500 mt-1"></p>
           </div>
-          <button onclick="showTab('profile')" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold hover:border-orange-300 hover:text-orange-700 no-print"><i data-lucide="pencil" class="w-4 h-4 inline mr-1"></i> แก้ข้อมูลติดต่อ</button>
+          <button type="button" onclick="showTab('profile')" class="px-4 py-2.5 rounded-full border border-stone-200 bg-white hover:bg-stone-900 hover:text-white text-xs font-semibold transition-colors no-print shrink-0">
+            <i data-lucide="pencil" class="w-3.5 h-3.5 inline mr-1"></i> แก้ข้อมูลติดต่อ
+          </button>
         </div>
-        <div class="rounded-[2rem] p-6 bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xl shadow-orange-100">
-          <p class="text-xs text-orange-100 font-semibold">วันนี้</p><p id="todayDate" class="font-extrabold text-xl mt-1"></p><div class="border-t border-white/20 my-4"></div><p class="text-xs text-orange-100">คาบเรียนวันนี้</p><p id="todayClassCount" class="text-4xl font-black mt-1">0</p>
+
+        <div class="lg:col-span-4 bento-dark p-6 flex flex-col justify-between">
+          <div>
+            <p class="font-num text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-300">TODAY</p>
+            <p id="todayDate" class="font-display font-semibold text-lg text-white mt-1"></p>
+          </div>
+          <div class="border-t border-white/10 my-3"></div>
+          <div class="flex items-end justify-between">
+            <p class="text-xs text-stone-400">คาบเรียนวันนี้</p>
+            <p id="todayClassCount" class="font-num text-4xl font-bold text-amber-300 leading-none">0</p>
+          </div>
         </div>
       </section>
 
-      <div class="no-print flex gap-2 overflow-x-auto pb-2 mb-6">
-        <button class="tab-btn active shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold bg-white border border-slate-200" data-tab="dashboard" onclick="showTab('dashboard')">ภาพรวม</button>
-        <button class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold bg-white border border-slate-200" data-tab="profile" onclick="showTab('profile')">ข้อมูลของฉัน</button>
-        <button class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold bg-white border border-slate-200" data-tab="timetable" onclick="showTab('timetable')">ตารางเรียน</button>
-        <button class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold bg-white border border-slate-200" data-tab="exams" onclick="showTab('exams')">วันสอบ</button>
-        <button class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold bg-white border border-slate-200" data-tab="grades" onclick="showTab('grades')">อัปโหลดเกรด</button>
-        <button class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold bg-white border border-slate-200" data-tab="security" onclick="showTab('security')">เปลี่ยน PIN</button>
+      <!-- Minimal Tab Bar -->
+      <div class="no-print flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <button type="button" class="tab-btn active shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white border border-stone-200 text-stone-700 transition-colors" data-tab="dashboard" onclick="showTab('dashboard')">ภาพรวม</button>
+        <button type="button" class="tab-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white border border-stone-200 text-stone-700 transition-colors" data-tab="profile" onclick="showTab('profile')">ข้อมูลของฉัน</button>
+        <button type="button" class="tab-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white border border-stone-200 text-stone-700 transition-colors" data-tab="timetable" onclick="showTab('timetable')">ตารางเรียน</button>
+        <button type="button" class="tab-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white border border-stone-200 text-stone-700 transition-colors" data-tab="exams" onclick="showTab('exams')">วันสอบ</button>
+        <button type="button" class="tab-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white border border-stone-200 text-stone-700 transition-colors" data-tab="grades" onclick="showTab('grades')">อัปโหลดเกรด</button>
+        <button type="button" class="tab-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white border border-stone-200 text-stone-700 transition-colors" data-tab="security" onclick="showTab('security')">เปลี่ยน PIN</button>
       </div>
 
-      <section id="tab-dashboard" class="portal-tab">
+      <!-- TAB: DASHBOARD -->
+      <section id="tab-dashboard" class="portal-tab space-y-5">
+        <!-- Samanera R AI Student Companion (Logged-In Dashboard) -->
+        <div id="samanera-r-portal-dash"></div>
+
         <div class="grid lg:grid-cols-3 gap-5">
-          <div class="lg:col-span-2 soft-card rounded-[2rem] p-6">
-            <div class="flex items-center justify-between mb-5"><div><h2 class="text-xl font-extrabold">วันนี้เรียนอะไร</h2><p id="todayDayName" class="text-sm text-slate-500"></p></div><button onclick="showTab('timetable')" class="text-sm font-bold text-orange-600">ดูทั้งสัปดาห์</button></div>
+          <div class="lg:col-span-2 bento p-6">
+            <div class="flex items-center justify-between mb-5">
+              <div><h2 class="font-display text-xl font-semibold text-stone-900">วันนี้เรียนอะไร</h2><p id="todayDayName" class="text-xs text-stone-500 mt-0.5"></p></div>
+              <button type="button" onclick="showTab('timetable')" class="text-xs font-semibold text-amber-700 hover:underline">ดูทั้งสัปดาห์</button>
+            </div>
             <div id="todaySchedule" class="space-y-3"></div>
           </div>
-          <div class="soft-card rounded-[2rem] p-6">
-            <div class="flex items-center justify-between mb-5"><h2 class="text-xl font-extrabold">สอบที่กำลังจะมาถึง</h2><button onclick="showTab('exams')" class="text-sm font-bold text-orange-600">ทั้งหมด</button></div>
+          <div class="bento p-6">
+            <div class="flex items-center justify-between mb-5">
+              <h2 class="font-display text-xl font-semibold text-stone-900">สอบที่กำลังจะมาถึง</h2>
+              <button type="button" onclick="showTab('exams')" class="text-xs font-semibold text-amber-700 hover:underline">ทั้งหมด</button>
+            </div>
             <div id="nextExamList" class="space-y-3"></div>
           </div>
         </div>
-        <div class="mt-5 soft-card rounded-[2rem] p-6">
-          <div class="flex items-center justify-between mb-5"><div><h2 class="text-xl font-extrabold">ข่าวศึกษาต่อ</h2><p class="text-sm text-slate-500">ประกาศรับสมัครมหาวิทยาลัยล่าสุด</p></div><a href="../university-admission/" class="text-sm font-bold text-orange-600">เปิด Admission Hub →</a></div>
+        <div class="bento p-6">
+          <div class="flex items-center justify-between mb-5">
+            <div><h2 class="font-display text-xl font-semibold text-stone-900">ข่าวศึกษาต่อ</h2><p class="text-xs text-stone-500 mt-0.5">ประกาศรับสมัครมหาวิทยาลัยล่าสุด</p></div>
+            <a href="../university-admission/index.html" class="text-xs font-semibold text-amber-700 hover:underline">เปิด Admission Hub →</a>
+          </div>
           <div id="portalUniversityCards" class="grid md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
         </div>
       </section>
 
+      <!-- TAB: PROFILE -->
       <section id="tab-profile" class="portal-tab hide">
-        <div class="max-w-3xl soft-card rounded-[2rem] p-6 md:p-8">
-          <h2 class="text-2xl font-extrabold">ข้อมูลของฉัน</h2><p class="text-sm text-slate-500 mt-1 mb-7">ชื่อ รหัส และระดับชั้นแก้ไขโดยเจ้าหน้าที่ คุณสามารถอัปเดตข้อมูลติดต่อและรูปได้</p>
+        <div class="max-w-3xl bento p-6 sm:p-8">
+          <h2 class="font-display text-2xl font-semibold text-stone-900">ข้อมูลของฉัน</h2>
+          <p class="text-xs sm:text-sm text-stone-500 mt-1 mb-7">ชื่อ รหัส และระดับชั้นแก้ไขโดยเจ้าหน้าที่ คุณสามารถอัปเดตข้อมูลติดต่อและรูปได้</p>
           <div class="grid md:grid-cols-3 gap-6">
             <div>
-              <div class="w-36 h-44 rounded-2xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center mx-auto md:mx-0"><img id="profilePhotoPreview" class="w-full h-full object-cover hidden"><i id="profilePhotoIcon" data-lucide="image-plus" class="w-8 h-8 text-slate-300"></i></div>
-              <label class="mt-3 block text-center md:text-left"><span class="inline-flex cursor-pointer px-4 py-2 rounded-xl bg-orange-50 text-orange-700 text-sm font-bold">เปลี่ยนรูป<input id="profilePhotoFile" type="file" accept="image/jpeg,image/png,image/webp" class="hidden"></span></label>
-              <p class="text-[10px] text-slate-400 mt-2">JPG / PNG / WebP ไม่เกิน 3 MB</p>
+              <div class="w-36 h-44 rounded-2xl bg-stone-100 border border-stone-200 overflow-hidden flex items-center justify-center mx-auto md:mx-0">
+                <img id="profilePhotoPreview" class="w-full h-full object-cover hidden" alt="">
+                <i id="profilePhotoIcon" data-lucide="image-plus" class="w-8 h-8 text-stone-300"></i>
+              </div>
+              <label class="mt-3 block text-center md:text-left">
+                <span class="inline-flex cursor-pointer px-4 py-2 rounded-full bg-stone-900 hover:bg-amber-600 text-white text-xs font-semibold transition-colors">เปลี่ยนรูป<input id="profilePhotoFile" type="file" accept="image/jpeg,image/png,image/webp" class="hidden"></span>
+              </label>
+              <p class="text-[10px] text-stone-400 mt-2 text-center md:text-left">JPG / PNG / WebP ไม่เกิน 3 MB</p>
             </div>
             <form id="profileForm" class="md:col-span-2 grid sm:grid-cols-2 gap-4">
-              <div class="sm:col-span-2"><label class="text-xs font-bold text-slate-500">ชื่อ-นามสกุล</label><input id="profileName" disabled class="mt-1 w-full px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 font-semibold"></div>
-              <div><label class="text-xs font-bold text-slate-500">รหัสนักเรียน</label><input id="profileCode" disabled class="mt-1 w-full px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 font-semibold"></div>
-              <div><label class="text-xs font-bold text-slate-500">ระดับชั้น</label><input id="profileClass" disabled class="mt-1 w-full px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 font-semibold"></div>
-              <div><label class="text-xs font-bold text-slate-500">เบอร์โทรศัพท์</label><input id="profilePhone" class="mt-1 w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-4 focus:ring-orange-100 focus:outline-none"></div>
-              <div><label class="text-xs font-bold text-slate-500">Email</label><input id="profileEmail" type="email" class="mt-1 w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-4 focus:ring-orange-100 focus:outline-none"></div>
-              <div class="sm:col-span-2"><button class="px-5 py-3 rounded-xl bg-orange-500 text-white font-bold hover:bg-orange-600">บันทึกข้อมูล</button><span id="profileMsg" class="ml-3 text-sm"></span></div>
+              <div class="sm:col-span-2"><label class="text-xs font-semibold text-stone-500">ชื่อ-นามสกุล</label><input id="profileName" disabled class="field mt-1 opacity-75 font-semibold"></div>
+              <div><label class="text-xs font-semibold text-stone-500">รหัสนักเรียน</label><input id="profileCode" disabled class="field mt-1 opacity-75 font-num font-semibold"></div>
+              <div><label class="text-xs font-semibold text-stone-500">ระดับชั้น</label><input id="profileClass" disabled class="field mt-1 opacity-75 font-semibold"></div>
+              <div><label class="text-xs font-semibold text-stone-700">เบอร์โทรศัพท์</label><input id="profilePhone" class="field mt-1"></div>
+              <div><label class="text-xs font-semibold text-stone-700">Email</label><input id="profileEmail" type="email" class="field mt-1"></div>
+              <div class="sm:col-span-2 flex items-center gap-3 pt-1">
+                <button type="submit" class="px-6 py-3 rounded-full bg-stone-900 hover:bg-amber-600 text-white text-sm font-semibold transition-colors">บันทึกข้อมูล</button>
+                <span id="profileMsg" class="text-xs sm:text-sm"></span>
+              </div>
             </form>
           </div>
         </div>
       </section>
 
+      <!-- TAB: TIMETABLE -->
       <section id="tab-timetable" class="portal-tab hide">
-        <div class="soft-card rounded-[2rem] p-5 md:p-7 overflow-hidden">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6"><div><h2 class="text-2xl font-extrabold">ตารางเรียน</h2><p id="timetableSubtitle" class="text-sm text-slate-500 mt-1"></p></div><button onclick="window.print()" class="no-print px-4 py-2 rounded-xl border border-slate-200 text-sm font-bold">พิมพ์ตารางเรียน</button></div>
+        <div class="bento p-5 sm:p-7 overflow-hidden">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+            <div><h2 class="font-display text-2xl font-semibold text-stone-900">ตารางเรียน</h2><p id="timetableSubtitle" class="text-xs sm:text-sm text-stone-500 mt-1"></p></div>
+            <button type="button" onclick="window.print()" class="no-print px-4 py-2 rounded-full border border-stone-200 hover:bg-stone-900 hover:text-white text-xs font-semibold transition-colors self-start sm:self-auto">พิมพ์ตารางเรียน</button>
+          </div>
           <div id="timetableDays" class="space-y-6"></div>
         </div>
       </section>
 
+      <!-- TAB: EXAMS -->
       <section id="tab-exams" class="portal-tab hide">
-        <div class="soft-card rounded-[2rem] p-5 md:p-7">
-          <div class="flex items-center justify-between mb-6"><div><h2 class="text-2xl font-extrabold">กำหนดการสอบ</h2><p id="examSubtitle" class="text-sm text-slate-500 mt-1"></p></div><button onclick="window.print()" class="no-print px-4 py-2 rounded-xl border border-slate-200 text-sm font-bold">พิมพ์</button></div>
+        <div class="bento p-5 sm:p-7">
+          <div class="flex items-center justify-between mb-6">
+            <div><h2 class="font-display text-2xl font-semibold text-stone-900">กำหนดการสอบ</h2><p id="examSubtitle" class="text-xs sm:text-sm text-stone-500 mt-1"></p></div>
+            <button type="button" onclick="window.print()" class="no-print px-4 py-2 rounded-full border border-stone-200 hover:bg-stone-900 hover:text-white text-xs font-semibold transition-colors">พิมพ์</button>
+          </div>
           <div id="examList" class="space-y-4"></div>
         </div>
       </section>
 
+      <!-- TAB: GRADES -->
       <section id="tab-grades" class="portal-tab hide">
         <div class="grid lg:grid-cols-5 gap-5">
-          <div class="lg:col-span-2 soft-card rounded-[2rem] p-6">
-            <h2 class="text-xl font-extrabold">อัปโหลดผลการเรียน</h2><p class="text-sm text-slate-500 mt-1 mb-5">แนบ PDF / รูปภาพ / Excel โดยระบบจะผูกกับรหัสนักเรียนของคุณอัตโนมัติ</p>
+          <div class="lg:col-span-2 bento p-6">
+            <h2 class="font-display text-xl font-semibold text-stone-900">อัปโหลดผลการเรียน</h2>
+            <p class="text-xs text-stone-500 mt-1 mb-5">แนบ PDF / รูปภาพ / Excel โดยระบบจะผูกกับรหัสนักเรียนของคุณอัตโนมัติ</p>
             <form id="gradeForm" class="space-y-4">
-              <div class="grid grid-cols-2 gap-3"><div><label class="text-xs font-bold text-slate-500">ปีการศึกษา</label><input id="gradeYear" required class="mt-1 w-full px-3 py-3 rounded-xl border border-slate-200" placeholder="2569"></div><div><label class="text-xs font-bold text-slate-500">ภาคเรียน</label><select id="gradeSemester" class="mt-1 w-full px-3 py-3 rounded-xl border border-slate-200"><option>1</option><option>2</option><option>ฤดูร้อน</option></select></div></div>
-              <div><label class="text-xs font-bold text-slate-500">ไฟล์ผลการเรียน</label><input id="gradeFile" required type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.xlsx" class="mt-1 block w-full text-sm border border-slate-200 rounded-xl p-2 bg-white"></div>
-              <div><label class="text-xs font-bold text-slate-500">หมายเหตุ</label><textarea id="gradeNote" class="mt-1 w-full px-3 py-3 rounded-xl border border-slate-200" rows="3" placeholder="ถ้ามี"></textarea></div>
-              <button id="gradeSubmit" class="w-full py-3 rounded-xl bg-slate-900 text-white font-bold">อัปโหลด</button><p id="gradeMsg" class="text-sm text-center"></p>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="text-xs font-semibold text-stone-700">ปีการศึกษา</label><input id="gradeYear" required class="field mt-1" placeholder="2569"></div>
+                <div><label class="text-xs font-semibold text-stone-700">ภาคเรียน</label><select id="gradeSemester" class="field mt-1"><option>1</option><option>2</option><option>ฤดูร้อน</option></select></div>
+              </div>
+              <div><label class="text-xs font-semibold text-stone-700">ไฟล์ผลการเรียน</label><input id="gradeFile" required type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.xlsx" class="mt-1 block w-full text-xs border border-stone-200 rounded-xl p-2 bg-[#faf9f6]"></div>
+              <div><label class="text-xs font-semibold text-stone-700">หมายเหตุ</label><textarea id="gradeNote" class="field mt-1" rows="3" placeholder="ถ้ามี"></textarea></div>
+              <button id="gradeSubmit" type="submit" class="w-full py-3 rounded-full bg-stone-900 hover:bg-amber-600 text-white text-sm font-semibold transition-colors">อัปโหลด</button>
+              <p id="gradeMsg" class="text-xs text-center"></p>
             </form>
           </div>
-          <div class="lg:col-span-3 soft-card rounded-[2rem] p-6"><h2 class="text-xl font-extrabold mb-5">ไฟล์ที่เคยอัปโหลด</h2><div id="gradeHistory" class="space-y-3"></div></div>
+          <div class="lg:col-span-3 bento p-6">
+            <h2 class="font-display text-xl font-semibold text-stone-900 mb-5">ไฟล์ที่เคยอัปโหลด</h2>
+            <div id="gradeHistory" class="space-y-3"></div>
+          </div>
         </div>
       </section>
 
+      <!-- TAB: SECURITY -->
       <section id="tab-security" class="portal-tab hide">
-        <div class="max-w-xl soft-card rounded-[2rem] p-6 md:p-8"><h2 class="text-2xl font-extrabold">เปลี่ยน PIN</h2><p class="text-sm text-slate-500 mt-1 mb-6">PIN ใหม่ต้องมีอย่างน้อย 6 ตัวอักษร</p><form id="pinForm" class="space-y-4"><input id="currentPin" type="password" required class="w-full px-4 py-3 rounded-xl border border-slate-200" placeholder="PIN ปัจจุบัน"><input id="newPin" type="password" required minlength="6" class="w-full px-4 py-3 rounded-xl border border-slate-200" placeholder="PIN ใหม่"><input id="confirmPin" type="password" required minlength="6" class="w-full px-4 py-3 rounded-xl border border-slate-200" placeholder="ยืนยัน PIN ใหม่"><button class="px-5 py-3 rounded-xl bg-slate-900 text-white font-bold">เปลี่ยน PIN</button><span id="pinMsg" class="ml-3 text-sm"></span></form></div>
+        <div class="max-w-xl bento p-6 sm:p-8">
+          <h2 class="font-display text-2xl font-semibold text-stone-900">เปลี่ยน PIN</h2>
+          <p class="text-xs sm:text-sm text-stone-500 mt-1 mb-6">PIN ใหม่ต้องมีอย่างน้อย 6 ตัวอักษร</p>
+          <form id="pinForm" class="space-y-4">
+            <input id="currentPin" type="password" required class="field" placeholder="PIN ปัจจุบัน">
+            <input id="newPin" type="password" required minlength="6" class="field" placeholder="PIN ใหม่">
+            <input id="confirmPin" type="password" required minlength="6" class="field" placeholder="ยืนยัน PIN ใหม่">
+            <div class="flex items-center gap-3 pt-1">
+              <button type="submit" class="px-6 py-3 rounded-full bg-stone-900 hover:bg-amber-600 text-white text-sm font-semibold transition-colors">เปลี่ยน PIN</button>
+              <span id="pinMsg" class="text-xs sm:text-sm"></span>
+            </div>
+          </form>
+        </div>
       </section>
     </div>
   </main>
 
-  <footer class="mt-10 border-t border-slate-200 bg-white/70 no-print"><div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row justify-between gap-3 text-xs text-slate-500"><span>Student Portal • โรงเรียนวัดหนองแวงวิทยา</span><span>ข้อมูลนักเรียนใช้เพื่อการศึกษาและการบริหารจัดการของโรงเรียน</span></div></footer>
+  <footer class="border-t border-stone-200/80 bg-white/70 py-8 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between gap-3 text-xs text-stone-500">
+      <span>Student Portal • โรงเรียนวัดหนองแวงวิทยา</span>
+      <span>ข้อมูลนักเรียนใช้เพื่อการศึกษาและการบริหารจัดการของโรงเรียน</span>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Dock -->
+  <nav class="mobile-dock no-print fixed bottom-0 inset-x-0 z-[70] lg:hidden px-2 pt-1.5" aria-label="Mobile Navigation">
+    <div class="grid grid-cols-5 gap-1 max-w-md mx-auto text-center">
+      <a href="../index.html?lang=th" class="nav-home-link flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="home" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navHome">หน้าหลัก</span>
+      </a>
+      <a href="./index.html" class="flex flex-col items-center justify-center py-1 text-stone-950 font-semibold">
+        <i data-lucide="graduation-cap" class="w-5 h-5 text-amber-700"></i><span class="text-[10px] mt-0.5 leading-none">Portal</span>
+      </a>
+      <a href="../university-admission/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="school" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="dockUni">ศึกษาต่อ</span>
+      </a>
+      <a href="../alumni/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="book-open" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="dockAlumni">ทำเนียบรุ่น</span>
+      </a>
+      <a href="../news/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="newspaper" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="dockNews">ข่าวสาร</span>
+      </a>
+    </div>
+  </nav>
+
+  <script>
+    const PORTAL_I18N = {
+      th: {
+        navHome: 'หน้าหลัก',
+        navAbout: 'เกี่ยวกับ',
+        navUni: 'ศึกษาต่อมหาวิทยาลัย',
+        a11ySize: 'ขนาดตัวอักษร',
+        a11yTheme: 'โทนสีพื้นหลัง',
+        themeLight: 'ขาวนวล',
+        themeSepia: 'ถนอมสายตา',
+        btnLogout: 'ออกจากระบบ',
+        heroBadge: 'พื้นที่ดิจิทัลสำหรับสามเณรนักเรียน',
+        heroSubTitle: 'เรียน • สอบ • ศึกษาต่อ',
+        heroDesc: 'ตรวจสอบข้อมูลส่วนตัว ตารางเรียนวันนี้ กำหนดการสอบ อัปโหลดผลการเรียน และติดตามประกาศรับสมัครมหาวิทยาลัยได้ครบในที่เดียว',
+        feat1Label: 'วันนี้เรียนอะไร',
+        feat1Val: 'แสดงอัตโนมัติ',
+        feat2Label: 'กำหนดวันสอบ',
+        feat2Val: 'ไม่พลาดทุกวิชา',
+        feat3Label: 'ศึกษาต่อ',
+        feat3Val: 'ลิงก์สมัครตรง',
+        loginTitle: 'เข้าสู่ระบบนักเรียน',
+        loginSub: 'ใช้รหัสนักเรียนและรหัส PIN ที่โรงเรียนกำหนด',
+        lblCode: 'รหัสนักเรียน',
+        btnLogin: 'เข้าสู่ Student Portal',
+        loginHint: 'เพื่อความเป็นส่วนตัว ระบบใช้รหัส PIN ร่วมกับรหัสนักเรียน หากลืม PIN กรุณาติดต่อเจ้าหน้าที่โรงเรียน',
+        uniTitle: 'ประชาสัมพันธ์วันรับสมัครมหาวิทยาลัย',
+        uniSub: 'ประกาศล่าสุดที่ควรติดตาม',
+        viewAll: 'ดูทั้งหมด',
+        dockUni: 'ศึกษาต่อ',
+        dockAlumni: 'ทำเนียบรุ่น',
+        dockNews: 'ข่าวสาร'
+      },
+      en: {
+        navHome: 'Home',
+        navAbout: 'About',
+        navUni: 'University Hub',
+        a11ySize: 'Text Size',
+        a11yTheme: 'Reading Tone',
+        themeLight: 'Alabaster',
+        themeSepia: 'Warm Sepia',
+        btnLogout: 'Sign Out',
+        heroBadge: 'Digital Workspace for Students',
+        heroSubTitle: 'Classes • Exams • University',
+        heroDesc: 'View your profile, today’s class schedule, exam dates, upload grade transcripts, and track university admissions in one place.',
+        feat1Label: 'Today’s Classes',
+        feat1Val: 'Auto Schedule',
+        feat2Label: 'Exam Dates',
+        feat2Val: 'Never Miss',
+        feat3Label: 'University',
+        feat3Val: 'Direct Links',
+        loginTitle: 'Student Sign In',
+        loginSub: 'Enter your Student ID and school-issued PIN',
+        lblCode: 'Student ID',
+        btnLogin: 'Enter Student Portal',
+        loginHint: 'Protected by Student ID + PIN. Contact the school office if you forgot your PIN.',
+        uniTitle: 'University Admission Updates',
+        uniSub: 'Latest open rounds and opportunities',
+        viewAll: 'View All',
+        dockUni: 'University',
+        dockAlumni: 'Alumni',
+        dockNews: 'News'
+      }
+    };
+
+    let currentLang = 'th';
+    try { const sl = localStorage.getItem('wnw_lang'); if (sl === 'en' || sl === 'th') currentLang = sl; } catch (_) {}
+    function setPortalLang(lang) {
+      currentLang = lang === 'en' ? 'en' : 'th';
+      document.documentElement.lang = currentLang;
+      try { localStorage.setItem('wnw_lang', currentLang); } catch (_) {}
+      const d = PORTAL_I18N[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => { if (d[el.dataset.i18n] !== undefined) el.textContent = d[el.dataset.i18n]; });
+      document.querySelectorAll('[data-lang-switch]').forEach(b => {
+        const on = b.dataset.langSwitch === currentLang;
+        b.className = on ? 'px-2 py-1 rounded-full bg-stone-900 text-white transition-all' : 'px-2 py-1 rounded-full text-stone-600 transition-all';
+      });
+      document.querySelectorAll('.nav-home-link').forEach(a => { a.href = `../index.html?lang=${currentLang}`; });
+    }
+    function toggleNavA11y() { document.getElementById('nav-a11y-popover')?.classList.toggle('open'); }
+    document.addEventListener('click', e => {
+      const pop = document.getElementById('nav-a11y-popover'), btn = document.getElementById('nav-a11y-btn');
+      if (pop && btn && !pop.contains(e.target) && !btn.contains(e.target)) pop.classList.remove('open');
+    });
+    function setFontScale(s) {
+      document.documentElement.setAttribute('data-font-scale', s);
+      try { localStorage.setItem('wnw_font_scale', s); } catch (_) {}
+      document.querySelectorAll('[data-fs]').forEach(b => {
+        b.className = b.dataset.fs === s ? 'py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold' : 'py-1.5 rounded-lg border border-stone-200 text-xs font-semibold hover:bg-stone-100';
+      });
+    }
+    function setReadMode(m) {
+      document.documentElement.setAttribute('data-read-mode', m);
+      try { localStorage.setItem('wnw_read_mode', m); } catch (_) {}
+      document.querySelectorAll('[data-rm]').forEach(b => {
+        const base = b.dataset.rm === 'sepia' ? 'bg-[#efe5d2] text-stone-800' : 'text-stone-700';
+        b.className = b.dataset.rm === m ? 'py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold' : `py-1.5 rounded-lg border border-stone-200 ${base} text-xs font-semibold`;
+      });
+    }
+    setPortalLang(currentLang);
+    try { setFontScale(localStorage.getItem('wnw_font_scale') || 'md'); setReadMode(localStorage.getItem('wnw_read_mode') || 'light'); } catch (_) {}
+  </script>
 
   <script src="../assets/app-config.js?v=20260926-favicon"></script>
-  <script src="./student-portal.js?v=20260922-1"></script>
+  <script src="./student-portal.js?v=20261129-bento"></script>
+  <script src="../assets/samanera-r-ai.js?v=20261129" data-base=".."></script>
 </body>
 </html>

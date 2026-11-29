@@ -2,98 +2,388 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ประชาสัมพันธ์รับสมัครมหาวิทยาลัย | โรงเรียนวัดหนองแวงวิทยา</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ประชาสัมพันธ์รับสมัครมหาวิทยาลัย — โรงเรียนวัดหนองแวงวิทยา</title>
   <meta name="description" content="รวมข่าวประชาสัมพันธ์การรับสมัครเรียนต่อมหาวิทยาลัย ลิงก์สมัคร และประกาศรับสมัครสำหรับนักเรียนโรงเรียนวัดหนองแวงวิทยา">
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../assets/app-config.js?v=20260926-favicon"></script>
-  <link rel="stylesheet" href="../assets/wnw-bento-theme.css?v=20261128-v2">
+
+  <!-- Self-Contained Minimal × Architectural Bento Grid CSS -->
   <style>
-    :root{--orange:#ea580c;--slate:#161311}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}
-    .line-clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.line-clamp-3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-    .card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}.card:hover{transform:translateY(-3px);box-shadow:0 18px 42px -16px rgba(20,18,16,.12);border-color:rgba(234,88,12,.3)}
-    .filter-btn.active{background:#161311;color:white;border-color:#161311}.scroll-thin::-webkit-scrollbar{width:6px}.scroll-thin::-webkit-scrollbar-thumb{background:#d6d3d1;border-radius:999px}
+    :root { --bg: #f6f5f1; --surface: #ffffff; --ink: #111110; --line: rgba(17, 17, 16, 0.085); }
+    html { scroll-behavior: smooth; font-size: 16px; transition: font-size 0.2s ease; }
+    html[data-font-scale="sm"] { font-size: 14.5px; }
+    html[data-font-scale="lg"] { font-size: 18px; }
+    html[data-read-mode="sepia"] body { background-color: #efe5d2 !important; color: #2b2116; }
+    html[data-read-mode="sepia"] .bento, html[data-read-mode="sepia"] .glass { background-color: #faf3e4 !important; border-color: rgba(110, 78, 35, 0.14) !important; }
+    html[data-read-mode="sepia"] .nav-glass { background: rgba(250, 243, 228, 0.94) !important; }
+
+    body {
+      font-family: 'Noto Sans Thai', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased;
+    }
+    .font-display { font-family: 'Prompt', 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif; letter-spacing: -0.02em; }
+    .font-num { font-family: 'Plus Jakarta Sans', 'Prompt', sans-serif; font-variant-numeric: tabular-nums; }
+    .lucide { width: 1em; height: 1em; }
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    .nav-glass {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(17, 17, 16, 0.09);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      box-shadow: 0 10px 30px -12px rgba(17, 17, 16, 0.09);
+    }
+    .nav-a11y-popover {
+      position: absolute; top: calc(100% + 10px); right: 0; width: 224px;
+      background: #ffffff; color: #111110; border: 1px solid rgba(17, 17, 16, 0.1);
+      border-radius: 1.25rem; padding: 0.9rem;
+      box-shadow: 0 24px 48px -12px rgba(17, 17, 16, 0.18);
+      z-index: 90; opacity: 0; pointer-events: none;
+      transform: translateY(-6px) scale(0.98); transition: all 0.2s ease;
+    }
+    .nav-a11y-popover.open { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+
+    .bento, .glass { background: var(--surface); border: 1px solid var(--line); border-radius: 1.75rem; }
+    .bento-dark { background: #141413; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 1.75rem; }
+
+    .field {
+      width: 100%; background: #f6f5f1; border: 1px solid rgba(17, 17, 16, 0.1);
+      border-radius: 999px; padding: 0.72rem 1rem; font-size: 16px; color: #111110; outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    @media (min-width: 640px) { .field { font-size: 0.9rem; } }
+    .field:focus { background: #ffffff; border-color: #111110; box-shadow: 0 0 0 3px rgba(17, 17, 16, 0.08); }
+
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .card { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease; }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 22px 44px -20px rgba(17, 17, 16, 0.12); border-color: rgba(17, 17, 16, 0.18); }
+    .filter-btn.active { background: #141413 !important; color: #ffffff !important; border-color: #141413 !important; }
+    .scroll-thin::-webkit-scrollbar { width: 6px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 999px; }
+
+    .mobile-dock {
+      padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--line);
+    }
+    @media (max-width: 1023px) { body { padding-bottom: 72px; } }
   </style>
 </head>
-<body class="wnw-subweb-skin min-h-screen overflow-x-hidden">
-  <div class="blob bg-orange-300/45 w-[45vw] h-[45vw] rounded-full -top-52 -left-36"></div>
-  <div class="blob bg-amber-200/45 w-[38vw] h-[38vw] rounded-full top-[35%] -right-28"></div>
-  <div class="blob bg-rose-200/30 w-[34vw] h-[34vw] rounded-full bottom-[-15%] left-[20%]"></div>
+<body class="min-h-screen overflow-x-hidden">
 
-  <header class="sticky top-0 z-50 border-b border-white/70 bg-white/80 backdrop-blur-xl">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-      <a href="../" class="flex items-center gap-3 min-w-0">
-        <div id="school-logo-wrap" class="w-11 h-11 rounded-2xl bg-orange-50 flex items-center justify-center shrink-0 overflow-hidden">
-          <img id="school-logo" class="w-full h-full object-contain hidden" alt="โลโก้โรงเรียน"><i id="school-logo-icon" data-lucide="graduation-cap" class="w-5 h-5 text-orange-600"></i>
+  <!-- UNIFIED MINIMAL FLOATING NAVBAR -->
+  <header class="fixed top-0 inset-x-0 z-50 px-3 sm:px-6 pt-3 sm:pt-4">
+    <nav class="nav-glass max-w-6xl mx-auto rounded-full px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <a href="../index.html?lang=th" class="nav-home-link flex items-center gap-2.5 min-w-0">
+        <div id="school-logo-wrap" class="w-9 h-9 rounded-full bg-stone-900 border border-amber-400/35 flex items-center justify-center shrink-0 overflow-hidden p-1">
+          <img id="school-logo" class="w-full h-full object-contain hidden" alt="โลโก้โรงเรียน">
+          <i id="school-logo-icon" data-lucide="graduation-cap" class="w-4 h-4 text-amber-300"></i>
         </div>
-        <div class="min-w-0"><p id="school-name" class="font-bold text-slate-900 truncate">โรงเรียนวัดหนองแวงวิทยา</p><p class="text-[11px] text-orange-600 font-semibold">University Admission Hub</p></div>
+        <div class="min-w-0">
+          <p id="school-name" class="font-display font-semibold text-sm text-stone-900 leading-tight truncate">โรงเรียนวัดหนองแวงวิทยา</p>
+          <p class="text-[10px] text-stone-500 font-medium truncate">University Admission Hub</p>
+        </div>
       </a>
-      <div class="flex items-center gap-2"><a href="../" class="hidden sm:inline-flex px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100">กลับเว็บไซต์หลัก</a><a href="./manager/" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold"><i data-lucide="shield-check" class="w-4 h-4"></i><span class="hidden sm:inline">ผู้ดูแล</span></a></div>
-    </div>
+
+      <div class="hidden lg:flex items-center gap-1 text-xs font-medium text-stone-600">
+        <a href="../index.html?lang=th" class="nav-home-link px-3 py-1.5 rounded-full hover:bg-stone-100 hover:text-stone-950 transition-colors" data-i18n="navHome">หน้าหลัก</a>
+        <a href="../student-portal/index.html" class="px-3 py-1.5 rounded-full hover:bg-stone-100 hover:text-stone-950 transition-colors">Student Portal</a>
+        <a href="../alumni/index.html" class="px-3 py-1.5 rounded-full hover:bg-stone-100 hover:text-stone-950 transition-colors" data-i18n="navAlumni">ทำเนียบรุ่น</a>
+        <a href="./index.html" class="px-3 py-1.5 rounded-full bg-stone-900 text-white font-semibold" data-i18n="navUni">ศึกษาต่อมหาวิทยาลัย</a>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <div class="inline-flex items-center bg-stone-100 border border-stone-200/80 rounded-full p-0.5 text-[11px] font-num font-bold">
+          <button type="button" data-lang-switch="th" onclick="setUniLang('th')" class="px-2 py-1 rounded-full bg-stone-900 text-white transition-all">TH</button>
+          <button type="button" data-lang-switch="en" onclick="setUniLang('en')" class="px-2 py-1 rounded-full text-stone-600 transition-all">EN</button>
+        </div>
+
+        <div class="relative">
+          <button type="button" id="nav-a11y-btn" onclick="toggleNavA11y()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-display font-semibold text-xs flex items-center justify-center" aria-label="ปรับขนาดตัวอักษร">ก+</button>
+          <div id="nav-a11y-popover" class="nav-a11y-popover">
+            <p class="text-[11px] font-semibold text-stone-500 mb-2" data-i18n="a11ySize">ขนาดตัวอักษร</p>
+            <div class="grid grid-cols-3 gap-1.5 mb-3">
+              <button type="button" onclick="setFontScale('sm')" data-fs="sm" class="py-1.5 rounded-lg border border-stone-200 text-xs font-semibold hover:bg-stone-100">ก-</button>
+              <button type="button" onclick="setFontScale('md')" data-fs="md" class="py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold">ปกติ</button>
+              <button type="button" onclick="setFontScale('lg')" data-fs="lg" class="py-1.5 rounded-lg border border-stone-200 text-xs font-semibold hover:bg-stone-100">ก+</button>
+            </div>
+            <p class="text-[11px] font-semibold text-stone-500 mb-2" data-i18n="a11yTheme">โทนสีพื้นหลัง</p>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="setReadMode('light')" data-rm="light" class="py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold" data-i18n="themeLight">ขาวนวล</button>
+              <button type="button" onclick="setReadMode('sepia')" data-rm="sepia" class="py-1.5 rounded-lg border border-stone-200 bg-[#efe5d2] text-stone-800 text-xs font-semibold" data-i18n="themeSepia">ถนอมสายตา</button>
+            </div>
+          </div>
+        </div>
+
+        <a href="./manager/index.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-stone-900 hover:bg-amber-600 text-white text-xs font-semibold transition-colors">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline" data-i18n="btnAdmin">ผู้ดูแล</span>
+        </a>
+      </div>
+    </nav>
   </header>
 
-  <main>
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14">
-      <div class="subweb-hero relative overflow-hidden rounded-[2rem] text-white min-h-[340px] p-7 sm:p-10 lg:p-12 flex items-center shadow-xl">
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,rgba(249,115,22,.34),transparent_35%),radial-gradient(circle_at_15%_85%,rgba(251,191,36,.18),transparent_30%)]"></div>
-        <div class="absolute right-[-60px] top-[-70px] w-72 h-72 rounded-full border border-white/10"></div><div class="absolute right-10 top-10 w-40 h-40 rounded-full border border-white/10"></div>
-        <div class="relative z-10 max-w-3xl">
-          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-500/15 border border-orange-400/25 text-orange-300 text-xs font-bold mb-5"><i data-lucide="megaphone" class="w-4 h-4"></i> ศูนย์ประชาสัมพันธ์ศึกษาต่อ</span>
-          <h1 class="text-3xl sm:text-5xl font-black leading-tight">รวมประกาศรับสมัคร<br><span class="text-orange-400">มหาวิทยาลัยต่าง ๆ</span></h1>
-          <p class="mt-5 text-slate-300 max-w-2xl leading-relaxed">ค้นหารอบรับสมัคร โครงการ คณะ และลิงก์สมัครจากมหาวิทยาลัยต่าง ๆ ในที่เดียว เพื่อให้นักเรียนเข้าถึงข้อมูลศึกษาต่อได้ง่ายขึ้น</p>
-          <div class="mt-7 flex flex-wrap gap-3"><a href="#admissions" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm"><i data-lucide="search" class="w-4 h-4"></i> ค้นหาประกาศ</a><a href="../admission/" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-bold text-sm"><i data-lucide="school" class="w-4 h-4"></i> สมัครเรียนโรงเรียน</a></div>
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-16 space-y-6">
+
+    <!-- OBSIDIAN HERO BENTO CARD -->
+    <section class="bento-dark relative overflow-hidden p-7 sm:p-10 lg:p-12">
+      <div class="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-amber-500/15 blur-3xl pointer-events-none"></div>
+      <div class="relative z-10 max-w-3xl">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-amber-300 text-[11px] font-semibold mb-4">
+          <i data-lucide="megaphone" class="w-3.5 h-3.5"></i>
+          <span data-i18n="heroBadge">ศูนย์ประชาสัมพันธ์ศึกษาต่อระดับอุดมศึกษา</span>
+        </span>
+        <h1 class="font-display text-3xl sm:text-5xl font-semibold leading-[1.12] text-white">
+          <span data-i18n="heroTitle1">รวมประกาศรับสมัคร</span><br>
+          <span class="text-amber-300" data-i18n="heroTitle2">มหาวิทยาลัยและทุนการศึกษา</span>
+        </h1>
+        <p class="mt-4 text-sm sm:text-base text-stone-300 max-w-2xl leading-relaxed" data-i18n="heroDesc">
+          ค้นหารอบรับสมัคร โครงการ คณะ และลิงก์สมัครจากมหาวิทยาลัยต่าง ๆ ในที่เดียว เพื่อให้นักเรียนเข้าถึงข้อมูลศึกษาต่อได้ง่ายและไม่พลาดกำหนดสำคัญ
+        </p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href="#admissions" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-amber-400 text-stone-950 font-display font-semibold text-sm transition-colors">
+            <i data-lucide="search" class="w-4 h-4"></i> <span data-i18n="ctaSearch">ค้นหาประกาศ</span>
+          </a>
+          <a href="../admission/index.html" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white font-semibold text-sm transition-colors">
+            <i data-lucide="school" class="w-4 h-4 text-amber-300"></i> <span data-i18n="ctaSchoolApply">สมัครเรียนโรงเรียน</span>
+          </a>
         </div>
       </div>
     </section>
 
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-10">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="glass rounded-3xl p-5"><p class="text-xs text-slate-500">ประกาศทั้งหมด</p><p id="stat-total" class="text-3xl font-black mt-2">0</p></div>
-        <div class="glass rounded-3xl p-5"><p class="text-xs text-slate-500">กำลังเปิดรับ</p><p id="stat-open" class="text-3xl font-black text-green-600 mt-2">0</p></div>
-        <div class="glass rounded-3xl p-5"><p class="text-xs text-slate-500">มหาวิทยาลัย</p><p id="stat-universities" class="text-3xl font-black text-orange-600 mt-2">0</p></div>
-        <div class="glass rounded-3xl p-5"><p class="text-xs text-slate-500">ใกล้ปิดรับ</p><p id="stat-closing" class="text-3xl font-black text-amber-600 mt-2">0</p></div>
+    <!-- 4-KPI BENTO STRIP -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bento p-5">
+        <p class="text-xs text-stone-500" data-i18n="kpiTotal">ประกาศทั้งหมด</p>
+        <p id="stat-total" class="font-num text-3xl font-bold text-stone-900 mt-1.5">0</p>
+      </div>
+      <div class="bento p-5">
+        <p class="text-xs text-stone-500" data-i18n="kpiOpen">กำลังเปิดรับ</p>
+        <p id="stat-open" class="font-num text-3xl font-bold text-emerald-600 mt-1.5">0</p>
+      </div>
+      <div class="bento p-5">
+        <p class="text-xs text-stone-500" data-i18n="kpiUni">มหาวิทยาลัย</p>
+        <p id="stat-universities" class="font-num text-3xl font-bold text-amber-700 mt-1.5">0</p>
+      </div>
+      <div class="bento p-5">
+        <p class="text-xs text-stone-500" data-i18n="kpiClosing">ใกล้ปิดรับ</p>
+        <p id="stat-closing" class="font-num text-3xl font-bold text-rose-600 mt-1.5">0</p>
       </div>
     </section>
 
-    <section id="admissions" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-7"><div><p class="text-orange-600 text-xs font-bold tracking-widest uppercase">Admission Opportunities</p><h2 class="text-2xl sm:text-3xl font-black mt-2">ประกาศรับสมัครล่าสุด</h2><p class="text-sm text-slate-500 mt-2">เลือกดูตามสถานะ รอบสมัคร หรือค้นหาชื่อมหาวิทยาลัย/คณะ</p></div><div id="last-updated" class="text-xs text-slate-400"></div></div>
-
-      <div class="glass rounded-[2rem] p-4 sm:p-5 mb-7 space-y-4">
-        <div class="grid lg:grid-cols-[1fr_220px_220px] gap-3">
-          <div class="relative"><i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i><input id="search" class="w-full bg-white border border-slate-200 rounded-2xl py-3 pl-11 pr-4 text-sm outline-none focus:ring-2 focus:ring-orange-200 focus:border-orange-400" placeholder="ค้นหามหาวิทยาลัย คณะ โครงการ..."></div>
-          <select id="round-filter" class="w-full bg-white border border-slate-200 rounded-2xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-orange-200"><option value="">ทุกรอบ / ทุกโครงการ</option></select>
-          <select id="university-filter" class="w-full bg-white border border-slate-200 rounded-2xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-orange-200"><option value="">ทุกมหาวิทยาลัย</option></select>
+    <!-- DIRECTORY & FILTERS -->
+    <section id="admissions" class="pt-4 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p class="font-num text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-700">ADMISSION OPPORTUNITIES</p>
+          <h2 class="font-display text-2xl sm:text-3xl font-semibold text-stone-900 mt-1" data-i18n="listTitle">ประกาศรับสมัครล่าสุด</h2>
+          <p class="text-xs sm:text-sm text-stone-500 mt-1" data-i18n="listSub">เลือกดูตามสถานะ รอบสมัคร หรือค้นหาชื่อมหาวิทยาลัย/คณะ</p>
         </div>
-        <div class="flex gap-2 overflow-x-auto pb-1">
-          <button data-status="" class="filter-btn active shrink-0 px-4 py-2 rounded-full border border-slate-200 bg-white text-xs font-bold">ทั้งหมด</button>
-          <button data-status="open" class="filter-btn shrink-0 px-4 py-2 rounded-full border border-slate-200 bg-white text-xs font-bold">เปิดรับสมัคร</button>
-          <button data-status="upcoming" class="filter-btn shrink-0 px-4 py-2 rounded-full border border-slate-200 bg-white text-xs font-bold">เร็ว ๆ นี้</button>
-          <button data-status="closed" class="filter-btn shrink-0 px-4 py-2 rounded-full border border-slate-200 bg-white text-xs font-bold">ปิดรับแล้ว</button>
+        <div id="last-updated" class="text-xs text-stone-400"></div>
+      </div>
+
+      <div class="bento p-4 sm:p-5 space-y-4">
+        <div class="grid lg:grid-cols-[1fr_210px_210px] gap-3">
+          <div class="relative">
+            <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400"></i>
+            <input id="search" class="field pl-11" placeholder="ค้นหามหาวิทยาลัย คณะ โครงการ...">
+          </div>
+          <select id="round-filter" class="field font-medium"><option value="">ทุกรอบ / ทุกโครงการ</option></select>
+          <select id="university-filter" class="field font-medium"><option value="">ทุกมหาวิทยาลัย</option></select>
+        </div>
+
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" data-status="" class="filter-btn active shrink-0 px-4 py-2 rounded-full border border-stone-200 bg-white text-xs font-semibold transition-colors" data-i18n="stAll">ทั้งหมด</button>
+          <button type="button" data-status="open" class="filter-btn shrink-0 px-4 py-2 rounded-full border border-stone-200 bg-white text-xs font-semibold transition-colors" data-i18n="stOpen">เปิดรับสมัคร</button>
+          <button type="button" data-status="upcoming" class="filter-btn shrink-0 px-4 py-2 rounded-full border border-stone-200 bg-white text-xs font-semibold transition-colors" data-i18n="stUpcoming">เร็ว ๆ นี้</button>
+          <button type="button" data-status="closed" class="filter-btn shrink-0 px-4 py-2 rounded-full border border-stone-200 bg-white text-xs font-semibold transition-colors" data-i18n="stClosed">ปิดรับแล้ว</button>
         </div>
       </div>
 
-      <div id="featured-wrap" class="hidden mb-10"><div class="flex items-center gap-2 mb-4"><i data-lucide="sparkles" class="w-5 h-5 text-amber-500"></i><h3 class="font-bold">ประกาศแนะนำ</h3></div><div id="featured-grid" class="grid lg:grid-cols-2 gap-5"></div></div>
-      <div id="results-count" class="text-xs text-slate-500 mb-4"></div>
+      <div id="featured-wrap" class="hidden space-y-4">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4 text-amber-600"></i>
+          <h3 class="font-display font-semibold text-stone-900" data-i18n="featuredTitle">ประกาศแนะนำ</h3>
+        </div>
+        <div id="featured-grid" class="grid lg:grid-cols-2 gap-5"></div>
+      </div>
+
+      <div id="results-count" class="text-xs font-medium text-stone-500"></div>
       <div id="cards" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
-      <div id="empty" class="hidden glass rounded-[2rem] p-12 text-center"><div class="w-16 h-16 rounded-full bg-slate-100 mx-auto flex items-center justify-center text-slate-400"><i data-lucide="search-x" class="w-7 h-7"></i></div><h3 class="font-bold mt-4">ไม่พบประกาศที่ตรงกับตัวกรอง</h3><p class="text-sm text-slate-500 mt-2">ลองเปลี่ยนคำค้นหา หรือเลือกสถานะอื่น</p></div>
+
+      <div id="empty" class="hidden bento p-12 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-stone-100 mx-auto flex items-center justify-center text-stone-400"><i data-lucide="search-x" class="w-7 h-7"></i></div>
+        <h3 class="font-display font-semibold text-stone-900 mt-4" data-i18n="emptyTitle">ไม่พบประกาศที่ตรงกับตัวกรอง</h3>
+        <p class="text-xs text-stone-500 mt-1" data-i18n="emptySub">ลองเปลี่ยนคำค้นหา หรือเลือกสถานะอื่น</p>
+      </div>
     </section>
   </main>
 
-  <footer class="bg-slate-950 text-slate-400 py-10 border-t-4 border-orange-500"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row gap-4 justify-between"><div><p id="footer-school" class="font-bold text-white">โรงเรียนวัดหนองแวงวิทยา</p><p class="text-xs mt-1">ศูนย์ประชาสัมพันธ์ข้อมูลศึกษาต่อมหาวิทยาลัย</p></div><div class="flex gap-4 text-xs"><a href="../" class="hover:text-orange-400">เว็บไซต์หลัก</a><a href="../alumni/" class="hover:text-orange-400">ศิษย์เก่า</a><a href="./manager/" class="hover:text-orange-400">ผู้ดูแล</a></div></div></footer>
+  <footer class="border-t border-stone-200/80 bg-white/70 py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row gap-3 justify-between items-center text-xs text-stone-500">
+      <div>
+        <p id="footer-school" class="font-display font-semibold text-stone-900">โรงเรียนวัดหนองแวงวิทยา</p>
+        <p class="text-[11px] text-stone-400 mt-0.5">ศูนย์ประชาสัมพันธ์ข้อมูลศึกษาต่อมหาวิทยาลัย</p>
+      </div>
+      <div class="flex flex-wrap gap-4">
+        <a href="../index.html?lang=th" class="nav-home-link hover:text-stone-950" data-i18n="navHome">หน้าหลัก</a>
+        <a href="../student-portal/index.html" class="hover:text-stone-950">Student Portal</a>
+        <a href="../alumni/index.html" class="hover:text-stone-950" data-i18n="navAlumni">ทำเนียบรุ่น</a>
+        <a href="./manager/index.html" class="hover:text-amber-700 font-medium" data-i18n="btnAdmin">ผู้ดูแล</a>
+      </div>
+    </div>
+  </footer>
 
-  <div id="detail-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4">
-    <div class="absolute inset-0 bg-slate-950/70 backdrop-blur-sm" data-close></div>
-    <div class="relative z-10 w-full max-w-3xl max-h-[92vh] overflow-y-auto scroll-thin bg-white rounded-[2rem] shadow-2xl">
-      <button data-close class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-white/90 shadow flex items-center justify-center text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+  <!-- Detail Modal -->
+  <div id="detail-modal" class="fixed inset-0 z-[110] hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" data-close></div>
+    <div class="relative z-10 w-full max-w-3xl max-h-[92vh] overflow-y-auto scroll-thin bg-white rounded-[2rem] shadow-2xl border border-stone-200">
+      <button type="button" data-close class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-stone-100 shadow flex items-center justify-center text-stone-600"><i data-lucide="x" class="w-4 h-4"></i></button>
       <div id="detail-content"></div>
     </div>
   </div>
+
+  <!-- Mobile Bottom Dock -->
+  <nav class="mobile-dock fixed bottom-0 inset-x-0 z-[70] lg:hidden px-2 pt-1.5" aria-label="Mobile Navigation">
+    <div class="grid grid-cols-5 gap-1 max-w-md mx-auto text-center">
+      <a href="../index.html?lang=th" class="nav-home-link flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="home" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navHome">หน้าหลัก</span>
+      </a>
+      <a href="../student-portal/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="graduation-cap" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none">Portal</span>
+      </a>
+      <a href="./index.html" class="flex flex-col items-center justify-center py-1 text-stone-950 font-semibold">
+        <i data-lucide="school" class="w-5 h-5 text-amber-700"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="dockUni">ศึกษาต่อ</span>
+      </a>
+      <a href="../alumni/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="book-open" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navAlumni">ทำเนียบรุ่น</span>
+      </a>
+      <a href="../news/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="newspaper" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="dockNews">ข่าวสาร</span>
+      </a>
+    </div>
+  </nav>
+
+  <script>
+    const UNI_I18N = {
+      th: {
+        navHome: 'หน้าหลัก',
+        navAlumni: 'ทำเนียบรุ่น',
+        navUni: 'ศึกษาต่อมหาวิทยาลัย',
+        a11ySize: 'ขนาดตัวอักษร',
+        a11yTheme: 'โทนสีพื้นหลัง',
+        themeLight: 'ขาวนวล',
+        themeSepia: 'ถนอมสายตา',
+        btnAdmin: 'ผู้ดูแล',
+        heroBadge: 'ศูนย์ประชาสัมพันธ์ศึกษาต่อระดับอุดมศึกษา',
+        heroTitle1: 'รวมประกาศรับสมัคร',
+        heroTitle2: 'มหาวิทยาลัยและทุนการศึกษา',
+        heroDesc: 'ค้นหารอบรับสมัคร โครงการ คณะ และลิงก์สมัครจากมหาวิทยาลัยต่าง ๆ ในที่เดียว เพื่อให้นักเรียนเข้าถึงข้อมูลศึกษาต่อได้ง่ายและไม่พลาดกำหนดสำคัญ',
+        ctaSearch: 'ค้นหาประกาศ',
+        ctaSchoolApply: 'สมัครเรียนโรงเรียน',
+        kpiTotal: 'ประกาศทั้งหมด',
+        kpiOpen: 'กำลังเปิดรับ',
+        kpiUni: 'มหาวิทยาลัย',
+        kpiClosing: 'ใกล้ปิดรับ',
+        listTitle: 'ประกาศรับสมัครล่าสุด',
+        listSub: 'เลือกดูตามสถานะ รอบสมัคร หรือค้นหาชื่อมหาวิทยาลัย/คณะ',
+        stAll: 'ทั้งหมด',
+        stOpen: 'เปิดรับสมัคร',
+        stUpcoming: 'เร็ว ๆ นี้',
+        stClosed: 'ปิดรับแล้ว',
+        featuredTitle: 'ประกาศแนะนำ',
+        emptyTitle: 'ไม่พบประกาศที่ตรงกับตัวกรอง',
+        emptySub: 'ลองเปลี่ยนคำค้นหา หรือเลือกสถานะอื่น',
+        dockUni: 'ศึกษาต่อ',
+        dockNews: 'ข่าวสาร',
+        searchPlaceholder: 'ค้นหามหาวิทยาลัย คณะ โครงการ...'
+      },
+      en: {
+        navHome: 'Home',
+        navAlumni: 'Alumni',
+        navUni: 'University Hub',
+        a11ySize: 'Text Size',
+        a11yTheme: 'Reading Tone',
+        themeLight: 'Alabaster',
+        themeSepia: 'Warm Sepia',
+        btnAdmin: 'Admin',
+        heroBadge: 'Higher Education & Scholarship Hub',
+        heroTitle1: 'University Admission',
+        heroTitle2: 'Announcements & Links',
+        heroDesc: 'Explore admission rounds, faculties, scholarships, and direct application links from universities across Thailand in one place.',
+        ctaSearch: 'Explore Rounds',
+        ctaSchoolApply: 'School Admission',
+        kpiTotal: 'Total Notices',
+        kpiOpen: 'Open Now',
+        kpiUni: 'Universities',
+        kpiClosing: 'Closing Soon',
+        listTitle: 'Latest Admissions',
+        listSub: 'Filter by status, round, university, or faculty',
+        stAll: 'All',
+        stOpen: 'Open',
+        stUpcoming: 'Upcoming',
+        stClosed: 'Closed',
+        featuredTitle: 'Featured Opportunities',
+        emptyTitle: 'No matching announcements',
+        emptySub: 'Try another keyword or status filter',
+        dockUni: 'University',
+        dockNews: 'News',
+        searchPlaceholder: 'Search university, faculty, or program...'
+      }
+    };
+
+    let currentLang = 'th';
+    try { const sl = localStorage.getItem('wnw_lang'); if (sl === 'en' || sl === 'th') currentLang = sl; } catch (_) {}
+    function setUniLang(lang) {
+      currentLang = lang === 'en' ? 'en' : 'th';
+      document.documentElement.lang = currentLang;
+      try { localStorage.setItem('wnw_lang', currentLang); } catch (_) {}
+      const d = UNI_I18N[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => { if (d[el.dataset.i18n] !== undefined) el.textContent = d[el.dataset.i18n]; });
+      document.querySelectorAll('[data-lang-switch]').forEach(b => {
+        const on = b.dataset.langSwitch === currentLang;
+        b.className = on ? 'px-2 py-1 rounded-full bg-stone-900 text-white transition-all' : 'px-2 py-1 rounded-full text-stone-600 transition-all';
+      });
+      const inp = document.getElementById('search');
+      if (inp) inp.placeholder = d.searchPlaceholder;
+      document.querySelectorAll('.nav-home-link').forEach(a => { a.href = `../index.html?lang=${currentLang}`; });
+    }
+    function toggleNavA11y() { document.getElementById('nav-a11y-popover')?.classList.toggle('open'); }
+    document.addEventListener('click', e => {
+      const pop = document.getElementById('nav-a11y-popover'), btn = document.getElementById('nav-a11y-btn');
+      if (pop && btn && !pop.contains(e.target) && !btn.contains(e.target)) pop.classList.remove('open');
+    });
+    function setFontScale(s) {
+      document.documentElement.setAttribute('data-font-scale', s);
+      try { localStorage.setItem('wnw_font_scale', s); } catch (_) {}
+      document.querySelectorAll('[data-fs]').forEach(b => {
+        b.className = b.dataset.fs === s ? 'py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold' : 'py-1.5 rounded-lg border border-stone-200 text-xs font-semibold hover:bg-stone-100';
+      });
+    }
+    function setReadMode(m) {
+      document.documentElement.setAttribute('data-read-mode', m);
+      try { localStorage.setItem('wnw_read_mode', m); } catch (_) {}
+      document.querySelectorAll('[data-rm]').forEach(b => {
+        const base = b.dataset.rm === 'sepia' ? 'bg-[#efe5d2] text-stone-800' : 'text-stone-700';
+        b.className = b.dataset.rm === m ? 'py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold' : `py-1.5 rounded-lg border border-stone-200 ${base} text-xs font-semibold`;
+      });
+    }
+    setUniLang(currentLang);
+    try { setFontScale(localStorage.getItem('wnw_font_scale') || 'md'); setReadMode(localStorage.getItem('wnw_read_mode') || 'light'); } catch (_) {}
+  </script>
+
   <script src="./university-admission.js?v=20260922-1"></script>
+  <script src="../assets/samanera-r-ai.js?v=20261129" data-base=".."></script>
 </body>
 </html>

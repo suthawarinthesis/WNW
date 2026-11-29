@@ -286,27 +286,40 @@
     }
     const meta = STATUS_META[row.status] || STATUS_META.pending;
     const date = row.submitted_at ? new Date(row.submitted_at).toLocaleString('th-TH') : '-';
-    Swal.fire({
+    const modalRes = await Swal.fire({
       title: escapeText(meta.label),
       html: `
-        <div class="text-left bg-slate-50 rounded-2xl p-4 text-sm space-y-2 border border-slate-200">
-          <div><span class="text-slate-400">เลขที่ใบสมัคร:</span> <strong class="text-orange-600 ml-2">${escapeText(row.app_number)}</strong></div>
-          <div><span class="text-slate-400">ผู้สมัคร:</span> <strong class="ml-2">${escapeText(row.full_name)}</strong></div>
-          <div><span class="text-slate-400">ระดับชั้น:</span> <span class="ml-2">${escapeText(row.level)}</span></div>
-          <div><span class="text-slate-400">แผนการเรียน:</span> <span class="ml-2">${escapeText(row.study_plan || '-')}</span></div>
-          <div><span class="text-slate-400">ส่งเมื่อ:</span> <span class="ml-2">${escapeText(date)}</span></div>
-          ${row.public_message ? `<div class="mt-3 bg-white p-3 rounded-xl border"><span class="text-slate-400 block text-xs mb-1">ข้อความจากโรงเรียน</span>${escapeText(row.public_message)}</div>` : ''}
+        <div class="text-left bg-stone-50 rounded-2xl p-4 text-sm space-y-2 border border-stone-200">
+          <div><span class="text-stone-400">เลขที่ใบสมัคร:</span> <strong class="text-stone-900 ml-2">${escapeText(row.app_number)}</strong></div>
+          <div><span class="text-stone-400">ผู้สมัคร:</span> <strong class="ml-2">${escapeText(row.full_name)}</strong></div>
+          <div><span class="text-stone-400">ระดับชั้น:</span> <span class="ml-2">${escapeText(row.level)}</span></div>
+          <div><span class="text-stone-400">แผนการเรียน:</span> <span class="ml-2">${escapeText(row.study_plan || '-')}</span></div>
+          <div><span class="text-stone-400">ส่งเมื่อ:</span> <span class="ml-2">${escapeText(date)}</span></div>
+          ${row.public_message ? `<div class="mt-3 bg-white p-3 rounded-xl border"><span class="text-stone-400 block text-xs mb-1">ข้อความจากโรงเรียน</span>${escapeText(row.public_message)}</div>` : ''}
         </div>`,
       icon: row.status === 'approved' ? 'success' : row.status === 'rejected' ? 'error' : 'info',
-      confirmButtonColor: meta.color,
-      confirmButtonText: 'ปิด',
+      showDenyButton: typeof window.printApplicationForm === 'function',
+      denyButtonText: 'พิมพ์ใบสมัคร (A4)',
+      denyButtonColor: '#b45309',
+      confirmButtonText: 'ปิดหน้าต่าง',
+      confirmButtonColor: '#111110',
       customClass: { popup: 'rounded-[2rem]' }
     });
+    if (modalRes.isDenied && typeof window.printApplicationForm === 'function') {
+      window.printApplicationForm({
+        appNumber: row.app_number,
+        fullName: row.full_name,
+        level: row.level,
+        plan: row.study_plan || '-',
+        idCard: result.value,
+        submittedAt: date
+      });
+    }
   };
 
   // Disable the legacy embedded password-admin path completely.
-  window.verifyAdmin = () => { window.location.href = './manager/'; };
-  window.loadAdminData = () => { window.location.href = './manager/'; };
+  window.verifyAdmin = () => { window.location.href = './manager/index.html'; };
+  window.loadAdminData = () => { window.location.href = './manager/index.html'; };
 
   document.addEventListener('DOMContentLoaded', loadSchoolBranding);
 })();

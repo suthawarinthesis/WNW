@@ -1,160 +1,575 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>ร่วมทำบุญ | โรงเรียนวัดหนองแวงวิทยา</title>
-  <script src="https://cdn.tailwindcss.com"></script><script src="https://unpkg.com/lucide@latest"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../assets/wnw-bento-theme.css?v=20261128-v2">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ร่วมทำบุญและแจ้งหลักฐาน — โรงเรียนวัดหนองแวงวิทยา</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
-    input,select,textarea{outline:none}.field{width:100%;border:1px solid #e7e5e4;border-radius:1rem;padding:.78rem 1rem;background:#faf7f2;transition:.2s}.field:focus{background:#fff;border-color:#ea580c;box-shadow:0 0 0 3px rgba(234,88,12,.14)}.type-card input:checked+div{border-color:#ea580c;background:#fff7ed;box-shadow:0 0 0 3px #ffedd5}.type-card input:checked+div .type-icon{background:#ea580c;color:white}.step-dot{width:2rem;height:2rem;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem}.step-active{background:#ea580c;color:white}.step-done{background:#dcfce7;color:#047857}.step-idle{background:#f5f5f4;color:#78716c}.payment-glow{box-shadow:0 24px 80px rgba(234,88,12,.12)}
+    :root { --bg: #f6f5f1; --surface: #ffffff; --ink: #111110; --line: rgba(17, 17, 16, 0.085); }
+    html { scroll-behavior: smooth; font-size: 16px; transition: font-size 0.2s ease; }
+    html[data-font-scale="sm"] { font-size: 14.5px; }
+    html[data-font-scale="lg"] { font-size: 18px; }
+    html[data-read-mode="sepia"] body { background-color: #efe5d2 !important; color: #2b2116; }
+    html[data-read-mode="sepia"] .bento, html[data-read-mode="sepia"] .glass { background-color: #faf3e4 !important; border-color: rgba(110, 78, 35, 0.14) !important; }
+    html[data-read-mode="sepia"] .nav-glass { background: rgba(250, 243, 228, 0.94) !important; }
+
+    body {
+      font-family: 'Noto Sans Thai', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased;
+    }
+    .font-display { font-family: 'Prompt', 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif; letter-spacing: -0.02em; }
+    .font-num { font-family: 'Plus Jakarta Sans', 'Prompt', sans-serif; font-variant-numeric: tabular-nums; }
+    .lucide { width: 1em; height: 1em; }
+
+    .nav-glass {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(17, 17, 16, 0.09);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      box-shadow: 0 10px 30px -12px rgba(17, 17, 16, 0.09);
+    }
+    .nav-a11y-popover {
+      position: absolute; top: calc(100% + 10px); right: 0; width: 224px;
+      background: #ffffff; color: #111110; border: 1px solid rgba(17, 17, 16, 0.1);
+      border-radius: 1.25rem; padding: 0.9rem;
+      box-shadow: 0 24px 48px -12px rgba(17, 17, 16, 0.18);
+      z-index: 90; opacity: 0; pointer-events: none;
+      transform: translateY(-6px) scale(0.98); transition: all 0.2s ease;
+    }
+    .nav-a11y-popover.open { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+
+    .bento, .glass { background: var(--surface); border: 1px solid var(--line); border-radius: 1.75rem; }
+    .bento-dark { background: #141413; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 1.75rem; }
+
+    input, select, textarea { outline: none; }
+    .field {
+      width: 100%; background: #f6f5f1; border: 1px solid rgba(17, 17, 16, 0.1);
+      border-radius: 1rem; padding: 0.78rem 1rem; font-size: 16px; color: #111110;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    @media (min-width: 640px) { .field { font-size: 0.92rem; } }
+    .field:focus { background: #ffffff; border-color: #111110; box-shadow: 0 0 0 3px rgba(17, 17, 16, 0.08); }
+
+    .type-card input:checked + div {
+      border-color: #141413;
+      background: #faf9f6;
+      box-shadow: 0 0 0 2px rgba(20, 20, 19, 0.12);
+    }
+    .type-card input:checked + div .type-icon {
+      background: #141413;
+      color: #f5c66c;
+    }
+
+    .step-dot {
+      width: 2rem; height: 2rem; border-radius: 9999px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.78rem;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .step-active { background: #141413; color: #ffffff; }
+    .step-done { background: #dcfce7; color: #047857; }
+    .step-idle { background: #eceae4; color: #78716c; }
+    .payment-glow { box-shadow: 0 26px 64px -26px rgba(17, 17, 16, 0.18); }
+
+    .mobile-dock {
+      padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--line);
+    }
+    @media (max-width: 1023px) { body { padding-bottom: 72px; } }
   </style>
-  <link rel="stylesheet" href="../mobile-edge-fix.css?v=20261005-v213">
 </head>
-<body class="wnw-subweb-skin min-h-screen">
-<header class="sticky top-0 z-40 border-b border-orange-100 bg-white/90 backdrop-blur-xl"><div class="max-w-5xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-3"><a href="../" class="flex items-center gap-2 font-bold text-slate-700 shrink-0"><i data-lucide="arrow-left" class="w-5 h-5"></i> กลับหน้าบริจาค</a><div class="flex items-center gap-2 text-sm font-bold"><a href="../donors/" class="px-3 py-2 rounded-full hover:bg-orange-50 text-slate-600"><span class="hidden sm:inline">รายนามผู้บริจาค</span><i data-lucide="table-properties" class="w-5 h-5 sm:hidden"></i></a><a href="../history/" class="px-3 py-2 rounded-full text-orange-700 hover:bg-orange-50"><span class="hidden sm:inline">ประวัติของฉัน</span><i data-lucide="history" class="w-5 h-5 sm:hidden"></i></a></div></div></header>
+<body class="min-h-screen overflow-x-hidden">
 
-<main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-  <div class="mb-7">
-    <span class="inline-flex items-center gap-2 text-xs font-bold text-orange-600 bg-orange-50 px-3 py-1.5 rounded-full"><i data-lucide="heart-handshake" class="w-4 h-4"></i> ระบบร่วมทำบุญออนไลน์</span>
-    <h1 class="mt-3 text-3xl sm:text-4xl font-extrabold">ร่วมทำบุญและแจ้งหลักฐาน</h1>
-    <p class="mt-2 text-slate-500">กรอกข้อมูลก่อน จากนั้นระบบจะพาไปหน้าสแกน QR และแนบสลิปต่อทันที</p>
-    <div class="mt-5 flex items-center gap-2 text-sm">
-      <div id="step-dot-1" class="step-dot step-active">1</div><span id="step-label-1" class="font-bold text-orange-700">ข้อมูลผู้บริจาค</span>
-      <div class="h-px bg-slate-200 flex-1 max-w-20"></div>
-      <div id="step-dot-2" class="step-dot step-idle">2</div><span id="step-label-2" class="font-semibold text-slate-400">สแกนและแนบสลิป</span>
-    </div>
-  </div>
+  <!-- UNIFIED MINIMAL FLOATING NAVBAR -->
+  <header class="fixed top-0 inset-x-0 z-50 px-3 sm:px-6 pt-3 sm:pt-4">
+    <nav class="nav-glass max-w-5xl mx-auto rounded-full px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <a href="../index.html" class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-stone-800 hover:text-stone-950 min-w-0">
+        <span class="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center shrink-0"><i data-lucide="arrow-left" class="w-4 h-4"></i></span>
+        <span class="truncate" data-i18n="backDonate">กลับหน้าบริจาค</span>
+      </a>
 
-  <div id="closed-alert" class="hidden mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-800 font-semibold">ขณะนี้ระบบปิดรับรายการชั่วคราว กรุณาติดต่อโรงเรียน</div>
+      <div class="hidden md:flex items-center gap-1 text-xs font-medium text-stone-600">
+        <a href="../donors/index.html" class="px-3 py-1.5 rounded-full hover:bg-stone-100 hover:text-stone-950 transition-colors" data-i18n="tabDonors">รายนามผู้บริจาค</a>
+        <a href="../history/index.html" class="px-3 py-1.5 rounded-full hover:bg-stone-100 hover:text-stone-950 transition-colors" data-i18n="tabHistory">ประวัติของฉัน</a>
+        <a href="../verify/index.html" class="px-3 py-1.5 rounded-full hover:bg-stone-100 hover:text-stone-950 transition-colors" data-i18n="tabVerify">ตรวจสอบใบ</a>
+      </div>
 
-  <form id="donation-form" class="space-y-6">
-    <div id="donor-stage" class="space-y-6">
-      <section class="glass rounded-[2rem] p-5 sm:p-7">
-        <div class="flex items-center gap-3"><div class="w-11 h-11 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center"><i data-lucide="heart-handshake"></i></div><div><p class="text-xs text-orange-500 font-bold">การร่วมบุญ</p><h2 class="text-xl font-extrabold">ร่วมบุญในนาม</h2></div></div>
-        <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-3" id="giving-as-options">
-          <label class="type-card cursor-pointer"><input class="sr-only" type="radio" name="giving_as_type" value="person" checked><div class="border-2 border-slate-100 rounded-2xl p-4 flex items-center gap-3"><div class="type-icon w-10 h-10 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center"><i data-lucide="user"></i></div><div><p class="font-extrabold">บุคคล</p><p class="text-xs text-slate-500">ออกใบในนามบุคคล</p></div></div></label>
-          <label class="type-card cursor-pointer"><input class="sr-only" type="radio" name="giving_as_type" value="family"><div class="border-2 border-slate-100 rounded-2xl p-4 flex items-center gap-3"><div class="type-icon w-10 h-10 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center"><i data-lucide="house-heart"></i></div><div><p class="font-extrabold">ครอบครัว</p><p class="text-xs text-slate-500">เช่น ครอบครัว...</p></div></div></label>
-          <label class="type-card cursor-pointer"><input class="sr-only" type="radio" name="giving_as_type" value="shop"><div class="border-2 border-slate-100 rounded-2xl p-4 flex items-center gap-3"><div class="type-icon w-10 h-10 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center"><i data-lucide="store"></i></div><div><p class="font-extrabold">ร้านค้า</p><p class="text-xs text-slate-500">ชื่อร้านที่ออกใบ</p></div></div></label>
-          <label class="type-card cursor-pointer"><input class="sr-only" type="radio" name="giving_as_type" value="company"><div class="border-2 border-slate-100 rounded-2xl p-4 flex items-center gap-3"><div class="type-icon w-10 h-10 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center"><i data-lucide="building-2"></i></div><div><p class="font-extrabold">บริษัท</p><p class="text-xs text-slate-500">บริษัท / องค์กร</p></div></div></label>
-          <label class="type-card cursor-pointer"><input class="sr-only" type="radio" name="giving_as_type" value="alumni_group"><div class="border-2 border-slate-100 rounded-2xl p-4 flex items-center gap-3"><div class="type-icon w-10 h-10 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center"><i data-lucide="graduation-cap"></i></div><div><p class="font-extrabold">คณะศิษย์เก่า</p><p class="text-xs text-slate-500">เช่น ศิษย์เก่ารุ่น 14</p></div></div></label>
-          <label class="type-card cursor-pointer"><input class="sr-only" type="radio" name="giving_as_type" value="host_group"><div class="border-2 border-slate-100 rounded-2xl p-4 flex items-center gap-3"><div class="type-icon w-10 h-10 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center"><i data-lucide="users-round"></i></div><div><p class="font-extrabold">คณะเจ้าภาพ</p><p class="text-xs text-slate-500">เจ้าภาพ / คณะบุญ</p></div></div></label>
-        </div>
-        <div id="giving-name-wrap" class="hidden mt-5 grid sm:grid-cols-2 gap-4 rounded-2xl bg-orange-50/60 border border-orange-100 p-4">
-          <label class="block sm:col-span-2"><span id="giving-name-label" class="text-sm font-bold">ชื่อที่ใช้ร่วมบุญ / ออกใบ <b class="text-rose-500">*</b></span><input name="giving_name" class="field mt-1.5" placeholder="เช่น ครอบครัวศิริภัทราณิชา"></label>
-          <label class="block sm:col-span-2"><span class="text-sm font-bold">ชื่อผู้ประสานงาน <span class="text-slate-400 font-normal">(ระบบจะใช้สำหรับติดต่อ ไม่แสดงบนใบ)</span></span><input name="contact_name" class="field mt-1.5" placeholder="ชื่อผู้ที่สามารถติดต่อได้"></label>
-        </div>
-        <div class="mt-5 pt-5 border-t border-orange-100">
-          <label class="block"><span class="text-sm font-bold">โครงการ / งานที่ร่วมบุญ <b class="text-rose-500">*</b></span><select id="campaign-select" name="campaign_id" class="field mt-1.5" required><option value="">กำลังโหลดโครงการ...</option></select><small id="campaign-prefix-help" class="block mt-2 text-slate-500">เลขใบอนุโมทนาบัตรจะออกตาม Prefix ของงานที่เลือก</small></label>
-        </div>
-      </section>
-
-      <section id="person-type-section" class="glass rounded-[2rem] p-5 sm:p-7">
-        <div class="flex items-center gap-3"><div class="w-11 h-11 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center"><i data-lucide="user-round"></i></div><div><p class="text-xs text-orange-500 font-bold">ประเภทบุคคล</p><h2 class="text-xl font-extrabold">ฆราวาส หรือพระสงฆ์ / สามเณร</h2></div></div>
-        <div class="mt-5 grid sm:grid-cols-2 gap-3">
-          <label class="type-card cursor-pointer"><input class="sr-only" type="radio" name="donor_type" value="layperson" checked><div class="border-2 border-slate-100 rounded-2xl p-4 flex items-center gap-3"><div class="type-icon w-11 h-11 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center"><i data-lucide="user"></i></div><div><p class="font-extrabold">ฆราวาส</p><p class="text-xs text-slate-500">บุคคลทั่วไป / หน่วยงาน</p></div></div></label>
-          <label class="type-card cursor-pointer"><input class="sr-only" type="radio" name="donor_type" value="monastic"><div class="border-2 border-slate-100 rounded-2xl p-4 flex items-center gap-3"><div class="type-icon w-11 h-11 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center"><i data-lucide="landmark"></i></div><div><p class="font-extrabold">พระสงฆ์ / สามเณร</p><p class="text-xs text-slate-500">มีช่องฉายาและข้อมูลวัด</p></div></div></label>
-        </div>
-      </section>
-
-      <section class="glass rounded-[2rem] p-5 sm:p-7">
-        <div class="flex items-center gap-3"><div class="w-11 h-11 rounded-2xl bg-fuchsia-50 text-fuchsia-600 flex items-center justify-center"><i data-lucide="image-plus"></i></div><div><p class="text-xs text-fuchsia-500 font-bold">ข้อมูลเพิ่มเติม</p><h2 class="text-xl font-extrabold">รูปภาพและสถานะศิษย์เก่า</h2></div></div>
-        <div class="mt-5 grid lg:grid-cols-[1fr_220px] gap-5 items-start">
-          <div>
-            <label class="block"><span class="text-sm font-bold">ลิงก์รูปภาพผู้บริจาค <span class="text-slate-400 font-normal">(ถ้ามี)</span></span><input id="donor-photo-url" name="photo_url" type="url" class="field mt-1.5" placeholder="https://drive.google.com/file/d/.../view หรือ https://..."></label>
-            <div class="mt-3 rounded-2xl border border-sky-100 bg-sky-50 p-4 text-sm text-sky-900 leading-relaxed"><div class="flex gap-3"><i data-lucide="cloud" class="w-5 h-5 shrink-0 mt-0.5"></i><div><b>แนบเป็นลิงก์เท่านั้น</b> เพื่อช่วยประหยัดพื้นที่จัดเก็บของระบบ/ฐานข้อมูล แนะนำให้นำภาพไปไว้ใน Google Drive แล้ววางลิงก์ที่นี่ โดยตั้งสิทธิ์ไฟล์เป็น <b>“ทุกคนที่มีลิงก์สามารถดูได้”</b></div></div></div>
-          </div>
-          <div id="donor-photo-preview-box" class="hidden rounded-2xl border border-slate-100 bg-white p-3 text-center">
-            <img id="donor-photo-preview" class="w-full aspect-square rounded-xl object-cover bg-slate-50" alt="ตัวอย่างรูปผู้บริจาค">
-            <p id="donor-photo-preview-error" class="hidden py-8 text-xs text-rose-600">ไม่สามารถแสดงตัวอย่างรูปได้ กรุณาตรวจสอบสิทธิ์หรือลิงก์</p>
-          </div>
-        </div>
-        <div class="mt-5 pt-5 border-t border-slate-100">
-          <label class="flex items-start gap-3 cursor-pointer"><input id="donor-is-alumni" name="is_alumni" type="checkbox" class="mt-1 w-5 h-5 accent-orange-500"><span><b>เป็นศิษย์เก่าโรงเรียนวัดหนองแวงวิทยา</b><small class="block text-slate-500 mt-1">ถ้าเลือก ระบบจะบันทึกรุ่นไว้กับประวัติการร่วมบุญ</small></span></label>
-          <label id="alumni-batch-wrap" class="hidden block mt-4 max-w-sm"><span class="text-sm font-bold">รุ่นศิษย์เก่า <b class="text-rose-500">*</b></span><select id="alumni-batch" name="alumni_batch" class="field mt-1.5"><option value="">เลือกรุ่น</option></select></label>
-        </div>
-      </section>
-
-      <section class="glass rounded-[2rem] p-5 sm:p-7">
-        <div class="flex items-center gap-3"><div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center"><i data-lucide="contact"></i></div><div><p id="detail-kicker" class="text-xs text-orange-500 font-bold">รายละเอียด</p><h2 id="detail-title" class="text-xl font-extrabold">ข้อมูลสำหรับออกใบอนุโมทนาบัตร</h2></div></div>
-
-        <div id="layperson-fields" class="mt-6 grid sm:grid-cols-2 gap-4">
-          <label class="block"><span class="text-sm font-bold">คำนำหน้า</span><select name="lay_prefix" class="field mt-1.5"><option value="นาย">นาย</option><option value="นาง">นาง</option><option value="นางสาว">นางสาว</option><option value="">ไม่ระบุ</option></select></label><div></div>
-          <label class="block"><span class="text-sm font-bold">ชื่อ <b class="text-rose-500">*</b></span><input name="lay_first_name" class="field mt-1.5" autocomplete="given-name" required></label>
-          <label class="block"><span class="text-sm font-bold">นามสกุล <b class="text-rose-500">*</b></span><input name="lay_last_name" class="field mt-1.5" autocomplete="family-name" required></label>
-          <label class="block sm:col-span-2"><span class="text-sm font-bold">หน่วยงาน / บริษัท / องค์กร <span class="text-slate-400 font-normal">(ถ้ามี)</span></span><input name="organization" class="field mt-1.5"></label>
-          <label class="block sm:col-span-2"><span class="text-sm font-bold">ที่อยู่ <span class="text-slate-400 font-normal">(ถ้ามี)</span></span><input name="lay_address" class="field mt-1.5" placeholder="บ้านเลขที่ หมู่ ถนน ซอย"></label>
-          <label class="block"><span class="text-sm font-bold">ตำบล / แขวง</span><input name="lay_subdistrict" class="field mt-1.5"></label><label class="block"><span class="text-sm font-bold">อำเภอ / เขต</span><input name="lay_district" class="field mt-1.5"></label><label class="block"><span class="text-sm font-bold">จังหวัด</span><input name="lay_province" class="field mt-1.5"></label><label class="block"><span class="text-sm font-bold">รหัสไปรษณีย์</span><input name="postal_code" inputmode="numeric" class="field mt-1.5"></label>
+      <div class="flex items-center gap-1.5">
+        <div class="inline-flex items-center bg-stone-100 border border-stone-200/80 rounded-full p-0.5 text-[11px] font-num font-bold">
+          <button type="button" data-lang-switch="th" onclick="setPageLang('th')" class="px-2 py-1 rounded-full bg-stone-900 text-white transition-all">TH</button>
+          <button type="button" data-lang-switch="en" onclick="setPageLang('en')" class="px-2 py-1 rounded-full text-stone-600 transition-all">EN</button>
         </div>
 
-        <div id="monastic-fields" class="hidden mt-6 grid sm:grid-cols-2 gap-4">
-          <label class="block"><span class="text-sm font-bold">คำนำหน้า <b class="text-rose-500">*</b></span><select name="monastic_prefix" class="field mt-1.5"><option value="พระ">พระ</option><option value="พระมหา">พระมหา</option><option value="พระครู">พระครู</option><option value="สามเณร">สามเณร</option></select></label><div></div>
-          <label class="block"><span class="text-sm font-bold">ชื่อ <b class="text-rose-500">*</b></span><input name="monastic_first_name" class="field mt-1.5"></label>
-          <label class="block"><span class="text-sm font-bold">ฉายา <span class="text-slate-400 font-normal">(ถ้ามี)</span></span><input name="dhamma_name" class="field mt-1.5" placeholder="เช่น ธมฺมิโก"></label>
-          <label class="block"><span class="text-sm font-bold">นามสกุล <span class="text-slate-400 font-normal">(ถ้ามี)</span></span><input name="monastic_last_name" class="field mt-1.5"></label>
-          <label class="block"><span class="text-sm font-bold">ชื่อวัด <b class="text-rose-500">*</b></span><input name="temple_name" class="field mt-1.5"></label>
-          <label class="block"><span class="text-sm font-bold">ตำบล / แขวง <b class="text-rose-500">*</b></span><input name="monastic_subdistrict" class="field mt-1.5"></label><label class="block"><span class="text-sm font-bold">อำเภอ / เขต <b class="text-rose-500">*</b></span><input name="monastic_district" class="field mt-1.5"></label><label class="block"><span class="text-sm font-bold">จังหวัด <b class="text-rose-500">*</b></span><input name="monastic_province" class="field mt-1.5"></label>
-        </div>
-
-        <div class="mt-5 pt-5 border-t border-slate-100 grid sm:grid-cols-2 gap-4"><label class="block"><span class="text-sm font-bold">เบอร์โทรศัพท์</span><input name="phone" inputmode="tel" autocomplete="tel" class="field mt-1.5" placeholder="เพื่อดูประวัติย้อนหลัง"></label><label class="block"><span class="text-sm font-bold">Email <span class="font-normal text-slate-400">(ถ้ามี)</span></span><input name="email" type="email" autocomplete="email" class="field mt-1.5" placeholder="ใช้ค้นหาประวัติย้อนหลังได้ หากไม่ได้กรอกเบอร์โทร"></label></div>
-      </section>
-
-      <div id="donor-status" class="hidden rounded-2xl p-4 text-sm border border-rose-200 bg-rose-50 text-rose-700"></div>
-      <button id="go-payment-btn" type="button" class="w-full rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-lg py-4 shadow-xl shadow-orange-200"><span class="inline-flex items-center gap-2"><i data-lucide="qr-code" class="w-5 h-5"></i> ถัดไป: สแกน QR และโอนเงิน</span></button>
-    </div>
-
-    <div id="payment-stage" class="hidden space-y-6">
-      <section class="glass payment-glow rounded-[2rem] overflow-hidden">
-        <div class="bg-gradient-to-r from-orange-500 to-amber-500 p-5 sm:p-7 text-white">
-          <div class="flex items-center justify-between gap-4"><div><p class="text-xs font-bold text-white/80">ขั้นตอนที่ 2</p><h2 class="text-2xl font-extrabold mt-1">สแกน QR เพื่อร่วมบุญ</h2><p class="mt-2 text-sm text-white/85">หลังโอนเสร็จ กรุณากลับมาหน้านี้และแนบสลิปด้านล่าง</p></div><div class="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center shrink-0"><i data-lucide="qr-code" class="w-8 h-8"></i></div></div>
-        </div>
-        <div class="p-5 sm:p-7">
-          <div class="grid lg:grid-cols-[1fr_.85fr] gap-6 items-start">
-            <div id="payment-qr-card" class="rounded-[1.7rem] bg-white border border-orange-100 p-5 text-center">
-              <div id="payment-qr-empty" class="py-12 text-slate-400"><i data-lucide="qr-code" class="w-14 h-14 mx-auto mb-3"></i><p class="font-bold">ยังไม่ได้ตั้ง QR Code</p><p class="text-xs mt-1">กรุณาติดต่อโรงเรียน</p></div>
-              <img id="payment-qr-image" class="hidden max-h-[360px] max-w-full mx-auto object-contain rounded-2xl" alt="QR Code สำหรับร่วมบุญ">
-              <div id="qr-actions" class="hidden mt-4 flex flex-wrap justify-center gap-2"><a id="open-qr-link" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-orange-50 text-orange-700 font-bold text-sm">เปิด QR เต็มจอ</a></div>
+        <div class="relative">
+          <button type="button" id="nav-a11y-btn" onclick="toggleNavA11y()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-display font-semibold text-xs flex items-center justify-center" aria-label="ปรับขนาดตัวอักษร">ก+</button>
+          <div id="nav-a11y-popover" class="nav-a11y-popover">
+            <p class="text-[11px] font-semibold text-stone-500 mb-2" data-i18n="a11ySize">ขนาดตัวอักษร</p>
+            <div class="grid grid-cols-3 gap-1.5 mb-3">
+              <button type="button" onclick="setFontScale('sm')" data-fs="sm" class="py-1.5 rounded-lg border border-stone-200 text-xs font-semibold hover:bg-stone-100">ก-</button>
+              <button type="button" onclick="setFontScale('md')" data-fs="md" class="py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold">ปกติ</button>
+              <button type="button" onclick="setFontScale('lg')" data-fs="lg" class="py-1.5 rounded-lg border border-stone-200 text-xs font-semibold hover:bg-stone-100">ก+</button>
             </div>
-            <div class="space-y-4">
-              <div class="rounded-[1.6rem] bg-slate-50 border border-slate-100 p-5">
-                <p class="text-xs font-bold uppercase tracking-[.16em] text-slate-400">บัญชีรับบริจาค</p>
-                <p id="payment-bank-name" class="mt-3 text-lg font-extrabold">—</p>
-                <p id="payment-account-name" class="mt-1 text-sm text-slate-600">—</p>
-                <div class="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-white border border-slate-200 px-4 py-3"><div><p class="text-xs text-slate-400">เลขที่บัญชี</p><p id="payment-account-no" class="text-xl font-extrabold text-orange-700 break-all">—</p></div><button id="copy-account-btn" type="button" class="shrink-0 w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center" title="คัดลอกเลขบัญชี"><i data-lucide="copy" class="w-4 h-4"></i></button></div>
-                <p id="payment-promptpay-row" class="hidden mt-3 text-sm text-slate-600">พร้อมเพย์: <b id="payment-promptpay"></b></p>
+            <p class="text-[11px] font-semibold text-stone-500 mb-2" data-i18n="a11yTheme">โทนสีพื้นหลัง</p>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="setReadMode('light')" data-rm="light" class="py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold" data-i18n="themeLight">ขาวนวล</button>
+              <button type="button" onclick="setReadMode('sepia')" data-rm="sepia" class="py-1.5 rounded-lg border border-stone-200 bg-[#efe5d2] text-stone-800 text-xs font-semibold" data-i18n="themeSepia">ถนอมสายตา</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-20">
+    <!-- Header & Stepper -->
+    <div class="mb-7">
+      <span class="font-num text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-700">ONLINE E-DONATION FORM</span>
+      <h1 class="font-display mt-1 text-3xl sm:text-4xl font-semibold text-stone-900" data-i18n="pageTitle">ร่วมทำบุญและแจ้งหลักฐาน</h1>
+      <p class="mt-2 text-sm text-stone-500" data-i18n="pageSub">กรอกข้อมูลผู้บริจาค จากนั้นระบบจะแสดง QR Code ขนาดใหญ่และพาแนบสลิปต่อทันที</p>
+
+      <div class="mt-5 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white border border-stone-200/80 text-xs sm:text-sm">
+        <div id="step-dot-1" class="step-dot step-active">1</div>
+        <span id="step-label-1" class="font-semibold text-stone-900" data-i18n="step1">ข้อมูลผู้บริจาค</span>
+        <div class="w-6 sm:w-10 h-px bg-stone-300"></div>
+        <div id="step-dot-2" class="step-dot step-idle">2</div>
+        <span id="step-label-2" class="font-medium text-stone-400" data-i18n="step2">สแกน QR และแนบสลิป</span>
+      </div>
+    </div>
+
+    <div id="closed-alert" class="hidden mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900 text-sm font-semibold">ขณะนี้ระบบปิดรับรายการชั่วคราว กรุณาติดต่อโรงเรียน</div>
+
+    <form id="donation-form" class="space-y-6">
+      <!-- ==================== STAGE 1: DONOR DETAILS ==================== -->
+      <div id="donor-stage" class="space-y-6">
+
+        <!-- Giving As & Campaign -->
+        <section class="bento p-5 sm:p-7">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-stone-900 text-amber-300 flex items-center justify-center shrink-0"><i data-lucide="heart-handshake" class="w-5 h-5"></i></div>
+            <div>
+              <p class="font-num text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-700">CONTRIBUTION TYPE</p>
+              <h2 class="font-display text-lg sm:text-xl font-semibold text-stone-900" data-i18n="secGivingAs">ร่วมบุญในนาม</h2>
+            </div>
+          </div>
+
+          <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5" id="giving-as-options">
+            <label class="type-card cursor-pointer"><input class="sr-only" type="radio" name="giving_as_type" value="person" checked><div class="border border-stone-200/90 hover:border-stone-400 rounded-2xl p-3.5 flex items-center gap-3 transition-all"><div class="type-icon w-10 h-10 rounded-xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0"><i data-lucide="user" class="w-4 h-4"></i></div><div><p class="font-display font-semibold text-sm text-stone-900">บุคคล</p><p class="text-[11px] text-stone-500">ออกใบในนามบุคคล</p></div></div></label>
+            <label class="type-card cursor-pointer"><input class="sr-only" type="radio" name="giving_as_type" value="family"><div class="border border-stone-200/90 hover:border-stone-400 rounded-2xl p-3.5 flex items-center gap-3 transition-all"><div class="type-icon w-10 h-10 rounded-xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0"><i data-lucide="house-heart" class="w-4 h-4"></i></div><div><p class="font-display font-semibold text-sm text-stone-900">ครอบครัว</p><p class="text-[11px] text-stone-500">เช่น ครอบครัว...</p></div></div></label>
+            <label class="type-card cursor-pointer"><input class="sr-only" type="radio" name="giving_as_type" value="shop"><div class="border border-stone-200/90 hover:border-stone-400 rounded-2xl p-3.5 flex items-center gap-3 transition-all"><div class="type-icon w-10 h-10 rounded-xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0"><i data-lucide="store" class="w-4 h-4"></i></div><div><p class="font-display font-semibold text-sm text-stone-900">ร้านค้า</p><p class="text-[11px] text-stone-500">ชื่อร้านที่ออกใบ</p></div></div></label>
+            <label class="type-card cursor-pointer"><input class="sr-only" type="radio" name="giving_as_type" value="company"><div class="border border-stone-200/90 hover:border-stone-400 rounded-2xl p-3.5 flex items-center gap-3 transition-all"><div class="type-icon w-10 h-10 rounded-xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0"><i data-lucide="building-2" class="w-4 h-4"></i></div><div><p class="font-display font-semibold text-sm text-stone-900">บริษัท</p><p class="text-[11px] text-stone-500">บริษัท / องค์กร</p></div></div></label>
+            <label class="type-card cursor-pointer"><input class="sr-only" type="radio" name="giving_as_type" value="alumni_group"><div class="border border-stone-200/90 hover:border-stone-400 rounded-2xl p-3.5 flex items-center gap-3 transition-all"><div class="type-icon w-10 h-10 rounded-xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0"><i data-lucide="graduation-cap" class="w-4 h-4"></i></div><div><p class="font-display font-semibold text-sm text-stone-900">คณะศิษย์เก่า</p><p class="text-[11px] text-stone-500">เช่น ศิษย์เก่ารุ่น 14</p></div></div></label>
+            <label class="type-card cursor-pointer"><input class="sr-only" type="radio" name="giving_as_type" value="host_group"><div class="border border-stone-200/90 hover:border-stone-400 rounded-2xl p-3.5 flex items-center gap-3 transition-all"><div class="type-icon w-10 h-10 rounded-xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0"><i data-lucide="users-round" class="w-4 h-4"></i></div><div><p class="font-display font-semibold text-sm text-stone-900">คณะเจ้าภาพ</p><p class="text-[11px] text-stone-500">เจ้าภาพ / คณะบุญ</p></div></div></label>
+          </div>
+
+          <div id="giving-name-wrap" class="hidden mt-5 grid sm:grid-cols-2 gap-4 rounded-2xl bg-[#faf9f6] border border-stone-200/80 p-4">
+            <label class="block sm:col-span-2"><span id="giving-name-label" class="text-xs font-semibold text-stone-700">ชื่อที่ใช้ร่วมบุญ / ออกใบ <b class="text-rose-500">*</b></span><input name="giving_name" class="field mt-1.5" placeholder="เช่น ครอบครัวศิริภัทราณิชา"></label>
+            <label class="block sm:col-span-2"><span class="text-xs font-semibold text-stone-700">ชื่อผู้ประสานงาน <span class="text-stone-400 font-normal">(ระบบจะใช้สำหรับติดต่อ ไม่แสดงบนใบ)</span></span><input name="contact_name" class="field mt-1.5" placeholder="ชื่อผู้ที่สามารถติดต่อได้"></label>
+          </div>
+
+          <div class="mt-5 pt-5 border-t border-stone-200/70">
+            <label class="block">
+              <span class="text-xs font-semibold text-stone-700" data-i18n="lblCampaign">โครงการ / งานที่ร่วมบุญ</span> <b class="text-rose-500 text-xs">*</b>
+              <select id="campaign-select" name="campaign_id" class="field mt-1.5 font-medium" required><option value="">กำลังโหลดโครงการ...</option></select>
+              <small id="campaign-prefix-help" class="block mt-2 text-xs text-stone-500">เลขใบอนุโมทนาบัตรจะออกตาม Prefix ของงานที่เลือก</small>
+            </label>
+          </div>
+        </section>
+
+        <!-- Person Type -->
+        <section id="person-type-section" class="bento p-5 sm:p-7">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-800 flex items-center justify-center shrink-0"><i data-lucide="user-round" class="w-5 h-5"></i></div>
+            <div>
+              <p class="font-num text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-700">DONOR CATEGORY</p>
+              <h2 class="font-display text-lg sm:text-xl font-semibold text-stone-900" data-i18n="secPersonType">ฆราวาส หรือพระสงฆ์ / สามเณร</h2>
+            </div>
+          </div>
+          <div class="mt-5 grid sm:grid-cols-2 gap-3">
+            <label class="type-card cursor-pointer"><input class="sr-only" type="radio" name="donor_type" value="layperson" checked><div class="border border-stone-200/90 hover:border-stone-400 rounded-2xl p-4 flex items-center gap-3 transition-all"><div class="type-icon w-10 h-10 rounded-xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0"><i data-lucide="user" class="w-4 h-4"></i></div><div><p class="font-display font-semibold text-sm text-stone-900">ฆราวาส</p><p class="text-[11px] text-stone-500">บุคคลทั่วไป / หน่วยงาน</p></div></div></label>
+            <label class="type-card cursor-pointer"><input class="sr-only" type="radio" name="donor_type" value="monastic"><div class="border border-stone-200/90 hover:border-stone-400 rounded-2xl p-4 flex items-center gap-3 transition-all"><div class="type-icon w-10 h-10 rounded-xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0"><i data-lucide="landmark" class="w-4 h-4"></i></div><div><p class="font-display font-semibold text-sm text-stone-900">พระสงฆ์ / สามเณร</p><p class="text-[11px] text-stone-500">มีช่องฉายาและข้อมูลวัด</p></div></div></label>
+          </div>
+        </section>
+
+        <!-- Photo & Alumni Status -->
+        <section class="bento p-5 sm:p-7">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-800 flex items-center justify-center shrink-0"><i data-lucide="image-plus" class="w-5 h-5"></i></div>
+            <div>
+              <p class="font-num text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-700">OPTIONAL PROFILE</p>
+              <h2 class="font-display text-lg sm:text-xl font-semibold text-stone-900" data-i18n="secExtra">รูปภาพและสถานะศิษย์เก่า</h2>
+            </div>
+          </div>
+
+          <div class="mt-5 grid lg:grid-cols-[1fr_210px] gap-5 items-start">
+            <div>
+              <label class="block"><span class="text-xs font-semibold text-stone-700">ลิงก์รูปภาพผู้บริจาค <span class="text-stone-400 font-normal">(ถ้ามี)</span></span><input id="donor-photo-url" name="photo_url" type="url" class="field mt-1.5" placeholder="https://drive.google.com/file/d/.../view หรือ https://..."></label>
+              <div class="mt-3 rounded-2xl border border-stone-200/80 bg-[#faf9f6] p-3.5 text-xs text-stone-600 leading-relaxed flex gap-2.5">
+                <i data-lucide="cloud" class="w-4 h-4 text-amber-700 shrink-0 mt-0.5"></i>
+                <p><b>แนบเป็นลิงก์เท่านั้น</b> แนะนำให้นำภาพไปไว้ใน Google Drive แล้ววางลิงก์ที่นี่ โดยตั้งสิทธิ์เป็น <b>“ทุกคนที่มีลิงก์สามารถดูได้”</b></p>
               </div>
-              <div class="rounded-[1.6rem] border border-amber-200 bg-amber-50 p-5 text-amber-900"><div class="flex gap-3"><i data-lucide="bell-ring" class="w-5 h-5 shrink-0 mt-0.5"></i><div><p class="font-extrabold">อย่าปิดหน้านี้หลังสแกน</p><p class="text-sm mt-1 leading-relaxed">เมื่อโอนในแอปธนาคารเสร็จ ให้กลับมาหน้านี้แล้วกด <b>“โอนเรียบร้อยแล้ว”</b> ระบบจะพาไปแนบสลิปทันที</p></div></div></div>
-              <button id="transfer-done-btn" type="button" class="w-full rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-4 shadow-lg shadow-emerald-100"><span class="inline-flex items-center gap-2"><i data-lucide="circle-check-big" class="w-5 h-5"></i> โอนเรียบร้อยแล้ว</span></button>
-              <button id="back-donor-btn" type="button" class="w-full rounded-2xl bg-white border border-slate-200 text-slate-600 font-bold py-3">ย้อนกลับแก้ข้อมูลผู้บริจาค</button>
+            </div>
+            <div id="donor-photo-preview-box" class="hidden rounded-2xl border border-stone-200 bg-white p-2.5 text-center">
+              <img id="donor-photo-preview" class="w-full aspect-square rounded-xl object-cover bg-stone-100" alt="ตัวอย่างรูปผู้บริจาค">
+              <p id="donor-photo-preview-error" class="hidden py-8 text-xs text-rose-600">ไม่สามารถแสดงตัวอย่างรูปได้ กรุณาตรวจสอบสิทธิ์หรือลิงก์</p>
             </div>
           </div>
-          <p id="payment-note" class="hidden mt-5 text-sm text-slate-500 leading-relaxed"></p>
+
+          <div class="mt-5 pt-5 border-t border-stone-200/70">
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input id="donor-is-alumni" name="is_alumni" type="checkbox" class="mt-1 w-4 h-4 accent-stone-900">
+              <span><b class="text-sm text-stone-900">เป็นศิษย์เก่าโรงเรียนวัดหนองแวงวิทยา</b><small class="block text-xs text-stone-500 mt-0.5">ถ้าเลือก ระบบจะบันทึกรุ่นไว้กับประวัติการร่วมบุญ</small></span>
+            </label>
+            <label id="alumni-batch-wrap" class="hidden block mt-4 max-w-sm">
+              <span class="text-xs font-semibold text-stone-700">รุ่นศิษย์เก่า <b class="text-rose-500">*</b></span>
+              <select id="alumni-batch" name="alumni_batch" class="field mt-1.5"><option value="">เลือกรุ่น</option></select>
+            </label>
+          </div>
+        </section>
+
+        <!-- Certificate Details -->
+        <section class="bento p-5 sm:p-7">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200/70 flex items-center justify-center shrink-0"><i data-lucide="contact" class="w-5 h-5"></i></div>
+            <div>
+              <p id="detail-kicker" class="font-num text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-700">CERTIFICATE DETAILS</p>
+              <h2 id="detail-title" class="font-display text-lg sm:text-xl font-semibold text-stone-900" data-i18n="secCertDetails">ข้อมูลสำหรับออกใบอนุโมทนาบัตร</h2>
+            </div>
+          </div>
+
+          <div id="layperson-fields" class="mt-6 grid sm:grid-cols-2 gap-4">
+            <label class="block"><span class="text-xs font-semibold text-stone-700">คำนำหน้า</span><select name="lay_prefix" class="field mt-1.5"><option value="นาย">นาย</option><option value="นาง">นาง</option><option value="นางสาว">นางสาว</option><option value="">ไม่ระบุ</option></select></label>
+            <div class="hidden sm:block"></div>
+            <label class="block"><span class="text-xs font-semibold text-stone-700">ชื่อ <b class="text-rose-500">*</b></span><input name="lay_first_name" class="field mt-1.5" autocomplete="given-name" required></label>
+            <label class="block"><span class="text-xs font-semibold text-stone-700">นามสกุล <b class="text-rose-500">*</b></span><input name="lay_last_name" class="field mt-1.5" autocomplete="family-name" required></label>
+            <label class="block sm:col-span-2"><span class="text-xs font-semibold text-stone-700">หน่วยงาน / บริษัท / องค์กร <span class="text-stone-400 font-normal">(ถ้ามี)</span></span><input name="organization" class="field mt-1.5"></label>
+            <label class="block sm:col-span-2"><span class="text-xs font-semibold text-stone-700">ที่อยู่ <span class="text-stone-400 font-normal">(ถ้ามี)</span></span><input name="lay_address" class="field mt-1.5" placeholder="บ้านเลขที่ หมู่ ถนน ซอย"></label>
+            <label class="block"><span class="text-xs font-semibold text-stone-700">ตำบล / แขวง</span><input name="lay_subdistrict" class="field mt-1.5"></label>
+            <label class="block"><span class="text-xs font-semibold text-stone-700">อำเภอ / เขต</span><input name="lay_district" class="field mt-1.5"></label>
+            <label class="block"><span class="text-xs font-semibold text-stone-700">จังหวัด</span><input name="lay_province" class="field mt-1.5"></label>
+            <label class="block"><span class="text-xs font-semibold text-stone-700">รหัสไปรษณีย์</span><input name="postal_code" inputmode="numeric" class="field mt-1.5"></label>
+          </div>
+
+          <div id="monastic-fields" class="hidden mt-6 grid sm:grid-cols-2 gap-4">
+            <label class="block"><span class="text-xs font-semibold text-stone-700">คำนำหน้า <b class="text-rose-500">*</b></span><select name="monastic_prefix" class="field mt-1.5"><option value="พระ">พระ</option><option value="พระมหา">พระมหา</option><option value="พระครู">พระครู</option><option value="สามเณร">สามเณร</option></select></label>
+            <div class="hidden sm:block"></div>
+            <label class="block"><span class="text-xs font-semibold text-stone-700">ชื่อ <b class="text-rose-500">*</b></span><input name="monastic_first_name" class="field mt-1.5"></label>
+            <label class="block"><span class="text-xs font-semibold text-stone-700">ฉายา <span class="text-stone-400 font-normal">(ถ้ามี)</span></span><input name="dhamma_name" class="field mt-1.5" placeholder="เช่น ธมฺมิโก"></label>
+            <label class="block"><span class="text-xs font-semibold text-stone-700">นามสกุล <span class="text-stone-400 font-normal">(ถ้ามี)</span></span><input name="monastic_last_name" class="field mt-1.5"></label>
+            <label class="block"><span class="text-xs font-semibold text-stone-700">ชื่อวัด <b class="text-rose-500">*</b></span><input name="temple_name" class="field mt-1.5"></label>
+            <label class="block"><span class="text-xs font-semibold text-stone-700">ตำบล / แขวง <b class="text-rose-500">*</b></span><input name="monastic_subdistrict" class="field mt-1.5"></label>
+            <label class="block"><span class="text-xs font-semibold text-stone-700">อำเภอ / เขต <b class="text-rose-500">*</b></span><input name="monastic_district" class="field mt-1.5"></label>
+            <label class="block"><span class="text-xs font-semibold text-stone-700">จังหวัด <b class="text-rose-500">*</b></span><input name="monastic_province" class="field mt-1.5"></label>
+          </div>
+
+          <div class="mt-5 pt-5 border-t border-stone-200/70 grid sm:grid-cols-2 gap-4">
+            <label class="block"><span class="text-xs font-semibold text-stone-700">เบอร์โทรศัพท์</span><input name="phone" inputmode="tel" autocomplete="tel" class="field mt-1.5" placeholder="เพื่อดูประวัติย้อนหลัง"></label>
+            <label class="block"><span class="text-xs font-semibold text-stone-700">Email <span class="font-normal text-stone-400">(ถ้ามี)</span></span><input name="email" type="email" autocomplete="email" class="field mt-1.5" placeholder="ใช้ค้นหาประวัติย้อนหลังได้"></label>
+          </div>
+        </section>
+
+        <div id="donor-status" class="hidden rounded-2xl p-4 text-sm border border-rose-200 bg-rose-50 text-rose-700"></div>
+
+        <button id="go-payment-btn" type="button" class="w-full rounded-full bg-stone-900 hover:bg-amber-600 text-white font-display font-semibold text-base py-4 shadow-xl transition-colors">
+          <span class="inline-flex items-center gap-2"><i data-lucide="qr-code" class="w-5 h-5"></i> <span data-i18n="btnNextQr">ถัดไป: สแกน QR และโอนเงิน</span></span>
+        </button>
+      </div>
+
+      <!-- ==================== STAGE 2: QR SCAN & SLIP UPLOAD ==================== -->
+      <div id="payment-stage" class="hidden space-y-6">
+        <section class="bento payment-glow overflow-hidden">
+          <div class="bg-[#141413] p-5 sm:p-7 text-white">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <p class="font-num text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-300">STEP 2 • SCAN &amp; TRANSFER</p>
+                <h2 class="font-display text-2xl font-semibold mt-1" data-i18n="payTitle">สแกน QR เพื่อร่วมบุญ</h2>
+                <p class="mt-1.5 text-xs sm:text-sm text-stone-300" data-i18n="paySub">หลังโอนเสร็จ กรุณากลับมาหน้านี้และแนบสลิปด้านล่าง</p>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-white/10 text-amber-300 border border-white/15 flex items-center justify-center shrink-0">
+                <i data-lucide="qr-code" class="w-6 h-6"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-7">
+            <div class="grid lg:grid-cols-[1fr_.85fr] gap-6 items-start">
+              <div id="payment-qr-card" class="rounded-[1.5rem] bg-[#faf9f6] border border-stone-200/80 p-5 text-center">
+                <div id="payment-qr-empty" class="py-12 text-stone-400">
+                  <i data-lucide="qr-code" class="w-12 h-12 mx-auto mb-3"></i>
+                  <p class="font-display font-semibold text-stone-600">ยังไม่ได้ตั้ง QR Code</p>
+                  <p class="text-xs mt-1">กรุณาโอนผ่านเลขที่บัญชีด้านข้างหรือติดต่อโรงเรียน</p>
+                </div>
+                <img id="payment-qr-image" class="hidden max-h-[360px] max-w-full mx-auto object-contain rounded-2xl" alt="QR Code สำหรับร่วมบุญ">
+                <div id="qr-actions" class="hidden mt-4 flex flex-wrap justify-center gap-2">
+                  <a id="open-qr-link" target="_blank" rel="noopener" class="px-4 py-2 rounded-full bg-white hover:bg-stone-900 hover:text-white border border-stone-300 text-stone-800 font-semibold text-xs transition-colors">เปิด QR เต็มจอ</a>
+                </div>
+              </div>
+
+              <div class="space-y-4">
+                <div class="rounded-[1.5rem] bg-[#faf9f6] border border-stone-200/80 p-5">
+                  <p class="font-num text-[10px] font-semibold uppercase tracking-[0.16em] text-stone-400">OFFICIAL ACCOUNT</p>
+                  <p id="payment-bank-name" class="font-display mt-2 text-lg font-semibold text-stone-900">—</p>
+                  <p id="payment-account-name" class="mt-0.5 text-xs sm:text-sm text-stone-600">—</p>
+                  <div class="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-white border border-stone-200 px-4 py-3">
+                    <div>
+                      <p class="text-[11px] text-stone-400">เลขที่บัญชี</p>
+                      <p id="payment-account-no" class="font-num text-xl font-bold text-stone-950 break-all">—</p>
+                    </div>
+                    <button id="copy-account-btn" type="button" class="shrink-0 w-10 h-10 rounded-full bg-stone-100 hover:bg-stone-900 hover:text-white text-stone-700 flex items-center justify-center transition-colors" title="คัดลอกเลขบัญชี">
+                      <i data-lucide="copy" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                  <p id="payment-promptpay-row" class="hidden mt-3 text-xs sm:text-sm text-stone-600">พร้อมเพย์: <b id="payment-promptpay" class="font-num text-amber-800"></b></p>
+                </div>
+
+                <div class="rounded-[1.5rem] border border-amber-200/80 bg-amber-50/70 p-4 text-amber-950 text-xs sm:text-sm flex gap-3">
+                  <i data-lucide="bell-ring" class="w-5 h-5 text-amber-700 shrink-0 mt-0.5"></i>
+                  <div>
+                    <p class="font-display font-semibold">อย่าปิดหน้านี้หลังสแกน</p>
+                    <p class="mt-0.5 text-amber-900/90 leading-relaxed">เมื่อโอนในแอปธนาคารเสร็จ กลับมาหน้านี้แล้วกด <b>“โอนเรียบร้อยแล้ว”</b> เพื่อแนบสลิปทันที</p>
+                  </div>
+                </div>
+
+                <button id="transfer-done-btn" type="button" class="w-full rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-display font-semibold py-4 shadow-lg transition-colors">
+                  <span class="inline-flex items-center gap-2"><i data-lucide="circle-check-big" class="w-5 h-5"></i> <span data-i18n="btnTransferred">โอนเรียบร้อยแล้ว</span></span>
+                </button>
+                <button id="back-donor-btn" type="button" class="w-full rounded-full bg-white hover:bg-stone-100 border border-stone-200 text-stone-700 font-semibold text-sm py-3 transition-colors" data-i18n="btnBackDonor">ย้อนกลับแก้ข้อมูลผู้บริจาค</button>
+              </div>
+            </div>
+            <p id="payment-note" class="hidden mt-5 text-xs sm:text-sm text-stone-500 leading-relaxed"></p>
+          </div>
+        </section>
+
+        <!-- Proof Upload Section -->
+        <section id="proof-section" class="hidden bento p-5 sm:p-7 scroll-mt-24">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200/70 flex items-center justify-center shrink-0"><i data-lucide="receipt-text" class="w-5 h-5"></i></div>
+            <div>
+              <p class="font-num text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-700">PROOF OF TRANSFER</p>
+              <h2 class="font-display text-lg sm:text-xl font-semibold text-stone-900">แนบสลิปเพื่อยืนยัน</h2>
+            </div>
+          </div>
+
+          <div class="mt-5 rounded-2xl bg-emerald-50/70 border border-emerald-200/70 p-3.5 text-xs sm:text-sm text-emerald-900">
+            <b>ระบบตั้งวันที่และเวลาปัจจุบันให้แล้ว</b> หากข้อมูลบนสลิปต่างออกไป สามารถแก้ไขด้านล่างได้
+          </div>
+
+          <div class="mt-5 grid sm:grid-cols-2 gap-4">
+            <label class="block">
+              <span class="text-xs font-semibold text-stone-700">จำนวนเงิน (บาท) <b class="text-rose-500">*</b></span>
+              <div class="relative mt-1.5">
+                <input name="amount" type="number" min="0.01" step="0.01" required class="field pr-16 font-num font-semibold" placeholder="0.00">
+                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-stone-400">บาท</span>
+              </div>
+            </label>
+            <div class="hidden sm:block"></div>
+            <label class="block"><span class="text-xs font-semibold text-stone-700">วันที่โอน <b class="text-rose-500">*</b></span><input name="transfer_date" type="date" required class="field mt-1.5"></label>
+            <label class="block"><span class="text-xs font-semibold text-stone-700">เวลาโอน <b class="text-rose-500">*</b></span><input name="transfer_time" type="time" required class="field mt-1.5"></label>
+          </div>
+
+          <div class="mt-5">
+            <span class="text-xs font-semibold text-stone-700">หลักฐานการโอน / สลิป <b class="text-rose-500">*</b></span>
+            <label class="mt-2 block cursor-pointer rounded-2xl border-2 border-dashed border-stone-300 bg-[#faf9f6] hover:bg-stone-100/80 hover:border-stone-900 p-6 text-center transition-colors">
+              <input id="slip-file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" class="hidden" required>
+              <i data-lucide="file-up" class="w-8 h-8 text-stone-700 mx-auto"></i>
+              <p id="slip-label" class="font-display mt-2 font-semibold text-stone-900">กดเพื่อแนบสลิปทันที</p>
+              <p class="text-xs text-stone-500 mt-1">รูป JPG/PNG/WebP สูงสุด 20 MB • ระบบบีบอัดก่อนอัปโหลดอัตโนมัติ • PDF สูงสุด 10 MB</p>
+            </label>
+            <div id="slip-compress-info" class="hidden mt-3 rounded-xl px-4 py-3 text-xs"></div>
+            <div id="slip-preview-wrap" class="hidden mt-4 rounded-2xl border border-stone-200 bg-white p-3">
+              <img id="slip-preview" class="hidden max-h-72 mx-auto rounded-xl object-contain" alt="ตัวอย่างสลิป">
+              <p id="pdf-preview" class="hidden text-center py-5 font-semibold text-stone-600"><i data-lucide="file-text" class="w-8 h-8 mx-auto mb-2 text-rose-500"></i><span></span></p>
+            </div>
+          </div>
+
+          <label class="block mt-5"><span class="text-xs font-semibold text-stone-700">หมายเหตุถึงโรงเรียน <span class="text-stone-400 font-normal">(ถ้ามี)</span></span><textarea name="donor_note" rows="3" class="field mt-1.5 resize-y"></textarea></label>
+        </section>
+
+        <!-- Consent Section -->
+        <section id="confirm-section" class="hidden bento p-5 sm:p-7 space-y-4">
+          <label class="flex items-start gap-3 cursor-pointer"><input name="show_public_name" type="checkbox" checked class="mt-1 w-4 h-4 accent-stone-900"><span><b class="text-sm text-stone-900">แสดงชื่อในรายนามผู้ร่วมบุญล่าสุด</b><small class="block text-xs text-stone-500 mt-0.5">เอาเครื่องหมายออกได้ หากไม่ประสงค์ออกนาม</small></span></label>
+          <label class="flex items-start gap-3 cursor-pointer"><input name="show_public_amount" type="checkbox" checked class="mt-1 w-4 h-4 accent-stone-900"><span><b class="text-sm text-stone-900">แสดงจำนวนเงินในหน้ารายนามผู้บริจาค</b><small class="block text-xs text-stone-500 mt-0.5">ยอดรวมของระบบยังคำนวณตามยอดจริงเสมอ</small></span></label>
+          <label class="flex items-start gap-3 cursor-pointer border-t border-stone-200/70 pt-4"><input name="consent" type="checkbox" required class="mt-1 w-4 h-4 accent-stone-900"><span><b class="text-sm text-stone-900">ยืนยันข้อมูลและยินยอมให้โรงเรียนตรวจสอบหลักฐานการโอน</b><small class="block text-xs text-stone-500 mt-0.5">ใบอนุโมทนาบัตรจะออกหลังเจ้าหน้าที่ตรวจสอบและอนุมัติรายการ</small></span></label>
+        </section>
+
+        <div id="form-status" class="hidden rounded-2xl p-4 text-sm"></div>
+        <button id="submit-btn" type="submit" class="hidden w-full rounded-full bg-stone-900 hover:bg-amber-600 text-white font-display font-semibold text-base py-4 shadow-xl disabled:opacity-50 transition-colors">
+          <span class="inline-flex items-center gap-2"><i data-lucide="send" class="w-4 h-4"></i> ส่งสลิปและข้อมูลการร่วมบุญ</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- Floating Return Reminder Banner -->
+    <div id="return-reminder" class="hidden fixed inset-x-4 bottom-20 lg:bottom-4 z-50 max-w-xl mx-auto rounded-2xl bg-[#141413] text-white shadow-2xl p-4 border border-white/10">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="receipt-text" class="w-5 h-5"></i></div>
+        <div class="min-w-0 flex-1">
+          <p class="font-display font-semibold text-sm">โอนเงินเสร็จแล้วใช่ไหม?</p>
+          <p class="text-xs text-stone-300">กลับมาแล้วกดเพื่อแนบสลิปต่อได้ทันที</p>
         </div>
-      </section>
-
-      <section id="proof-section" class="hidden glass rounded-[2rem] p-5 sm:p-7 scroll-mt-28">
-        <div class="flex items-center gap-3"><div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i data-lucide="receipt-text"></i></div><div><p class="text-xs text-emerald-600 font-bold">โอนเสร็จแล้ว</p><h2 class="text-xl font-extrabold">แนบสลิปเพื่อยืนยัน</h2></div></div>
-        <div class="mt-5 rounded-2xl bg-emerald-50 border border-emerald-100 p-4 text-sm text-emerald-800"><b>ระบบตั้งวันที่และเวลาปัจจุบันให้แล้ว</b> หากข้อมูลบนสลิปต่างออกไป สามารถแก้ไขด้านล่างได้</div>
-        <div class="mt-5 grid sm:grid-cols-2 gap-4"><label class="block"><span class="text-sm font-bold">จำนวนเงิน (บาท) <b class="text-rose-500">*</b></span><div class="relative mt-1.5"><input name="amount" type="number" min="0.01" step="0.01" required class="field pr-16" placeholder="0.00"><span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-slate-400">บาท</span></div></label><div></div><label class="block"><span class="text-sm font-bold">วันที่โอน <b class="text-rose-500">*</b></span><input name="transfer_date" type="date" required class="field mt-1.5"></label><label class="block"><span class="text-sm font-bold">เวลาโอน <b class="text-rose-500">*</b></span><input name="transfer_time" type="time" required class="field mt-1.5"></label></div>
-        <div class="mt-5"><span class="text-sm font-bold">หลักฐานการโอน / สลิป <b class="text-rose-500">*</b></span><label class="mt-2 block cursor-pointer rounded-2xl border-2 border-dashed border-orange-200 bg-orange-50/50 p-6 text-center hover:bg-orange-50"><input id="slip-file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" class="hidden" required><i data-lucide="file-up" class="w-8 h-8 text-orange-500 mx-auto"></i><p id="slip-label" class="mt-2 font-bold">กดเพื่อแนบสลิปทันที</p><p class="text-xs text-slate-500 mt-1">รูป JPG/PNG/WebP สูงสุด 20 MB • ระบบบีบอัดก่อนอัปโหลดอัตโนมัติ • PDF สูงสุด 10 MB</p></label><div id="slip-compress-info" class="hidden mt-3 rounded-xl px-4 py-3 text-xs"></div><div id="slip-preview-wrap" class="hidden mt-4 rounded-2xl border border-slate-100 bg-white p-3"><img id="slip-preview" class="hidden max-h-72 mx-auto rounded-xl object-contain"><p id="pdf-preview" class="hidden text-center py-5 font-semibold text-slate-600"><i data-lucide="file-text" class="w-8 h-8 mx-auto mb-2 text-rose-500"></i><span></span></p></div></div>
-        <label class="block mt-5"><span class="text-sm font-bold">หมายเหตุถึงโรงเรียน <span class="text-slate-400 font-normal">(ถ้ามี)</span></span><textarea name="donor_note" rows="3" class="field mt-1.5 resize-y"></textarea></label>
-      </section>
-
-      <section id="confirm-section" class="hidden glass rounded-[2rem] p-5 sm:p-7 space-y-4">
-        <label class="flex items-start gap-3 cursor-pointer"><input name="show_public_name" type="checkbox" checked class="mt-1 w-4 h-4 accent-orange-500"><span><b>แสดงชื่อในรายนามผู้ร่วมบุญล่าสุด</b><small class="block text-slate-500 mt-1">เอาเครื่องหมายออกได้ หากไม่ประสงค์ออกนาม</small></span></label>
-        <label class="flex items-start gap-3 cursor-pointer"><input name="show_public_amount" type="checkbox" checked class="mt-1 w-4 h-4 accent-orange-500"><span><b>แสดงจำนวนเงินในหน้ารายนามผู้บริจาค</b><small class="block text-slate-500 mt-1">ยอดรวมของระบบยังคำนวณตามยอดจริงเสมอ</small></span></label>
-        <label class="flex items-start gap-3 cursor-pointer border-t border-slate-100 pt-4"><input name="consent" type="checkbox" required class="mt-1 w-4 h-4 accent-orange-500"><span><b>ยืนยันข้อมูลและยินยอมให้โรงเรียนตรวจสอบหลักฐานการโอน</b><small class="block text-slate-500 mt-1">ใบอนุโมทนาบัตรจะออกหลังเจ้าหน้าที่ตรวจสอบและอนุมัติรายการ</small></span></label>
-      </section>
-
-      <div id="form-status" class="hidden rounded-2xl p-4 text-sm"></div>
-      <button id="submit-btn" class="hidden w-full rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-lg py-4 shadow-xl shadow-orange-200 disabled:opacity-50"><span class="inline-flex items-center gap-2"><i data-lucide="send" class="w-5 h-5"></i> ส่งสลิปและข้อมูลการร่วมบุญ</span></button>
+        <button id="return-done-btn" type="button" class="shrink-0 px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white font-semibold text-xs transition-colors">แนบสลิป</button>
+      </div>
     </div>
-  </form>
 
-  <div id="return-reminder" class="hidden fixed inset-x-4 bottom-4 z-50 max-w-xl mx-auto rounded-2xl bg-slate-900 text-white shadow-2xl p-4"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="receipt-text" class="w-5 h-5"></i></div><div class="min-w-0 flex-1"><p class="font-extrabold">โอนเงินเสร็จแล้วใช่ไหม?</p><p class="text-xs text-slate-300">กลับมาแล้วกดเพื่อแนบสลิปต่อได้ทันที</p></div><button id="return-done-btn" type="button" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-500 text-white font-bold text-sm">แนบสลิป</button></div></div>
+    <!-- Success Card -->
+    <section id="success-card" class="hidden bento p-7 sm:p-10 text-center">
+      <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto">
+        <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+      </div>
+      <h2 class="font-display mt-4 text-2xl font-semibold text-stone-900">ส่งข้อมูลเรียบร้อยแล้ว</h2>
+      <p class="mt-2 text-sm text-stone-500">ระบบได้รับสลิปแล้ว กรุณารอเจ้าหน้าที่ตรวจสอบก่อนออกใบอนุโมทนาบัตร</p>
+      <div class="mt-6 grid sm:grid-cols-2 gap-3 text-left">
+        <div class="rounded-2xl bg-[#faf9f6] border border-stone-200/80 p-4">
+          <p class="text-xs text-stone-500">เลขคำขอ</p>
+          <p id="success-request" class="font-num font-bold text-stone-900 mt-1 break-all"></p>
+        </div>
+        <div class="rounded-2xl bg-[#141413] text-white p-4">
+          <p class="text-xs text-amber-300">รหัสประวัติผู้บริจาค</p>
+          <p id="success-history" class="font-num font-bold text-white mt-1 break-all"></p>
+        </div>
+      </div>
+      <p class="mt-4 text-xs text-stone-500">โปรดเก็บรหัสประวัติไว้ ระบบบันทึกไว้ในเบราว์เซอร์เครื่องนี้ให้แล้ว</p>
+      <div class="mt-6 flex flex-wrap justify-center gap-3">
+        <a href="../history/index.html" class="px-6 py-3 rounded-full bg-stone-900 hover:bg-amber-600 text-white font-semibold text-sm transition-colors">ดูประวัติและสถานะ</a>
+        <a href="../index.html" class="px-6 py-3 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold text-sm transition-colors">กลับหน้าบริจาค</a>
+      </div>
+    </section>
+  </main>
 
-  <section id="success-card" class="hidden glass rounded-[2rem] p-7 sm:p-9 text-center"><div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto"><i data-lucide="check-circle-2" class="w-8 h-8"></i></div><h2 class="mt-4 text-2xl font-extrabold">ส่งข้อมูลเรียบร้อย</h2><p class="mt-2 text-slate-500">ระบบได้รับสลิปแล้ว กรุณารอเจ้าหน้าที่ตรวจสอบก่อนออกใบอนุโมทนาบัตร</p><div class="mt-6 grid sm:grid-cols-2 gap-3 text-left"><div class="rounded-2xl bg-slate-50 p-4"><p class="text-xs text-slate-500">เลขคำขอ</p><p id="success-request" class="font-extrabold mt-1 break-all"></p></div><div class="rounded-2xl bg-orange-50 p-4"><p class="text-xs text-orange-600">รหัสประวัติผู้บริจาค</p><p id="success-history" class="font-extrabold text-orange-800 mt-1 break-all"></p></div></div><p class="mt-4 text-xs text-slate-500">โปรดเก็บรหัสประวัติไว้ ระบบบันทึกไว้ในเบราว์เซอร์เครื่องนี้ให้แล้ว</p><div class="mt-6 flex flex-wrap justify-center gap-3"><a href="../history/" class="px-5 py-3 rounded-2xl bg-orange-500 text-white font-bold">ดูประวัติและสถานะ</a><a href="../" class="px-5 py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold">กลับหน้าบริจาค</a></div></section>
-</main>
+  <!-- Mobile Bottom Dock -->
+  <nav class="mobile-dock fixed bottom-0 inset-x-0 z-[70] lg:hidden px-2 pt-1.5" aria-label="Mobile Navigation">
+    <div class="grid grid-cols-5 gap-1 max-w-md mx-auto text-center">
+      <a href="../../index.html?lang=th" class="nav-home-link flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="home" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navHome">หน้าหลัก</span>
+      </a>
+      <a href="../index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="heart-handshake" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="dockDonate">บริจาค</span>
+      </a>
+      <a href="./index.html" class="flex flex-col items-center justify-center py-1 text-stone-950 font-semibold">
+        <i data-lucide="qr-code" class="w-5 h-5 text-amber-700"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="dockQr">สแกน QR</span>
+      </a>
+      <a href="../donors/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="users" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="dockDonors">รายนาม</span>
+      </a>
+      <a href="../verify/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="badge-check" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="dockVerify">ตรวจใบ</span>
+      </a>
+    </div>
+  </nav>
 
-<script src="../../assets/app-config.js"></script><script src="../donation-common.js"></script><script src="./form.js"></script>
-</body></html>
+  <script>
+    const FORM_I18N = {
+      th: {
+        backDonate: 'กลับหน้าบริจาค',
+        tabDonors: 'รายนามผู้บริจาค',
+        tabHistory: 'ประวัติของฉัน',
+        tabVerify: 'ตรวจสอบใบ',
+        a11ySize: 'ขนาดตัวอักษร',
+        a11yTheme: 'โทนสีพื้นหลัง',
+        themeLight: 'ขาวนวล',
+        themeSepia: 'ถนอมสายตา',
+        pageTitle: 'ร่วมทำบุญและแจ้งหลักฐาน',
+        pageSub: 'กรอกข้อมูลผู้บริจาค จากนั้นระบบจะแสดง QR Code ขนาดใหญ่และพาแนบสลิปต่อทันที',
+        step1: 'ข้อมูลผู้บริจาค',
+        step2: 'สแกน QR และแนบสลิป',
+        secGivingAs: 'ร่วมบุญในนาม',
+        lblCampaign: 'โครงการ / งานที่ร่วมบุญ',
+        secPersonType: 'ฆราวาส หรือพระสงฆ์ / สามเณร',
+        secExtra: 'รูปภาพและสถานะศิษย์เก่า',
+        secCertDetails: 'ข้อมูลสำหรับออกใบอนุโมทนาบัตร',
+        btnNextQr: 'ถัดไป: สแกน QR และโอนเงิน',
+        payTitle: 'สแกน QR เพื่อร่วมบุญ',
+        paySub: 'หลังโอนเสร็จ กรุณากลับมาหน้านี้และแนบสลิปด้านล่าง',
+        btnTransferred: 'โอนเรียบร้อยแล้ว',
+        btnBackDonor: 'ย้อนกลับแก้ข้อมูลผู้บริจาค',
+        navHome: 'หน้าหลัก',
+        dockDonate: 'บริจาค',
+        dockQr: 'สแกน QR',
+        dockDonors: 'รายนาม',
+        dockVerify: 'ตรวจใบ'
+      },
+      en: {
+        backDonate: 'Donation Hub',
+        tabDonors: 'Donor Wall',
+        tabHistory: 'My History',
+        tabVerify: 'Verify Cert',
+        a11ySize: 'Text Size',
+        a11yTheme: 'Reading Tone',
+        themeLight: 'Alabaster',
+        themeSepia: 'Warm Sepia',
+        pageTitle: 'Donate & Submit Slip',
+        pageSub: 'Fill in donor details first, then scan the full-size QR code and upload your transfer slip seamlessly.',
+        step1: 'Donor Details',
+        step2: 'Scan QR & Attach Slip',
+        secGivingAs: 'Donating On Behalf Of',
+        lblCampaign: 'Campaign / Fund',
+        secPersonType: 'Layperson or Monastic',
+        secExtra: 'Photo & Alumni Status',
+        secCertDetails: 'Certificate Information',
+        btnNextQr: 'Next: Scan QR & Transfer',
+        payTitle: 'Scan QR Code to Donate',
+        paySub: 'After transferring in your banking app, return here to upload your slip.',
+        btnTransferred: 'I Have Transferred',
+        btnBackDonor: 'Back to Edit Donor Info',
+        navHome: 'Home',
+        dockDonate: 'Donate',
+        dockQr: 'Scan QR',
+        dockDonors: 'Donors',
+        dockVerify: 'Verify'
+      }
+    };
+
+    let currentLang = 'th';
+    try { const sl = localStorage.getItem('wnw_lang'); if (sl === 'en' || sl === 'th') currentLang = sl; } catch (_) {}
+    function setPageLang(lang) {
+      currentLang = lang === 'en' ? 'en' : 'th';
+      document.documentElement.lang = currentLang;
+      try { localStorage.setItem('wnw_lang', currentLang); } catch (_) {}
+      const d = FORM_I18N[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => { if (d[el.dataset.i18n] !== undefined) el.textContent = d[el.dataset.i18n]; });
+      document.querySelectorAll('[data-lang-switch]').forEach(b => {
+        const on = b.dataset.langSwitch === currentLang;
+        b.className = on ? 'px-2 py-1 rounded-full bg-stone-900 text-white transition-all' : 'px-2 py-1 rounded-full text-stone-600 transition-all';
+      });
+      document.querySelectorAll('.nav-home-link').forEach(a => { a.href = `../../index.html?lang=${currentLang}`; });
+    }
+    function toggleNavA11y() { document.getElementById('nav-a11y-popover')?.classList.toggle('open'); }
+    document.addEventListener('click', e => {
+      const pop = document.getElementById('nav-a11y-popover'), btn = document.getElementById('nav-a11y-btn');
+      if (pop && btn && !pop.contains(e.target) && !btn.contains(e.target)) pop.classList.remove('open');
+    });
+    function setFontScale(s) {
+      document.documentElement.setAttribute('data-font-scale', s);
+      try { localStorage.setItem('wnw_font_scale', s); } catch (_) {}
+      document.querySelectorAll('[data-fs]').forEach(b => {
+        b.className = b.dataset.fs === s ? 'py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold' : 'py-1.5 rounded-lg border border-stone-200 text-xs font-semibold hover:bg-stone-100';
+      });
+    }
+    function setReadMode(m) {
+      document.documentElement.setAttribute('data-read-mode', m);
+      try { localStorage.setItem('wnw_read_mode', m); } catch (_) {}
+      document.querySelectorAll('[data-rm]').forEach(b => {
+        const base = b.dataset.rm === 'sepia' ? 'bg-[#efe5d2] text-stone-800' : 'text-stone-700';
+        b.className = b.dataset.rm === m ? 'py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold' : `py-1.5 rounded-lg border border-stone-200 ${base} text-xs font-semibold`;
+      });
+    }
+    setPageLang(currentLang);
+    try { setFontScale(localStorage.getItem('wnw_font_scale') || 'md'); setReadMode(localStorage.getItem('wnw_read_mode') || 'light'); } catch (_) {}
+  </script>
+
+  <script src="../../assets/app-config.js"></script>
+  <script src="../donation-common.js"></script>
+  <script src="./form.js"></script>
+  <script src="../../assets/samanera-r-ai.js?v=20261129" data-base="../.."></script>
+</body>
+</html>

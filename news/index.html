@@ -2,121 +2,680 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ข่าวสาร ปฏิทิน & เอกสาร — โรงเรียนวัดหนองแวงวิทยา</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ข่าวสาร ปฏิทิน & ศูนย์เอกสาร — โรงเรียนวัดหนองแวงวิทยา</title>
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../assets/app-config.js?v=20260926-favicon"></script>
-  <link rel="stylesheet" href="../assets/wnw-bento-theme.css?v=20261128-v2">
-</head>
-<body class="min-h-screen wnw-canvas text-stone-900">
-  <div id="wnw-subweb-nav"></div>
 
-  <!-- Subweb Hero -->
-  <section class="subweb-hero text-white py-12 sm:py-16">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-      <a href="../index.html" class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200 hover:text-white mb-4 transition-colors">
-        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> กลับหน้าหลัก
-      </a>
-      <p class="font-num text-xs font-bold tracking-[0.2em] uppercase text-amber-300 mb-2">NEWS • CALENDAR • DOCUMENTS</p>
-      <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">ข่าวสาร ปฏิทิน & ศูนย์เอกสาร</h1>
-      <p class="text-sm sm:text-base text-stone-300 mt-2 max-w-2xl">รวมประกาศ ข่าวประชาสัมพันธ์ ปฏิทินกิจกรรม วันพระ เอกสารดาวน์โหลด และความเคลื่อนไหวจากเพจโรงเรียน</p>
-      <div class="flex flex-wrap gap-2 mt-6">
-        <a href="#news-archive" class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold border border-white/20">ข่าวประชาสัมพันธ์</a>
-        <a href="#calendar-section" class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold border border-white/20">ปฏิทินกิจกรรม & วันพระ</a>
-        <a href="#documents-section" class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold border border-white/20">ศูนย์เอกสาร & Facebook</a>
+  <!-- Self-Contained Minimal × Architectural Bento Grid CSS -->
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --surface-soft: #f0eee8;
+      --ink: #111110;
+      --ink-2: #52504c;
+      --accent: #c87d20;
+      --line: rgba(17, 17, 16, 0.085);
+      --line-hover: rgba(17, 17, 16, 0.2);
+      --radius: 1.65rem;
+    }
+
+    html { scroll-behavior: smooth; font-size: 16px; transition: font-size 0.2s ease; }
+    html[data-font-scale="sm"] { font-size: 14.5px; }
+    html[data-font-scale="lg"] { font-size: 18px; }
+    html[data-read-mode="sepia"] body { background-color: #f3ead8 !important; color: #231b12 !important; }
+    html[data-read-mode="sepia"] .bento:not(.bento-dark) { background: #fbf5e7 !important; border-color: rgba(146, 98, 42, 0.2) !important; }
+    html[data-read-mode="sepia"] footer { background: #fbf5e7 !important; }
+
+    body {
+      font-family: 'Noto Sans Thai', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-display { font-family: 'Prompt', 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif; letter-spacing: -0.02em; }
+    .font-num { font-family: 'Plus Jakarta Sans', 'Prompt', sans-serif; font-variant-numeric: tabular-nums; }
+    .lucide { width: 1em; height: 1em; }
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    #scroll-progress-bar {
+      position: fixed; top: 0; left: 0; height: 2px; width: 0%; z-index: 95;
+      background: linear-gradient(90deg, #b45309 0%, #f59e0b 100%);
+      transition: width 0.08s linear; pointer-events: none;
+    }
+
+    /* High-Contrast Minimal Floating Navbar */
+    .nav-shell {
+      background: rgba(255, 255, 255, 0.94) !important;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(17, 17, 16, 0.09) !important;
+      box-shadow: 0 10px 28px -16px rgba(17, 17, 16, 0.16);
+      color: #111110 !important;
+    }
+    .nav-item { color: #3f3d3a !important; }
+    .nav-item:hover { background: #f0eee8 !important; color: #111110 !important; }
+    .nav-item.is-active { background: #111110 !important; color: #ffffff !important; }
+    .nav-lang-btn { color: #52504c !important; }
+    .nav-lang-btn.is-active { background: #111110 !important; color: #ffffff !important; }
+
+    /* Minimal Bento Cards */
+    .bento {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 2px 10px -4px rgba(17, 17, 16, 0.05);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.25s ease,
+                  box-shadow 0.25s ease;
+      overflow: hidden;
+    }
+    .bento-interactive:hover {
+      transform: translateY(-2px);
+      border-color: var(--line-hover);
+      box-shadow: 0 18px 36px -22px rgba(17, 17, 16, 0.16);
+    }
+    .bento-dark {
+      background: #141413 !important;
+      border-color: rgba(255, 255, 255, 0.09) !important;
+      color: #ffffff !important;
+    }
+
+    /* Mobile Bottom Dock */
+    .mobile-dock {
+      padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-top: 1px solid var(--line);
+    }
+    @media (max-width: 1023px) { body { padding-bottom: 74px; } }
+  </style>
+</head>
+<body class="min-h-screen overflow-x-hidden selection:bg-amber-200 selection:text-stone-950">
+
+  <div id="scroll-progress-bar" aria-hidden="true"></div>
+
+  <!-- ====================================================================== -->
+  <!-- UNIFIED MINIMAL FLOATING NAVBAR                                        -->
+  <!-- ====================================================================== -->
+  <header class="sticky top-3 z-[60] px-3 sm:px-6 pt-3">
+    <nav class="nav-shell max-w-6xl mx-auto rounded-full px-3 sm:px-4">
+      <div class="flex items-center justify-between h-14 sm:h-16 gap-2">
+        <a href="../index.html?lang=th" id="home-brand-link" class="flex items-center gap-2.5 min-w-0">
+          <div id="nav-logo-frame" class="w-9 h-9 rounded-full bg-stone-900 border border-amber-400/35 flex items-center justify-center overflow-hidden shrink-0">
+            <img id="nav-logo-img" src="" alt="โลโก้โรงเรียน" class="w-full h-full object-contain hidden">
+            <span id="nav-logo-icon" class="font-num font-bold text-[11px] text-amber-300">WNW</span>
+          </div>
+          <div class="min-w-0">
+            <span id="nav-school-name" class="font-display block text-sm font-semibold text-stone-900 leading-tight truncate">โรงเรียนวัดหนองแวงวิทยา</span>
+            <span id="nav-school-sub" class="block text-[10px] text-stone-500 truncate">Khon Kaen • Royal Monastery</span>
+          </div>
+        </a>
+
+        <div class="hidden lg:flex items-center gap-0.5 text-[13px] font-medium">
+          <a href="../index.html?lang=th" class="home-nav-link nav-item px-3.5 py-2 rounded-full transition-colors" data-i18n="navHome">หน้าหลัก</a>
+          <a href="../about/index.html" class="nav-item px-3.5 py-2 rounded-full transition-colors" data-i18n="navAbout">เกี่ยวกับ</a>
+          <a href="../personnel/index.html" class="nav-item px-3.5 py-2 rounded-full transition-colors" data-i18n="navPeople">บุคลากร</a>
+          <a href="./index.html" class="nav-item is-active px-3.5 py-2 rounded-full transition-colors" data-i18n="navNews">ข่าวสาร</a>
+          <a href="../alumni/index.html" class="nav-item px-3.5 py-2 rounded-full transition-colors" data-i18n="navAlumni">ทำเนียบรุ่น</a>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- TH / EN Switcher -->
+          <div class="inline-flex items-center bg-stone-100 border border-stone-200/80 rounded-full p-0.5 text-[11px] font-num font-bold">
+            <button type="button" data-lang-switch="th" onclick="setNewsLang('th')" class="nav-lang-btn is-active px-2.5 py-1 rounded-full transition-all">TH</button>
+            <button type="button" data-lang-switch="en" onclick="setNewsLang('en')" class="nav-lang-btn px-2.5 py-1 rounded-full transition-all">EN</button>
+          </div>
+
+          <!-- Quiet Font-Size Popover -->
+          <div class="relative">
+            <button type="button" id="nav-a11y-btn" onclick="toggleNavA11y()" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 border border-stone-200/80 text-stone-900 flex items-center justify-center font-display font-bold text-xs transition-colors" title="ปรับขนาดตัวอักษร" aria-label="Font Size">ก+</button>
+            <div id="nav-a11y-popover" class="hidden absolute right-0 top-full mt-2.5 w-60 bg-white text-stone-900 rounded-3xl border border-stone-200 shadow-2xl p-4 z-50">
+              <p class="font-display font-semibold text-xs text-stone-900 mb-2" data-i18n="a11yFontLabel">ขนาดตัวอักษร</p>
+              <div class="grid grid-cols-3 gap-1.5 mb-3">
+                <button type="button" data-font-btn="sm" onclick="setFontScale('sm')" class="a11y-font-btn py-1.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700" data-i18n="fontSm">ก- เล็ก</button>
+                <button type="button" data-font-btn="md" onclick="setFontScale('md')" class="a11y-font-btn py-1.5 rounded-xl border border-stone-900 bg-stone-900 text-white text-xs font-semibold" data-i18n="fontMd">ก ปกติ</button>
+                <button type="button" data-font-btn="lg" onclick="setFontScale('lg')" class="a11y-font-btn py-1.5 rounded-xl border border-stone-200 text-sm font-semibold text-stone-700" data-i18n="fontLg">ก+ ใหญ่</button>
+              </div>
+              <p class="font-display font-semibold text-xs text-stone-900 mb-2" data-i18n="a11yModeLabel">โทนสีหน้าจอ</p>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" data-read-btn="light" onclick="setReadMode('light')" class="a11y-read-btn py-1.5 rounded-xl border border-stone-900 bg-stone-900 text-white text-xs font-semibold" data-i18n="modeLight">สว่างปกติ</button>
+                <button type="button" data-read-btn="sepia" onclick="setReadMode('sepia')" class="a11y-read-btn py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs font-semibold" data-i18n="modeSepia">ถนอมสายตา</button>
+              </div>
+            </div>
+          </div>
+
+          <a href="../admission/index.html" class="hidden sm:inline-flex items-center gap-1.5 bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-full text-xs font-semibold transition-colors">
+            <span data-i18n="navApply">สมัครเรียน</span> <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+          </a>
+
+          <button id="mobile-menu-btn" type="button" class="lg:hidden w-9 h-9 rounded-full bg-stone-100 border border-stone-200/80 text-stone-900 flex items-center justify-center" aria-label="Menu">
+            <i data-lucide="menu" id="menu-icon-open" class="w-4 h-4 block"></i>
+            <i data-lucide="x" id="menu-icon-close" class="w-4 h-4 hidden"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Mobile Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden max-w-6xl mx-auto mt-2 rounded-[1.5rem] bg-white/95 backdrop-blur-2xl border border-stone-200 shadow-2xl overflow-hidden">
+      <div class="p-4 grid grid-cols-2 gap-2 text-xs font-semibold">
+        <a href="../index.html?lang=th" class="home-nav-link px-3.5 py-3 rounded-2xl bg-stone-50 text-stone-800 flex items-center gap-2"><i data-lucide="home" class="w-4 h-4 text-amber-600"></i> <span data-i18n="navHome">หน้าหลัก</span></a>
+        <a href="../about/index.html" class="px-3.5 py-3 rounded-2xl bg-stone-50 text-stone-800 flex items-center gap-2"><i data-lucide="landmark" class="w-4 h-4 text-amber-600"></i> <span data-i18n="navAbout">เกี่ยวกับ</span></a>
+        <a href="../personnel/index.html" class="px-3.5 py-3 rounded-2xl bg-stone-50 text-stone-800 flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-amber-600"></i> <span data-i18n="navPeople">บุคลากร</span></a>
+        <a href="../achievements/index.html" class="px-3.5 py-3 rounded-2xl bg-stone-50 text-stone-800 flex items-center gap-2"><i data-lucide="award" class="w-4 h-4 text-amber-600"></i> <span data-i18n="navAwards">ผลงาน</span></a>
+        <a href="../alumni/index.html" class="px-3.5 py-3 rounded-2xl bg-stone-50 text-stone-800 flex items-center gap-2"><i data-lucide="book-open" class="w-4 h-4 text-amber-600"></i> <span data-i18n="navAlumni">ทำเนียบรุ่น</span></a>
+        <a href="../donation/index.html" class="px-3.5 py-3 rounded-2xl bg-stone-50 text-stone-800 flex items-center gap-2"><i data-lucide="heart-handshake" class="w-4 h-4 text-rose-600"></i> <span data-i18n="navDonate">ร่วมทำบุญ</span></a>
+        <a href="../student-portal/index.html" class="px-3.5 py-3 rounded-2xl bg-stone-100 text-stone-800 text-center">Student Portal</a>
+        <a href="../admission/index.html" class="px-3.5 py-3 rounded-2xl bg-stone-900 text-white text-center" data-i18n="navApply">สมัครเรียน</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ====================================================================== -->
+  <!-- MINIMAL LIGHT EDITORIAL HEADER                                         -->
+  <!-- ====================================================================== -->
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-6">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div class="max-w-2xl">
+        <a href="../index.html?lang=th" class="home-nav-link inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 hover:text-stone-950 mb-4 transition-colors">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> <span data-i18n="backHome">กลับหน้าหลัก</span>
+        </a>
+        <p class="font-num text-[11px] font-semibold tracking-[0.22em] uppercase text-amber-700 mb-2" data-i18n="heroEyebrow">NEWS • CALENDAR • DOCUMENTS</p>
+        <h1 class="font-display text-3xl sm:text-5xl font-semibold text-stone-950 leading-[1.12] tracking-tight" data-i18n="heroTitle">ข่าวสาร ปฏิทิน & ศูนย์เอกสาร</h1>
+        <p class="text-sm sm:text-base text-stone-600 mt-3 leading-relaxed" data-i18n="heroSub">
+          รวมประกาศ ข่าวประชาสัมพันธ์ ปฏิทินกิจกรรม ปฏิทินวันพระ 60 วัน เอกสารดาวน์โหลด และความเคลื่อนไหวจากเพจโรงเรียน
+        </p>
+      </div>
+
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 shrink-0">
+        <a href="#news-archive" class="shrink-0 px-4 py-2 rounded-full bg-white hover:bg-stone-900 hover:text-white border border-stone-200/90 text-stone-700 text-xs font-semibold transition-colors" data-i18n="jumpNews">ข่าวประชาสัมพันธ์</a>
+        <a href="#calendar-section" class="shrink-0 px-4 py-2 rounded-full bg-white hover:bg-stone-900 hover:text-white border border-stone-200/90 text-stone-700 text-xs font-semibold transition-colors" data-i18n="jumpCalendar">ปฏิทิน & วันพระ</a>
+        <a href="#documents-section" class="shrink-0 px-4 py-2 rounded-full bg-white hover:bg-stone-900 hover:text-white border border-stone-200/90 text-stone-700 text-xs font-semibold transition-colors" data-i18n="jumpDocs">เอกสาร & Facebook</a>
       </div>
     </div>
   </section>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-14">
+  <!-- ====================================================================== -->
+  <!-- MAIN MINIMAL BENTO CONTENT                                             -->
+  <!-- ====================================================================== -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-12">
 
-    <!-- 1. News Archive -->
+    <!-- 1. NEWS ARCHIVE -->
     <section id="news-archive" class="scroll-mt-24">
-      <div class="bento-card p-4 mb-6 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+      <div class="bento p-3.5 sm:p-4 mb-6 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
         <div class="relative flex-1 max-w-md">
           <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
-          <input id="news-search" type="search" placeholder="ค้นหาหัวข้อข่าวหรือประกาศ..." class="w-full bg-stone-50 border border-stone-200 rounded-2xl py-2.5 pl-11 pr-4 text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-orange-300">
+          <input id="news-search" type="search" placeholder="ค้นหาหัวข้อข่าวหรือประกาศ..." class="w-full bg-[#f6f5f1] border border-stone-200/80 rounded-full py-2.5 pl-11 pr-4 text-base sm:text-sm text-stone-900 focus:outline-none focus:bg-white focus:border-stone-900 transition-colors">
         </div>
-        <div id="news-filter-bar" class="flex flex-wrap gap-2"></div>
+        <div id="news-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
       </div>
 
       <div id="news-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-      <div id="news-empty" class="hidden bento-card p-10 text-center text-sm text-stone-400">ไม่พบข่าวสารที่ตรงกับเงื่อนไข</div>
+      <div id="news-empty" class="hidden bento p-12 text-center text-sm text-stone-400" data-i18n="newsEmpty">ไม่พบข่าวสารที่ตรงกับเงื่อนไข</div>
     </section>
 
-    <!-- 2. Events Calendar & Holy Days -->
+    <!-- 2. EVENTS CALENDAR & OBSIDIAN 60-DAY WAN PHRA CALENDAR -->
     <section id="calendar-section" class="grid grid-cols-1 lg:grid-cols-12 gap-5 scroll-mt-24">
-      <div class="bento-card lg:col-span-6 p-6 sm:p-7">
-        <h2 class="font-display text-xl font-bold text-stone-900 mb-4 flex items-center gap-2">
-          <span class="w-9 h-9 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center"><i data-lucide="calendar-days" class="w-5 h-5"></i></span>
-          ปฏิทินกิจกรรมโรงเรียน
-        </h2>
-        <div id="events-list" class="space-y-3"></div>
+      <!-- School Events -->
+      <div class="bento lg:col-span-6 p-6 sm:p-7">
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <p class="font-num text-[10px] font-semibold tracking-[0.2em] uppercase text-amber-700" data-i18n="eventsEyebrow">SCHOOL CALENDAR</p>
+            <h2 class="font-display text-xl font-semibold text-stone-950 mt-0.5" data-i18n="eventsTitle">ปฏิทินกิจกรรมโรงเรียน</h2>
+          </div>
+          <span class="w-9 h-9 rounded-2xl bg-stone-100 text-stone-800 flex items-center justify-center"><i data-lucide="calendar-days" class="w-4 h-4"></i></span>
+        </div>
+        <div id="events-list" class="space-y-2.5"></div>
       </div>
 
-      <div class="bento-card bento-card-warm lg:col-span-6 p-6 sm:p-7">
-        <h2 class="font-display text-xl font-bold text-stone-900 mb-4 flex items-center gap-2">
-          <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i data-lucide="moon" class="w-5 h-5"></i></span>
-          ปฏิทินวันพระ (60 วันข้างหน้า)
-        </h2>
+      <!-- Obsidian 60-Day Wan Phra Calendar -->
+      <div class="bento bento-dark lg:col-span-6 p-6 sm:p-7">
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <p class="font-num text-[10px] font-semibold tracking-[0.2em] uppercase text-amber-400" data-i18n="wanphraEyebrow">LUNAR CALENDAR • 60 DAYS</p>
+            <h2 class="font-display text-xl font-semibold text-white mt-0.5" data-i18n="wanphraTitle">ปฏิทินวันพระ (60 วันข้างหน้า)</h2>
+          </div>
+          <span class="w-9 h-9 rounded-2xl bg-white/10 text-amber-300 flex items-center justify-center"><i data-lucide="moon" class="w-4 h-4"></i></span>
+        </div>
         <div id="holydays-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
       </div>
     </section>
 
-    <!-- 3. Documents & Facebook Page -->
+    <!-- 3. DOCUMENTS DOWNLOAD CENTER & FACEBOOK FEED -->
     <section id="documents-section" class="grid grid-cols-1 lg:grid-cols-12 gap-5 scroll-mt-24">
-      <div class="bento-card lg:col-span-5 p-6 sm:p-7">
-        <h2 class="font-display text-xl font-bold text-stone-900 mb-4 flex items-center gap-2">
-          <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center"><i data-lucide="download-cloud" class="w-5 h-5"></i></span>
-          ศูนย์ดาวน์โหลดเอกสาร
-        </h2>
+      <div class="bento lg:col-span-5 p-6 sm:p-7">
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <p class="font-num text-[10px] font-semibold tracking-[0.2em] uppercase text-amber-700" data-i18n="docsEyebrow">DOWNLOADS</p>
+            <h2 class="font-display text-xl font-semibold text-stone-950 mt-0.5" data-i18n="docsTitle">ศูนย์ดาวน์โหลดเอกสาร</h2>
+          </div>
+          <span class="w-9 h-9 rounded-2xl bg-stone-100 text-stone-800 flex items-center justify-center"><i data-lucide="download" class="w-4 h-4"></i></span>
+        </div>
         <div id="documents-list" class="space-y-2.5"></div>
       </div>
 
-      <div class="bento-card lg:col-span-7 p-6 sm:p-7 flex flex-col">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="font-display text-xl font-bold text-stone-900 flex items-center gap-2">
-            <span class="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center"><i data-lucide="facebook" class="w-5 h-5"></i></span>
-            Facebook เพจโรงเรียน
-          </h2>
-          <a id="fb-page-link" href="#" target="_blank" rel="noopener" class="px-4 py-1.5 rounded-full bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white text-xs font-bold transition-colors">ติดตามเพจ ↗</a>
+      <div class="bento lg:col-span-7 p-6 sm:p-7 flex flex-col">
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <div>
+            <p class="font-num text-[10px] font-semibold tracking-[0.2em] uppercase text-stone-400">SOCIAL FEED</p>
+            <h2 class="font-display text-xl font-semibold text-stone-950 mt-0.5" data-i18n="fbTitle">Facebook เพจโรงเรียน</h2>
+          </div>
+          <a id="fb-page-link" href="#" target="_blank" rel="noopener" class="px-4 py-2 rounded-full bg-stone-900 hover:bg-amber-600 text-white text-xs font-semibold transition-colors shrink-0" data-i18n="fbFollow">ติดตามเพจ ↗</a>
         </div>
-        <div class="flex-1 rounded-2xl overflow-hidden border border-stone-200 bg-stone-50 min-h-[340px]">
-          <iframe id="fb-iframe" src="" width="100%" height="360" style="border:none;overflow:hidden" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" loading="lazy"></iframe>
+        <div class="flex-1 rounded-2xl overflow-hidden border border-stone-200/80 bg-[#f6f5f1] min-h-[340px]">
+          <iframe id="fb-iframe" src="" width="100%" height="360" style="border:none;overflow:hidden" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" loading="lazy" title="Facebook Page"></iframe>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- News Reader Modal -->
+  <!-- MINIMAL NEWS READER MODAL -->
   <div id="news-reader-modal" class="fixed inset-0 z-[120] hidden items-center justify-center p-4">
-    <div class="absolute inset-0 bg-stone-950/65 backdrop-blur-sm" onclick="closeNewsModal()"></div>
+    <div class="absolute inset-0 bg-black/65 backdrop-blur-sm" onclick="closeNewsModal()"></div>
     <div class="relative z-10 w-full max-w-2xl max-h-[88vh] bg-white rounded-[2rem] shadow-2xl border border-stone-200 overflow-hidden flex flex-col">
       <div class="relative aspect-[16/9] bg-stone-100 shrink-0">
-        <img id="news-modal-img" src="" alt="" class="w-full h-full object-cover">
-        <button type="button" onclick="closeNewsModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-stone-900/65 text-white flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
-        <span id="news-modal-badge" class="absolute bottom-4 left-4 text-xs font-bold px-3 py-1 rounded-full bg-white/95 text-orange-700 shadow"></span>
+        <img id="news-modal-img" src="" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover">
+        <button type="button" onclick="closeNewsModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/65 text-white flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <span id="news-modal-badge" class="absolute bottom-4 left-4 text-[11px] font-semibold px-3 py-1 rounded-full bg-stone-950/85 text-white"></span>
       </div>
       <div class="overflow-y-auto p-6 space-y-3">
-        <p id="news-modal-date" class="text-xs font-semibold text-stone-400"></p>
-        <h3 id="news-modal-title" class="font-display text-xl sm:text-2xl font-bold text-stone-900 leading-snug"></h3>
-        <p id="news-modal-summary" class="text-sm sm:text-base text-stone-600 leading-relaxed whitespace-pre-line"></p>
+        <p id="news-modal-date" class="text-xs font-medium text-stone-400"></p>
+        <h3 id="news-modal-title" class="font-display text-xl sm:text-2xl font-semibold text-stone-950 leading-snug"></h3>
+        <p id="news-modal-summary" class="text-sm text-stone-600 leading-relaxed whitespace-pre-line"></p>
         <div class="pt-3 flex flex-wrap gap-2">
-          <a id="news-modal-link" href="#" target="_blank" rel="noopener" class="hidden inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold">เปิดอ่านต้นฉบับ <i data-lucide="external-link" class="w-4 h-4"></i></a>
-          <button type="button" onclick="closeNewsModal()" class="px-5 py-2.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-semibold">ปิดหน้าต่าง</button>
+          <a id="news-modal-link" href="#" target="_blank" rel="noopener" class="hidden inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-stone-900 hover:bg-amber-600 text-white text-xs font-semibold transition-colors" data-i18n="readOriginal">เปิดอ่านต้นฉบับ ↗</a>
+          <button type="button" onclick="closeNewsModal()" class="px-5 py-2.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold transition-colors" data-i18n="closeBtn">ปิดหน้าต่าง</button>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="wnw-subweb-footer"></div>
+  <!-- CALM EDITORIAL FOOTER -->
+  <footer class="border-t border-stone-200/80 bg-white mt-14">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 py-9 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+      <div>
+        <p id="footer-school-name" class="font-display text-sm font-semibold text-stone-900">โรงเรียนวัดหนองแวงวิทยา</p>
+        <p id="footer-address" class="text-xs text-stone-500 mt-1">วัดหนองแวง พระอารามหลวง จังหวัดขอนแก่น</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-stone-500">
+        <a href="../index.html?lang=th" class="home-nav-link hover:text-stone-900" data-i18n="navHome">หน้าหลัก</a>
+        <a href="../about/index.html" class="hover:text-stone-900" data-i18n="navAbout">เกี่ยวกับ</a>
+        <a href="../personnel/index.html" class="hover:text-stone-900" data-i18n="navPeople">บุคลากร</a>
+        <a href="../achievements/index.html" class="hover:text-stone-900" data-i18n="navAwards">ผลงาน</a>
+        <a href="../alumni/index.html" class="hover:text-stone-900" data-i18n="navAlumni">ทำเนียบรุ่น</a>
+        <a href="../donation/index.html" class="hover:text-stone-900" data-i18n="navDonate">ร่วมทำบุญ</a>
+      </div>
+    </div>
+  </footer>
 
-  <script src="../assets/wnw-shared.js?v=20261128-v2"></script>
-  <script src="./news.js?v=20261128-v2"></script>
+  <!-- MINIMAL MOBILE BOTTOM DOCK (< 1024px) -->
+  <nav class="mobile-dock fixed bottom-0 inset-x-0 z-[70] lg:hidden px-2 pt-1.5" aria-label="Mobile Navigation">
+    <div class="grid grid-cols-5 gap-1 max-w-md mx-auto text-center">
+      <a href="../index.html?lang=th" class="home-nav-link flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="home" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navHome">หน้าหลัก</span>
+      </a>
+      <a href="../about/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="landmark" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navAbout">เกี่ยวกับ</span>
+      </a>
+      <a href="../personnel/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="users" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navPeople">บุคลากร</span>
+      </a>
+      <a href="../alumni/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="book-open" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navAlumni">ทำเนียบรุ่น</span>
+      </a>
+      <a href="./index.html" class="flex flex-col items-center justify-center py-1 text-stone-950 font-semibold">
+        <i data-lucide="newspaper" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navNews">ข่าวสาร</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- ====================================================================== -->
+  <!-- SELF-CONTAINED BILINGUAL NEWS, CALENDAR & DOCUMENTS ENGINE             -->
+  <!-- ====================================================================== -->
+  <script id="wnw-news-minimal-engine">
+    let currentLang = 'th';
+    try {
+      const l = localStorage.getItem('wnw_lang');
+      if (l === 'en' || l === 'th') currentLang = l;
+    } catch (_) {}
+
+    let SITE_INFO = {
+      nameTh: 'โรงเรียนวัดหนองแวงวิทยา',
+      nameEn: 'Wat Nongwang Wittaya School',
+      address: 'วัดหนองแวง พระอารามหลวง อำเภอเมือง จังหวัดขอนแก่น 40000'
+    };
+
+    let allNews = [
+      { date: '5', monthYear: 'มี.ค. 69', type: 'รับสมัคร', title: 'ประกาศรับสมัครนักเรียนใหม่ ประจำปีการศึกษา 2570', image: '../assets/phra-mahathat-kaen-nakhon.jpg', summary: 'ติดตามรายละเอียดการรับสมัคร คุณสมบัติ และช่วงเวลาการสมัครของนักเรียนใหม่', url: '' },
+      { date: '1', monthYear: 'มี.ค. 69', type: 'กิจกรรม', title: 'ขอเชิญร่วมงานนิทรรศการวิชาการ นวัตกรรมล้ำหน้า หนองแวงวิทยาพัฒน์', image: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=1200&auto=format&fit=crop', summary: 'รวมข่าวสารและความเคลื่อนไหวด้านกิจกรรมทางวิชาการของโรงเรียน', url: '' },
+      { date: '28', monthYear: 'ก.พ. 69', type: 'วิชาการ', title: 'ประกาศผลการสอบคัดเลือกนักเรียน โครงการห้องเรียนพิเศษ (SMTE)', image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?q=80&w=1200&auto=format&fit=crop', summary: 'ประกาศและข้อมูลสำคัญด้านผลการเรียนและการสอบของนักเรียน', url: '' }
+    ];
+    let allEvents = [];
+    let allDocs = [];
+    let activeCat = 'all';
+
+    const NEWS_I18N = {
+      th: {
+        navHome: 'หน้าหลัก', navAbout: 'เกี่ยวกับ', navPeople: 'บุคลากร', navNews: 'ข่าวสาร',
+        navAwards: 'ผลงาน', navAlumni: 'ทำเนียบรุ่น', navDonate: 'ร่วมทำบุญ', navApply: 'สมัครเรียน',
+        backHome: 'กลับหน้าหลัก', heroEyebrow: 'NEWS • CALENDAR • DOCUMENTS',
+        heroTitle: 'ข่าวสาร ปฏิทิน & ศูนย์เอกสาร',
+        heroSub: 'รวมประกาศ ข่าวประชาสัมพันธ์ ปฏิทินกิจกรรม ปฏิทินวันพระ 60 วัน เอกสารดาวน์โหลด และความเคลื่อนไหวจากเพจโรงเรียน',
+        jumpNews: 'ข่าวประชาสัมพันธ์', jumpCalendar: 'ปฏิทิน & วันพระ', jumpDocs: 'เอกสาร & Facebook',
+        newsEmpty: 'ไม่พบข่าวสารที่ตรงกับเงื่อนไข', readMore: 'อ่านรายละเอียด',
+        eventsEyebrow: 'SCHOOL CALENDAR', eventsTitle: 'ปฏิทินกิจกรรมโรงเรียน', eventsEmpty: 'ยังไม่มีรายการกิจกรรม',
+        wanphraEyebrow: 'LUNAR CALENDAR • 60 DAYS', wanphraTitle: 'ปฏิทินวันพระ (60 วันข้างหน้า)', todayTag: 'วันนี้',
+        docsEyebrow: 'DOWNLOADS', docsTitle: 'ศูนย์ดาวน์โหลดเอกสาร', docsEmpty: 'ยังไม่มีเอกสารดาวน์โหลด',
+        fbTitle: 'Facebook เพจโรงเรียน', fbFollow: 'ติดตามเพจ ↗',
+        readOriginal: 'เปิดอ่านต้นฉบับ ↗', closeBtn: 'ปิดหน้าต่าง',
+        allCats: 'ทั้งหมด', searchPlaceholder: 'ค้นหาหัวข้อข่าวหรือประกาศ...',
+        a11yFontLabel: 'ขนาดตัวอักษร', fontSm: 'ก- เล็ก', fontMd: 'ก ปกติ', fontLg: 'ก+ ใหญ่',
+        a11yModeLabel: 'โทนสีหน้าจอ', modeLight: 'สว่างปกติ', modeSepia: 'ถนอมสายตา'
+      },
+      en: {
+        navHome: 'Home', navAbout: 'About', navPeople: 'People', navNews: 'News',
+        navAwards: 'Awards', navAlumni: 'Alumni', navDonate: 'Donate', navApply: 'Apply',
+        backHome: 'Back to Home', heroEyebrow: 'NEWS • CALENDAR • DOCUMENTS',
+        heroTitle: 'News, Calendar & Documents',
+        heroSub: 'School announcements, event schedules, 60-day Buddhist Holy Day calendar, downloadable forms, and official Facebook updates.',
+        jumpNews: 'News Archive', jumpCalendar: 'Calendar & Wan Phra', jumpDocs: 'Documents & Facebook',
+        newsEmpty: 'No matching news found', readMore: 'Read article',
+        eventsEyebrow: 'SCHOOL CALENDAR', eventsTitle: 'Upcoming School Events', eventsEmpty: 'No scheduled events yet',
+        wanphraEyebrow: 'LUNAR CALENDAR • 60 DAYS', wanphraTitle: 'Buddhist Holy Days (Next 60 Days)', todayTag: 'TODAY',
+        docsEyebrow: 'DOWNLOADS', docsTitle: 'Document Center', docsEmpty: 'No downloadable documents yet',
+        fbTitle: 'Official Facebook Page', fbFollow: 'Follow Page ↗',
+        readOriginal: 'Open Source ↗', closeBtn: 'Close',
+        allCats: 'All', searchPlaceholder: 'Search news or announcements...',
+        a11yFontLabel: 'Font Size', fontSm: 'A- Small', fontMd: 'A Normal', fontLg: 'A+ Large',
+        a11yModeLabel: 'Reading Tone', modeLight: 'Light', modeSepia: 'Warm Sepia'
+      }
+    };
+
+    function esc(v) {
+      return String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;');
+    }
+
+    function setNewsLang(lang) {
+      currentLang = lang === 'en' ? 'en' : 'th';
+      document.documentElement.lang = currentLang;
+      try { localStorage.setItem('wnw_lang', currentLang); } catch (_) {}
+      const dict = NEWS_I18N[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        if (dict[k] !== undefined) el.textContent = dict[k];
+      });
+      document.querySelectorAll('[data-lang-switch]').forEach(b => b.classList.toggle('is-active', b.dataset.langSwitch === currentLang));
+      const inp = document.getElementById('news-search');
+      if (inp) inp.placeholder = dict.searchPlaceholder;
+      document.querySelectorAll('.home-nav-link').forEach(a => a.href = `../index.html?lang=${currentLang}`);
+      const bl = document.getElementById('home-brand-link');
+      if (bl) bl.href = `../index.html?lang=${currentLang}`;
+      applyBranding();
+      renderNewsGrid();
+      renderEventsAndDocs();
+      renderHolyDays();
+    }
+
+    function applyBranding() {
+      const isEn = currentLang === 'en';
+      const name = isEn ? (SITE_INFO.nameEn || 'Wat Nongwang Wittaya School') : (SITE_INFO.nameTh || 'โรงเรียนวัดหนองแวงวิทยา');
+      document.title = isEn ? `News & Calendar — ${name}` : `ข่าวสาร ปฏิทิน & ศูนย์เอกสาร — ${name}`;
+      document.getElementById('nav-school-name').textContent = name;
+      document.getElementById('nav-school-sub').textContent = isEn ? 'Khon Kaen • Royal Monastery' : (SITE_INFO.nameEn || 'Wat Nongwang Wittaya School');
+      document.getElementById('footer-school-name').textContent = name;
+      document.getElementById('footer-address').textContent = SITE_INFO.address || '';
+    }
+
+    function toggleNavA11y(force) {
+      const p = document.getElementById('nav-a11y-popover');
+      if (!p) return;
+      const open = typeof force === 'boolean' ? force : p.classList.contains('hidden');
+      p.classList.toggle('hidden', !open);
+    }
+    function setFontScale(scale) {
+      const v = ['sm', 'md', 'lg'].includes(scale) ? scale : 'md';
+      document.documentElement.setAttribute('data-font-scale', v);
+      try { localStorage.setItem('wnw_font_scale', v); } catch (_) {}
+      document.querySelectorAll('.a11y-font-btn').forEach(b => {
+        const a = b.dataset.fontBtn === v;
+        b.className = a
+          ? 'a11y-font-btn py-1.5 rounded-xl border border-stone-900 bg-stone-900 text-white text-xs font-semibold'
+          : 'a11y-font-btn py-1.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50';
+      });
+    }
+    function setReadMode(mode) {
+      const v = mode === 'sepia' ? 'sepia' : 'light';
+      document.documentElement.setAttribute('data-read-mode', v);
+      try { localStorage.setItem('wnw_read_mode', v); } catch (_) {}
+      document.querySelectorAll('.a11y-read-btn').forEach(b => {
+        const a = b.dataset.readBtn === v;
+        b.className = a
+          ? 'a11y-read-btn py-1.5 rounded-xl border border-stone-900 bg-stone-900 text-white text-xs font-semibold'
+          : 'a11y-read-btn py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs font-semibold';
+      });
+    }
+    document.addEventListener('click', e => {
+      const pop = document.getElementById('nav-a11y-popover'), btn = document.getElementById('nav-a11y-btn');
+      if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && e.target !== btn) pop.classList.add('hidden');
+    });
+
+    function renderNewsGrid() {
+      const q = (document.getElementById('news-search')?.value || '').trim().toLowerCase();
+      const filterBar = document.getElementById('news-filter-bar');
+      const grid = document.getElementById('news-grid');
+      const empty = document.getElementById('news-empty');
+      const dict = NEWS_I18N[currentLang];
+
+      const cats = ['all', ...new Set(allNews.map(n => n.type || 'ข่าวสาร'))];
+      filterBar.innerHTML = cats.map(c => `
+        <button type="button" onclick="setNewsCat('${esc(c)}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${c === activeCat
+          ? 'bg-stone-900 text-white'
+          : 'bg-stone-100 text-stone-700 hover:bg-stone-200'}">${c === 'all' ? esc(dict.allCats) : esc(c)}</button>
+      `).join('');
+
+      const filtered = allNews.filter(item => {
+        const catOk = activeCat === 'all' || (item.type || 'ข่าวสาร') === activeCat;
+        const searchOk = !q || `${item.title} ${item.summary} ${item.type}`.toLowerCase().includes(q);
+        return catOk && searchOk;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(item => {
+        const idx = allNews.indexOf(item);
+        const imgUrl = item.image || '../assets/phra-mahathat-kaen-nakhon.jpg';
+        return `
+          <article onclick="openNewsModal(${idx})" class="bento bento-interactive group cursor-pointer flex flex-col">
+            <div class="aspect-[16/10] bg-stone-100 overflow-hidden relative">
+              <img src="${esc(imgUrl)}" alt="${esc(item.title)}" referrerpolicy="no-referrer" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" onerror="this.src='../assets/phra-mahathat-kaen-nakhon.jpg'">
+              <span class="absolute top-3 left-3 text-[10px] font-semibold px-2.5 py-1 rounded-full bg-stone-950/82 backdrop-blur text-white">${esc(item.type || 'ข่าวสาร')}</span>
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between">
+              <div>
+                <p class="text-[11px] text-stone-400 font-medium mb-1.5">${esc(item.date || '')} ${esc(item.monthYear || '')}</p>
+                <h3 class="font-display font-semibold text-stone-950 text-base leading-snug line-clamp-2 group-hover:text-amber-700 transition-colors">${esc(item.title)}</h3>
+                ${item.summary ? `<p class="text-xs text-stone-500 mt-2 line-clamp-3 leading-relaxed">${esc(item.summary)}</p>` : ''}
+              </div>
+              <span class="mt-4 pt-3 border-t border-stone-100 text-xs font-semibold text-stone-600 group-hover:text-stone-950 inline-flex items-center gap-1 transition-colors">${esc(dict.readMore)} <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
+            </div>
+          </article>`;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setNewsCat(cat) { activeCat = cat; renderNewsGrid(); }
+
+    function openNewsModal(idx) {
+      const item = allNews[idx];
+      if (!item) return;
+      document.getElementById('news-modal-img').src = item.image || '../assets/phra-mahathat-kaen-nakhon.jpg';
+      document.getElementById('news-modal-badge').textContent = item.type || 'ข่าวสาร';
+      document.getElementById('news-modal-date').textContent = `${item.date || ''} ${item.monthYear || ''}`.trim();
+      document.getElementById('news-modal-title').textContent = item.title || '';
+      document.getElementById('news-modal-summary').textContent = item.summary || '';
+      const link = document.getElementById('news-modal-link');
+      if (item.url) { link.href = item.url; link.classList.remove('hidden'); } else link.classList.add('hidden');
+      const modal = document.getElementById('news-reader-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeNewsModal() {
+      const modal = document.getElementById('news-reader-modal');
+      modal?.classList.add('hidden'); modal?.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function renderHolyDays() {
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const refNewMoon = new Date('2024-01-11T12:00:00').getTime();
+      const lunarCycle = 29.530588 * 86400000;
+      const namesTh = ['แรม ๑๔/๑๕ ค่ำ (วันดับ)', 'ขึ้น ๘ ค่ำ', 'ขึ้น ๑๕ ค่ำ (วันเพ็ญ)', 'แรม ๘ ค่ำ'];
+      const namesEn = ['New Moon (Wan Phra)', 'First Quarter', 'Full Moon (Wan Phra)', 'Last Quarter'];
+      const results = [];
+      for (let i = 0; i <= 60; i++) {
+        const d = new Date(today.getTime() + i * 86400000); d.setHours(12, 0, 0, 0);
+        let phase = ((d.getTime() - refNewMoon) % lunarCycle) / lunarCycle;
+        if (phase < 0) phase += 1;
+        const q = Math.round(phase * 4) % 4;
+        let diff = Math.abs(phase - q / 4);
+        if (diff > 0.5) diff = 1 - diff;
+        if (diff * 29.53 < 0.6) {
+          const pName = currentLang === 'en' ? namesEn[q] : namesTh[q];
+          const dateStr = d.toLocaleDateString(currentLang === 'en' ? 'en-US' : 'th-TH', { weekday: 'short', day: 'numeric', month: 'short' });
+          const last = results[results.length - 1];
+          if (!last || last.pName !== pName) results.push({ isToday: i === 0, pName, dateStr });
+        }
+      }
+      const todayTag = NEWS_I18N[currentLang].todayTag;
+      document.getElementById('holydays-list').innerHTML = results.slice(0, 8).map(h => `
+        <div class="p-3.5 rounded-2xl border ${h.isToday ? 'bg-amber-400 text-stone-950 border-amber-300' : 'bg-white/[0.05] text-white border-white/10'}">
+          <p class="text-[11px] font-semibold ${h.isToday ? 'text-stone-900' : 'text-amber-300'}">${esc(h.pName)} ${h.isToday ? '• ' + esc(todayTag) : ''}</p>
+          <p class="text-xs sm:text-sm font-medium mt-0.5 ${h.isToday ? 'text-stone-950' : 'text-stone-200'}">${esc(h.dateStr)}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderEventsAndDocs() {
+      const dict = NEWS_I18N[currentLang];
+      const evEl = document.getElementById('events-list');
+      evEl.innerHTML = allEvents.length
+        ? allEvents.map(ev => `
+            <div class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#f6f5f1] border border-stone-200/70">
+              <div>
+                <p class="text-[11px] font-semibold text-amber-700">${esc(ev.date)}</p>
+                <p class="font-display font-semibold text-stone-950 text-sm mt-0.5">${esc(ev.title)}</p>
+              </div>
+              <span class="text-[11px] font-medium text-stone-600 bg-white px-3 py-1 rounded-full border border-stone-200 shrink-0">${esc(ev.time || 'ตลอดวัน')}</span>
+            </div>`).join('')
+        : `<p class="text-xs sm:text-sm text-stone-400 py-4">${esc(dict.eventsEmpty)}</p>`;
+
+      const docEl = document.getElementById('documents-list');
+      docEl.innerHTML = allDocs.length
+        ? allDocs.map(doc => `
+            <${doc.url ? 'a' : 'div'} ${doc.url ? `href="${esc(doc.url)}" target="_blank" rel="noopener"` : ''} class="flex items-center justify-between p-3.5 rounded-2xl bg-[#f6f5f1] hover:bg-stone-900 hover:text-white border border-stone-200/70 transition-colors group">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-white text-stone-800 group-hover:bg-white/15 group-hover:text-amber-300 flex items-center justify-center shrink-0 transition-colors"><i data-lucide="file-text" class="w-4 h-4"></i></span>
+                <div class="min-w-0">
+                  <p class="text-xs sm:text-sm font-semibold truncate">${esc(doc.title)}</p>
+                  <p class="text-[11px] text-stone-500 group-hover:text-stone-300">${esc(doc.type || 'PDF')}${doc.size ? ' • ' + esc(doc.size) : ''}</p>
+                </div>
+              </div>
+              <i data-lucide="download" class="w-4 h-4 text-stone-400 group-hover:text-amber-300 shrink-0 ml-2"></i>
+            </${doc.url ? 'a' : 'div'}>`).join('')
+        : `<p class="text-xs sm:text-sm text-stone-400 py-4">${esc(dict.docsEmpty)}</p>`;
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const fs = localStorage.getItem('wnw_font_scale'); if (fs) setFontScale(fs);
+        const rm = localStorage.getItem('wnw_read_mode'); if (rm) setReadMode(rm);
+      } catch (_) {}
+
+      const bar = document.getElementById('scroll-progress-bar');
+      window.addEventListener('scroll', () => {
+        const h = document.documentElement.scrollHeight - window.innerHeight;
+        if (bar && h > 0) bar.style.width = `${Math.min(100, (window.scrollY / h) * 100)}%`;
+      }, { passive: true });
+
+      const mb = document.getElementById('mobile-menu-btn'), mm = document.getElementById('mobile-menu');
+      const mo = document.getElementById('menu-icon-open'), mc = document.getElementById('menu-icon-close');
+      mb?.addEventListener('click', () => {
+        const open = mm.classList.contains('hidden');
+        mm.classList.toggle('hidden', !open);
+        mo?.classList.toggle('hidden', open);
+        mc?.classList.toggle('hidden', !open);
+      });
+
+      document.getElementById('news-search')?.addEventListener('input', renderNewsGrid);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNewsModal(); });
+
+      setNewsLang(currentLang);
+      const defaultFb = 'https://www.facebook.com/profile.php?id=100063745052570';
+      const setFb = url => {
+        const u = url || defaultFb;
+        document.getElementById('fb-page-link').href = u;
+        document.getElementById('fb-iframe').src = `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(u)}&tabs=timeline&width=640&height=360&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true&appId`;
+      };
+      setFb(defaultFb);
+
+      const db = window.SCHOOL_SUPABASE;
+      if (db) {
+        try {
+          const [sRes, nRes] = await Promise.race([
+            Promise.all([
+              db.from('site_settings').select('data').eq('id', 1).maybeSingle(),
+              db.from('news').select('id,title,summary,image_url,category,category_color,date_text,month_year,url,sort_order,created_at').eq('published', true).order('sort_order', { ascending: true }).order('created_at', { ascending: false })
+            ]),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4500))
+          ]);
+
+          const settings = sRes?.data?.data || {};
+          if (settings.info) Object.assign(SITE_INFO, settings.info);
+          if (settings.branding?.logoUrl) {
+            const img = document.getElementById('nav-logo-img'), icon = document.getElementById('nav-logo-icon'), fr = document.getElementById('nav-logo-frame');
+            img.src = settings.branding.logoUrl; img.classList.remove('hidden'); icon.classList.add('hidden');
+            fr?.classList.add('bg-white', 'p-1');
+          }
+          applyBranding();
+
+          if (Array.isArray(settings.news) && settings.news.length) allNews = settings.news.filter(n => n.published !== false);
+          if (!nRes?.error && Array.isArray(nRes?.data) && nRes.data.length) {
+            allNews = nRes.data.map(item => ({
+              id: item.id, title: item.title || '', summary: item.summary || '', image: item.image_url || '',
+              type: item.category || 'ข่าวสาร', date: item.date_text || '', monthYear: item.month_year || '', url: item.url || ''
+            }));
+          }
+
+          allEvents = (settings.events || []).filter(e => e.published !== false && !/กีฬาสี|แสด-ขาว\s*เกมส์/i.test(String(e.title || '')));
+          allDocs = (settings.documents || []).filter(d => d.published !== false);
+          if (settings.social?.facebook) setFb(settings.social.facebook);
+
+          renderNewsGrid();
+          renderEventsAndDocs();
+        } catch (err) { console.warn('News Supabase fallback:', err); }
+      }
+    });
+  </script>
+  <script src="../assets/samanera-r-ai.js?v=20261129" data-base=".."></script>
 </body>
 </html>

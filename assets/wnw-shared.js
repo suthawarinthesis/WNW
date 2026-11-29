@@ -127,7 +127,7 @@ window.WNWShared = (() => {
                 ? 'bg-stone-900 text-white'
                 : 'bg-white text-stone-700 border border-stone-200/70'}">${l.label}</a>
             `).join('')}
-            <a href="${basePath}/student-portal/" class="px-3 py-2.5 rounded-xl text-xs font-semibold text-center bg-sky-50 text-sky-700 border border-sky-200/70">Student Portal</a>
+            <a href="${basePath}/student-portal/index.html" class="px-3 py-2.5 rounded-xl text-xs font-semibold text-center bg-sky-50 text-sky-700 border border-sky-200/70">Student Portal</a>
           </div>
         </div>
       </header>
@@ -136,6 +136,79 @@ window.WNWShared = (() => {
     const btn = document.getElementById('subnav-mobile-btn');
     const drawer = document.getElementById('subnav-mobile-drawer');
     if (btn && drawer) btn.onclick = () => drawer.classList.toggle('hidden');
+
+    mountAccessibilityAndMobileDock(activeKey, basePath);
+  }
+
+  function applySavedPrefs() {
+    try {
+      const fs = localStorage.getItem('wnw_font_scale');
+      if (['sm', 'md', 'lg'].includes(fs)) document.documentElement.setAttribute('data-font-scale', fs);
+      const rm = localStorage.getItem('wnw_read_mode');
+      if (['light', 'sepia'].includes(rm)) document.documentElement.setAttribute('data-read-mode', rm);
+    } catch (_) {}
+  }
+
+  function mountAccessibilityAndMobileDock(activeKey, basePath = '..') {
+    applySavedPrefs();
+    if (!document.getElementById('wnw-subweb-a11y-wrap')) {
+      const wrap = document.createElement('div');
+      wrap.id = 'wnw-subweb-a11y-wrap';
+      wrap.className = 'fixed bottom-[82px] lg:bottom-6 right-3.5 sm:right-6 z-[85] flex flex-col items-end gap-2';
+      wrap.innerHTML = `
+        <div id="wnw-sub-a11y-panel" class="hidden w-60 bg-white/95 backdrop-blur-2xl rounded-3xl border border-stone-200 shadow-2xl p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <p class="font-display font-bold text-xs text-stone-800">ขนาดตัวอักษร & การอ่าน</p>
+            <button type="button" id="wnw-sub-a11y-close" class="w-6 h-6 rounded-full bg-stone-100 text-stone-500 flex items-center justify-center text-xs">✕</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 mb-2.5">
+            <button type="button" data-sub-font="sm" class="py-1.5 rounded-xl border border-stone-200 text-xs font-bold text-stone-700">ก- เล็ก</button>
+            <button type="button" data-sub-font="md" class="py-1.5 rounded-xl border border-stone-200 text-xs font-bold text-stone-700">ก ปกติ</button>
+            <button type="button" data-sub-font="lg" class="py-1.5 rounded-xl border border-stone-200 text-sm font-bold text-stone-700">ก+ ใหญ่</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-sub-read="light" class="py-1.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700">สว่างปกติ</button>
+            <button type="button" data-sub-read="sepia" class="py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-xs font-semibold">ถนอมสายตา</button>
+          </div>
+        </div>
+        <button type="button" id="wnw-sub-a11y-btn" class="w-11 h-11 rounded-full bg-white/95 hover:bg-amber-50 border border-stone-200 text-stone-800 shadow-lg flex items-center justify-center font-display font-extrabold text-xs" title="ปรับขนาดตัวอักษรและโหมดอ่าน" aria-label="ปรับขนาดตัวอักษร">ก+</button>
+      `;
+      document.body.appendChild(wrap);
+
+      const panel = document.getElementById('wnw-sub-a11y-panel');
+      document.getElementById('wnw-sub-a11y-btn').onclick = () => panel.classList.toggle('hidden');
+      document.getElementById('wnw-sub-a11y-close').onclick = () => panel.classList.add('hidden');
+      wrap.querySelectorAll('[data-sub-font]').forEach(b => b.onclick = () => {
+        document.documentElement.setAttribute('data-font-scale', b.dataset.subFont);
+        try { localStorage.setItem('wnw_font_scale', b.dataset.subFont); } catch (_) {}
+      });
+      wrap.querySelectorAll('[data-sub-read]').forEach(b => b.onclick = () => {
+        document.documentElement.setAttribute('data-read-mode', b.dataset.subRead);
+        try { localStorage.setItem('wnw_read_mode', b.dataset.subRead); } catch (_) {}
+      });
+    }
+
+    if (!document.getElementById('wnw-subweb-mobile-dock')) {
+      const dock = document.createElement('nav');
+      dock.id = 'wnw-subweb-mobile-dock';
+      dock.className = 'wnw-mobile-dock fixed bottom-0 inset-x-0 z-[80] lg:hidden border-t border-stone-200/80 px-2 pt-1.5';
+      dock.setAttribute('aria-label', 'เมนูหลักมือถือ');
+      const tabs = [
+        { key: 'home', icon: 'home', label: 'หน้าหลัก', href: `${basePath}/index.html` },
+        { key: 'about', icon: 'landmark', label: 'โรงเรียน', href: `${basePath}/about/index.html` },
+        { key: 'personnel', icon: 'users', label: 'บุคลากร', href: `${basePath}/personnel/index.html` },
+        { key: 'alumni', icon: 'book-open', label: 'ทำเนียบรุ่น', href: `${basePath}/alumni/index.html` },
+        { key: 'news', icon: 'newspaper', label: 'ข่าวสาร', href: `${basePath}/news/index.html` }
+      ];
+      dock.innerHTML = `<div class="grid grid-cols-5 gap-1 max-w-md mx-auto text-center">${tabs.map(t => `
+        <a href="${t.href}" class="flex flex-col items-center justify-center py-1 rounded-2xl ${t.key === activeKey ? 'text-orange-600 font-bold' : 'text-stone-600 hover:text-orange-600 font-medium'}">
+          <i data-lucide="${t.icon}" class="w-5 h-5"></i>
+          <span class="text-[10px] mt-0.5 leading-none">${t.label}</span>
+        </a>
+      `).join('')}</div>`;
+      document.body.appendChild(dock);
+      if (window.lucide) lucide.createIcons();
+    }
   }
 
   function renderSubwebFooter(basePath = '..') {

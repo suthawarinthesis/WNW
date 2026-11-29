@@ -1,119 +1,679 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>ร่วมทำบุญและบริจาค | โรงเรียนวัดหนองแวงวิทยา</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ร่วมทำบุญและบริจาค — โรงเรียนวัดหนองแวงวิทยา</title>
   <meta name="description" content="ระบบบริจาคออนไลน์ ตรวจสอบรายการ และดาวน์โหลดใบอนุโมทนาบัตร โรงเรียนวัดหนองแวงวิทยา">
+
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/wnw-bento-theme.css?v=20261128-v2">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Self-Contained Minimal × Architectural Bento Grid CSS -->
   <style>
-    [data-logo-frame].has-logo{background:transparent!important;box-shadow:none!important}
-    .nikorn-slider-viewport{overflow:hidden}.nikorn-slider-track{display:flex;gap:1rem;transition:transform .45s ease}.nikorn-slide{min-width:280px;flex:0 0 280px}.nikorn-slide img{width:100%;aspect-ratio:5/7;object-fit:contain;background:#fbf9f5;border-radius:1.5rem}@media(max-width:640px){.nikorn-slide{min-width:84vw;flex-basis:84vw}}
+    :root {
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --ink: #111110;
+      --ink-2: #52504c;
+      --ink-3: #8c8982;
+      --accent: #c87d20;
+      --line: rgba(17, 17, 16, 0.085);
+    }
+
+    html { scroll-behavior: smooth; font-size: 16px; transition: font-size 0.2s ease; }
+    html[data-font-scale="sm"] { font-size: 14.5px; }
+    html[data-font-scale="lg"] { font-size: 18px; }
+    html[data-read-mode="sepia"] body { background-color: #efe5d2 !important; color: #2b2116; }
+    html[data-read-mode="sepia"] .bento { background-color: #faf3e4 !important; border-color: rgba(110, 78, 35, 0.14) !important; }
+    html[data-read-mode="sepia"] .nav-glass { background: rgba(250, 243, 228, 0.94) !important; }
+
+    body {
+      font-family: 'Noto Sans Thai', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-display { font-family: 'Prompt', 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif; letter-spacing: -0.02em; }
+    .font-num { font-family: 'Plus Jakarta Sans', 'Prompt', sans-serif; font-variant-numeric: tabular-nums; }
+    .lucide { width: 1em; height: 1em; }
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    .nav-glass {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(17, 17, 16, 0.09);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      box-shadow: 0 10px 30px -12px rgba(17, 17, 16, 0.09);
+    }
+    .nav-a11y-popover {
+      position: absolute; top: calc(100% + 10px); right: 0; width: 224px;
+      background: #ffffff; color: #111110; border: 1px solid rgba(17, 17, 16, 0.1);
+      border-radius: 1.25rem; padding: 0.9rem;
+      box-shadow: 0 24px 48px -12px rgba(17, 17, 16, 0.18);
+      z-index: 90; opacity: 0; pointer-events: none;
+      transform: translateY(-6px) scale(0.98); transition: all 0.2s ease;
+    }
+    .nav-a11y-popover.open { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+
+    .bento {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 1.75rem;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.35s ease;
+    }
+    .bento-hover:hover {
+      transform: translateY(-3px);
+      border-color: rgba(17, 17, 16, 0.15);
+      box-shadow: 0 22px 44px -20px rgba(17, 17, 16, 0.11);
+    }
+    .bento-dark {
+      background: #141413;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 1.75rem;
+    }
+
+    [data-logo-frame].has-logo { background: #ffffff !important; border-color: rgba(17, 17, 16, 0.1) !important; }
+    [data-logo-frame].has-logo .logo-fallback { display: none !important; }
+
+    /* Tailwind Preflight-safe Full-Bleed Hero Banner */
+    #banner-image {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      object-position: center !important;
+    }
+
+    /* Nikorn Auto Slider */
+    .nikorn-slider-viewport { overflow: hidden; }
+    .nikorn-slider-track { display: flex; gap: 1rem; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .nikorn-slide { min-width: 268px; flex: 0 0 268px; }
+    .nikorn-slide img {
+      width: 100% !important;
+      height: auto !important;
+      aspect-ratio: 5 / 7;
+      object-fit: contain !important;
+      background: #f6f5f1;
+      border-radius: 1.25rem;
+    }
+    @media (max-width: 640px) {
+      .nikorn-slide { min-width: 80vw; flex-basis: 80vw; }
+    }
+
+    /* Mobile Bottom Dock */
+    .mobile-dock {
+      padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--line);
+    }
+    @media (max-width: 1023px) { body { padding-bottom: 72px; } }
   </style>
-  <link rel="stylesheet" href="./mobile-edge-fix.css?v=20261005-v213">
 </head>
-<body class="wnw-subweb-skin min-h-screen">
-  <header class="sticky top-0 z-40 border-b border-orange-100 bg-white/90 backdrop-blur-xl">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
-      <a href="../" class="flex items-center gap-3 min-w-0">
-        <div data-logo-frame class="w-12 h-12 rounded-2xl bg-orange-500 flex items-center justify-center overflow-hidden shrink-0 shadow-lg shadow-orange-200">
+<body class="min-h-screen overflow-x-hidden">
+
+  <!-- ====================================================================== -->
+  <!-- UNIFIED MINIMAL FLOATING NAVBAR                                        -->
+  <!-- ====================================================================== -->
+  <header class="fixed top-0 inset-x-0 z-50 px-3 sm:px-6 pt-3 sm:pt-4">
+    <nav class="nav-glass max-w-6xl mx-auto rounded-full px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <a href="../index.html?lang=th" id="nav-brand-link" class="flex items-center gap-2.5 min-w-0">
+        <div data-logo-frame class="w-9 h-9 rounded-full bg-stone-900 border border-amber-400/35 flex items-center justify-center overflow-hidden shrink-0 p-1">
           <img data-school-logo class="hidden w-full h-full object-contain" alt="โลโก้โรงเรียน">
-          <i data-lucide="landmark" class="w-6 h-6 text-white"></i>
+          <span class="logo-fallback font-num font-bold text-[11px] text-amber-300">WNW</span>
         </div>
-        <div class="min-w-0"><p data-school-name class="font-extrabold text-slate-800 truncate">โรงเรียนวัดหนองแวงวิทยา</p><p class="text-xs text-orange-600 font-semibold">ระบบร่วมทำบุญและบริจาค</p></div>
+        <div class="min-w-0">
+          <p data-school-name class="font-display font-semibold text-sm text-stone-900 leading-tight truncate">โรงเรียนวัดหนองแวงวิทยา</p>
+          <p class="text-[10px] text-stone-500 font-medium truncate" data-i18n="brandSub">ระบบร่วมทำบุญและบริจาค</p>
+        </div>
       </a>
-      <nav class="hidden md:flex items-center gap-2 text-sm font-semibold">
-        <a href="./" class="px-4 py-2 rounded-full bg-orange-50 text-orange-700">หน้าหลักบริจาค</a>
-        <a href="./donors/" class="px-4 py-2 rounded-full hover:bg-orange-50 inline-flex items-center gap-1.5"><i data-lucide="table-properties" class="w-4 h-4"></i> รายนามผู้บริจาค</a>
-        <a href="./history/" class="px-4 py-2 rounded-full hover:bg-orange-50">ประวัติของฉัน</a>
-        <a href="./verify/" class="px-4 py-2 rounded-full hover:bg-orange-50">ตรวจสอบใบ</a>
-        <a href="./form/" class="px-5 py-2.5 rounded-full bg-orange-500 text-white hover:bg-orange-600 shadow-lg shadow-orange-200">ร่วมทำบุญ</a>
-      </nav>
-      <a href="./form/" class="md:hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-orange-500 text-white text-sm font-bold"><i data-lucide="heart-handshake" class="w-4 h-4"></i>ร่วมทำบุญ</a>
-    </div>
+
+      <div class="hidden lg:flex items-center gap-1 text-xs font-medium text-stone-600">
+        <a href="../index.html?lang=th" class="nav-home-link px-3 py-1.5 rounded-full hover:bg-stone-100 hover:text-stone-950 transition-colors" data-i18n="navHome">หน้าหลัก</a>
+        <a href="../about/index.html" class="px-3 py-1.5 rounded-full hover:bg-stone-100 hover:text-stone-950 transition-colors" data-i18n="navAbout">เกี่ยวกับ</a>
+        <a href="../personnel/index.html" class="px-3 py-1.5 rounded-full hover:bg-stone-100 hover:text-stone-950 transition-colors" data-i18n="navPeople">บุคลากร</a>
+        <a href="../alumni/index.html" class="px-3 py-1.5 rounded-full hover:bg-stone-100 hover:text-stone-950 transition-colors" data-i18n="navAlumni">ทำเนียบรุ่น</a>
+        <a href="../news/index.html" class="px-3 py-1.5 rounded-full hover:bg-stone-100 hover:text-stone-950 transition-colors" data-i18n="navNews">ข่าวสาร</a>
+        <a href="./index.html" class="px-3 py-1.5 rounded-full bg-stone-900 text-white font-semibold" data-i18n="navDonate">ร่วมทำบุญ</a>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <div class="inline-flex items-center bg-stone-100 border border-stone-200/80 rounded-full p-0.5 text-[11px] font-num font-bold">
+          <button type="button" data-lang-switch="th" onclick="setDonationLang('th')" class="px-2 py-1 rounded-full bg-stone-900 text-white transition-all">TH</button>
+          <button type="button" data-lang-switch="en" onclick="setDonationLang('en')" class="px-2 py-1 rounded-full text-stone-600 transition-all">EN</button>
+        </div>
+
+        <div class="relative">
+          <button type="button" id="nav-a11y-btn" onclick="toggleNavA11y()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-display font-semibold text-xs flex items-center justify-center transition-colors" aria-label="ปรับขนาดตัวอักษร">ก+</button>
+          <div id="nav-a11y-popover" class="nav-a11y-popover">
+            <p class="text-[11px] font-semibold text-stone-500 mb-2" data-i18n="a11ySize">ขนาดตัวอักษร</p>
+            <div class="grid grid-cols-3 gap-1.5 mb-3">
+              <button type="button" onclick="setFontScale('sm')" data-fs="sm" class="py-1.5 rounded-lg border border-stone-200 text-xs font-semibold hover:bg-stone-100">ก-</button>
+              <button type="button" onclick="setFontScale('md')" data-fs="md" class="py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold">ปกติ</button>
+              <button type="button" onclick="setFontScale('lg')" data-fs="lg" class="py-1.5 rounded-lg border border-stone-200 text-xs font-semibold hover:bg-stone-100">ก+</button>
+            </div>
+            <p class="text-[11px] font-semibold text-stone-500 mb-2" data-i18n="a11yTheme">โทนสีพื้นหลัง</p>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="setReadMode('light')" data-rm="light" class="py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold" data-i18n="themeLight">ขาวนวล</button>
+              <button type="button" onclick="setReadMode('sepia')" data-rm="sepia" class="py-1.5 rounded-lg border border-stone-200 bg-[#efe5d2] text-stone-800 text-xs font-semibold" data-i18n="themeSepia">ถนอมสายตา</button>
+            </div>
+          </div>
+        </div>
+
+        <a href="./form/index.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-stone-900 hover:bg-amber-600 text-white text-xs font-semibold transition-colors">
+          <i data-lucide="heart-handshake" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline" data-i18n="btnDonateTop">แจ้งร่วมบุญ</span>
+        </a>
+      </div>
+    </nav>
   </header>
 
-  <main>
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
-      <div id="hero" class="subweb-hero relative overflow-hidden rounded-[2rem] min-h-[360px] shadow-xl">
-        <img id="banner-image" class="absolute inset-0 w-full h-full object-cover hidden" alt="ประชาสัมพันธ์การร่วมทำบุญ">
-        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/75 via-slate-900/35 to-transparent"></div>
-        <div class="relative z-10 min-h-[360px] flex items-end p-7 sm:p-10 lg:p-14">
-          <div class="max-w-2xl text-white">
-            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/15 border border-white/20 text-xs font-bold backdrop-blur"><i data-lucide="sparkles" class="w-4 h-4"></i> ร่วมสร้างโอกาสทางการศึกษา</span>
-            <h1 id="campaign-title" class="mt-4 text-3xl sm:text-5xl font-extrabold leading-tight">ร่วมทำบุญเพื่อการศึกษา</h1>
-            <p id="campaign-description" class="mt-4 text-white/85 text-base sm:text-lg leading-relaxed">ร่วมสนับสนุนการศึกษาและกิจการของโรงเรียน</p>
-            <div class="mt-7 flex flex-wrap gap-3">
-              <a href="./form/" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white text-orange-700 font-extrabold hover:bg-orange-50"><i data-lucide="heart-handshake" class="w-5 h-5"></i> แจ้งการร่วมบุญ</a>
-              <a href="./verify/" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white/10 border border-white/25 text-white font-bold backdrop-blur hover:bg-white/20"><i data-lucide="badge-check" class="w-5 h-5"></i> ตรวจสอบใบอนุโมทนาบัตร</a>
-            </div>
+  <!-- ====================================================================== -->
+  <!-- MAIN CONTENT                                                           -->
+  <!-- ====================================================================== -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-16 space-y-6">
+
+    <!-- Sub-Navigation Strip for Donation Ecosystem -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <span class="font-num text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-700">MERIT &amp; E-DONATION</span>
+        <h1 class="font-display text-3xl sm:text-4xl font-semibold text-stone-900 mt-1" data-i18n="pageTitle">ร่วมทำบุญเพื่อการศึกษา</h1>
+      </div>
+
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+        <a href="./index.html" class="shrink-0 px-3.5 py-2 rounded-full bg-stone-900 text-white text-xs font-semibold" data-i18n="tabOverview">ภาพรวม</a>
+        <a href="./form/index.html" class="shrink-0 px-3.5 py-2 rounded-full bg-white hover:bg-stone-100 border border-stone-200/80 text-stone-800 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
+          <i data-lucide="qr-code" class="w-3.5 h-3.5 text-amber-700"></i> <span data-i18n="tabForm">สแกน QR / แจ้งโอน</span>
+        </a>
+        <a href="./donors/index.html" class="shrink-0 px-3.5 py-2 rounded-full bg-white hover:bg-stone-100 border border-stone-200/80 text-stone-800 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
+          <i data-lucide="users" class="w-3.5 h-3.5 text-amber-700"></i> <span data-i18n="tabDonors">รายนามผู้บริจาค</span>
+        </a>
+        <a href="./history/index.html" class="shrink-0 px-3.5 py-2 rounded-full bg-white hover:bg-stone-100 border border-stone-200/80 text-stone-800 text-xs font-semibold transition-colors" data-i18n="tabHistory">ประวัติของฉัน</a>
+        <a href="./verify/index.html" class="shrink-0 px-3.5 py-2 rounded-full bg-white hover:bg-stone-100 border border-stone-200/80 text-stone-800 text-xs font-semibold transition-colors" data-i18n="tabVerify">ตรวจสอบใบ</a>
+      </div>
+    </div>
+
+    <!-- HERO BENTO CAMPAIGN CARD -->
+    <section id="hero" class="relative overflow-hidden rounded-[2rem] min-h-[340px] sm:min-h-[380px] bg-[#141413] border border-stone-900/10 shadow-xl">
+      <img id="banner-image" class="hidden w-full h-full object-cover" alt="ประชาสัมพันธ์การร่วมทำบุญ">
+      <!-- Architectural Gradient Overlay (Guarantees crisp contrast over any uploaded photo or default dark obsidian) -->
+      <div class="absolute inset-0 bg-gradient-to-r from-[#111110]/90 via-[#141413]/65 to-[#141413]/25"></div>
+      <div class="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-amber-500/15 blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 min-h-[340px] sm:min-h-[380px] flex flex-col justify-between p-6 sm:p-10 lg:p-12">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-amber-300 text-[11px] font-semibold backdrop-blur-md">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span data-i18n="heroBadge">ร่วมสร้างโอกาสทางการศึกษาแด่สามเณร</span>
+          </span>
+          <span class="font-num text-[11px] font-medium text-stone-300 bg-black/35 border border-white/10 px-3 py-1 rounded-full backdrop-blur-md">
+            100% Transparent Ledger
+          </span>
+        </div>
+
+        <div class="max-w-2xl mt-8">
+          <h2 id="campaign-title" class="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold text-white leading-[1.15]">ร่วมทำบุญเพื่อการศึกษา</h2>
+          <p id="campaign-description" class="mt-3 text-stone-200/90 text-sm sm:text-base leading-relaxed max-w-xl">ร่วมสนับสนุนภัตตาหาร ทุนการศึกษา สื่อการเรียนรู้ และกิจการของโรงเรียนพระปริยัติธรรม แผนกสามัญศึกษา</p>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <a href="./form/index.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-amber-400 text-stone-950 font-display font-semibold text-sm transition-colors shadow-lg">
+              <i data-lucide="heart-handshake" class="w-4 h-4"></i>
+              <span data-i18n="ctaDonate">แจ้งการร่วมบุญ</span>
+            </a>
+            <a href="./verify/index.html" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm backdrop-blur-md transition-colors">
+              <i data-lucide="badge-check" class="w-4 h-4 text-amber-300"></i>
+              <span data-i18n="ctaVerify">ตรวจสอบใบอนุโมทนาบัตร</span>
+            </a>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <div><p class="text-xs font-bold uppercase tracking-[.18em] text-orange-500">Donation Summary</p><h2 class="text-xl font-extrabold mt-1">สรุปยอดร่วมบุญ</h2></div>
-        <div id="period-tabs" class="inline-flex flex-wrap gap-1 rounded-2xl border border-orange-100 bg-white p-1 shadow-sm">
-          <button data-period="today" class="period-btn px-4 py-2 rounded-xl text-sm font-bold">วันนี้</button>
-          <button data-period="month" class="period-btn px-4 py-2 rounded-xl text-sm font-bold">เดือนนี้</button>
-          <button data-period="year" class="period-btn px-4 py-2 rounded-xl text-sm font-bold">ปีนี้</button>
-          <button data-period="all" class="period-btn px-4 py-2 rounded-xl text-sm font-bold bg-orange-500 text-white">ทั้งหมด</button>
+    <!-- DONATION SUMMARY BENTO STRIP -->
+    <section class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="font-num text-[10px] font-semibold uppercase tracking-[0.2em] text-stone-400">DONATION SUMMARY</p>
+          <h2 class="font-display text-xl sm:text-2xl font-semibold text-stone-900 mt-0.5" data-i18n="summaryTitle">สรุปยอดร่วมบุญโปร่งใส</h2>
+        </div>
+        <div id="period-tabs" class="inline-flex flex-wrap gap-1 rounded-full border border-stone-200/90 bg-white p-1 self-start sm:self-auto">
+          <button type="button" data-period="today" class="period-btn px-3.5 py-1.5 rounded-full text-xs font-semibold text-stone-600 hover:text-stone-950 transition-all" data-i18n="periodToday">วันนี้</button>
+          <button type="button" data-period="month" class="period-btn px-3.5 py-1.5 rounded-full text-xs font-semibold text-stone-600 hover:text-stone-950 transition-all" data-i18n="periodMonth">เดือนนี้</button>
+          <button type="button" data-period="year" class="period-btn px-3.5 py-1.5 rounded-full text-xs font-semibold text-stone-600 hover:text-stone-950 transition-all" data-i18n="periodYear">ปีนี้</button>
+          <button type="button" data-period="all" class="period-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-900 text-white transition-all" data-i18n="periodAll">ทั้งหมด</button>
         </div>
       </div>
-      <div class="grid sm:grid-cols-3 gap-4">
-        <article class="glass rounded-[1.8rem] p-6"><div class="w-12 h-12 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center"><i data-lucide="hand-coins"></i></div><p id="stat-amount-label" class="mt-5 text-sm text-slate-500">ยอดร่วมบุญทั้งหมด</p><p id="stat-amount" class="mt-1 text-3xl font-extrabold text-slate-900">—</p></article>
-        <article class="glass rounded-[1.8rem] p-6"><div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center"><i data-lucide="users"></i></div><p id="stat-donors-label" class="mt-5 text-sm text-slate-500">ผู้บริจาคทั้งหมด</p><p id="stat-donors" class="mt-1 text-3xl font-extrabold text-slate-900">—</p></article>
-        <article class="glass rounded-[1.8rem] p-6"><div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center"><i data-lucide="receipt-text"></i></div><p id="stat-count-label" class="mt-5 text-sm text-slate-500">รายการทั้งหมด</p><p id="stat-count" class="mt-1 text-3xl font-extrabold text-slate-900">—</p></article>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Highlight Obsidian Metric Card -->
+        <article class="bento-dark p-6 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="w-10 h-10 rounded-2xl bg-amber-400/15 text-amber-300 border border-amber-300/20 flex items-center justify-center">
+              <i data-lucide="hand-coins" class="w-5 h-5"></i>
+            </span>
+            <span class="font-num text-[10px] uppercase tracking-[0.16em] text-stone-400">VERIFIED</span>
+          </div>
+          <div class="mt-6">
+            <p id="stat-amount-label" class="text-xs text-stone-400">ยอดร่วมบุญทั้งหมด</p>
+            <p id="stat-amount" class="font-num mt-1 text-2xl sm:text-3xl font-bold text-white tracking-tight">—</p>
+          </div>
+        </article>
+
+        <article class="bento bento-hover p-6 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-800 flex items-center justify-center">
+              <i data-lucide="users" class="w-5 h-5"></i>
+            </span>
+            <span class="font-num text-[10px] uppercase tracking-[0.16em] text-stone-400">DONORS</span>
+          </div>
+          <div class="mt-6">
+            <p id="stat-donors-label" class="text-xs text-stone-500">ผู้บริจาคทั้งหมด</p>
+            <p id="stat-donors" class="font-num mt-1 text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">—</p>
+          </div>
+        </article>
+
+        <article class="bento bento-hover p-6 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200/70 flex items-center justify-center">
+              <i data-lucide="receipt-text" class="w-5 h-5"></i>
+            </span>
+            <span class="font-num text-[10px] uppercase tracking-[0.16em] text-stone-400">RECORDS</span>
+          </div>
+          <div class="mt-6">
+            <p id="stat-count-label" class="text-xs text-stone-500">รายการทั้งหมด</p>
+            <p id="stat-count" class="font-num mt-1 text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">—</p>
+          </div>
+        </article>
       </div>
     </section>
 
-
-    <section id="nikorn-gallery-section" class="max-w-7xl mx-auto px-4 sm:px-6 pb-8 hidden">
-      <div class="glass rounded-[2rem] p-6 sm:p-8 overflow-hidden">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5"><div><p class="text-xs font-bold uppercase tracking-[.2em] text-orange-500">ระบบของพม.นิกร</p><h2 class="text-2xl font-extrabold mt-2">ภาพประชาสัมพันธ์ผู้ร่วมบุญ</h2><p class="mt-2 text-sm text-slate-500">ภาพล่าสุดจะเลื่อนอัตโนมัติจากรายการที่โรงเรียนยืนยันแล้ว</p></div><div id="nikorn-gallery-dots" class="flex items-center gap-2"></div></div>
-        <div class="nikorn-slider-viewport"><div id="nikorn-gallery-track" class="nikorn-slider-track"></div></div>
-      </div>
-    </section>
-
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 pb-8 grid lg:grid-cols-[1.05fr_.95fr] gap-6 min-w-0">
-      <article class="glass rounded-[2rem] p-6 sm:p-8">
-        <div class="flex items-start justify-between gap-4"><div><p class="text-xs font-bold uppercase tracking-[.2em] text-orange-500">ช่องทางร่วมบุญ</p><h2 class="mt-2 text-2xl font-extrabold">สแกน QR และแจ้งการโอน</h2><p class="mt-2 text-sm text-slate-500">กดเข้าไปเพื่อกรอกข้อมูล จากนั้นระบบจะแสดง QR ขนาดใหญ่และพาแนบสลิปต่อทันที</p></div><div class="w-12 h-12 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center"><i data-lucide="qr-code"></i></div></div>
-        <div class="mt-6 rounded-[1.6rem] bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-100 p-5 sm:p-6">
-          <div class="flex items-center gap-4"><div class="w-14 h-14 rounded-2xl bg-white text-orange-600 shadow-sm flex items-center justify-center shrink-0"><i data-lucide="scan-line" class="w-7 h-7"></i></div><div><p class="font-extrabold text-lg">โอนและส่งสลิปในขั้นตอนเดียว</p><p class="text-sm text-slate-500 mt-1">ลดปัญหาสแกนเสร็จแล้วลืมกลับมาแจ้งหลักฐาน</p></div></div>
-          <div class="mt-5 grid sm:grid-cols-3 gap-2 text-sm"><div class="rounded-xl bg-white/80 p-3"><b class="text-orange-600">1.</b> กรอกข้อมูลผู้บริจาค</div><div class="rounded-xl bg-white/80 p-3"><b class="text-orange-600">2.</b> สแกน QR โอนเงิน</div><div class="rounded-xl bg-white/80 p-3"><b class="text-orange-600">3.</b> แนบสลิปและส่ง</div></div>
+    <!-- NIKORN MERIT GALLERY (AUTO-SHOWN WHEN ITEMS EXIST) -->
+    <section id="nikorn-gallery-section" class="hidden">
+      <div class="bento p-6 sm:p-8 overflow-hidden">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+          <div>
+            <p class="font-num text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-700">MERIT SPOTLIGHT • ระบบของพม.นิกร</p>
+            <h2 class="font-display text-xl sm:text-2xl font-semibold text-stone-900 mt-1" data-i18n="nikornTitle">ภาพประชาสัมพันธ์ผู้ร่วมบุญ</h2>
+            <p class="mt-1 text-xs sm:text-sm text-stone-500" data-i18n="nikornSub">ภาพล่าสุดอัปเดตอัตโนมัติจากรายการที่โรงเรียนยืนยันแล้ว</p>
+          </div>
+          <div id="nikorn-gallery-dots" class="flex items-center gap-2"></div>
         </div>
-        <div class="mt-5 rounded-2xl bg-slate-50 border border-slate-100 p-4 text-sm text-slate-600 min-w-0 break-words"><span class="font-bold">บัญชีรับบริจาค:</span> <span id="bank-name">—</span> · <span id="bank-account-name">—</span> · <span id="bank-account-no" class="font-bold text-orange-700">—</span><span id="promptpay-row" class="hidden"> · พร้อมเพย์ <span id="promptpay" class="font-bold"></span></span></div>
-        <p id="donation-note" class="mt-4 text-sm text-slate-500 leading-relaxed hidden"></p>
-        <a href="./form/" class="mt-6 w-full inline-flex items-center justify-center gap-2 px-5 py-4 rounded-2xl bg-orange-500 text-white font-extrabold hover:bg-orange-600 shadow-lg shadow-orange-100"><i data-lucide="qr-code" class="w-5 h-5"></i> เปิดหน้าสแกน QR และร่วมบุญ</a>
-        <div class="hidden"><div id="qr-empty"></div><img id="qr-image" alt=""></div>
+        <div class="nikorn-slider-viewport">
+          <div id="nikorn-gallery-track" class="nikorn-slider-track"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ASYMMETRIC MAIN BENTO GRID: CHANNELS (7) + LATEST DONORS (5) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- LEFT: QR & BANK CHANNEL CARD -->
+      <article class="lg:col-span-7 bento p-6 sm:p-8 space-y-6">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="font-num text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-700">HOW TO CONTRIBUTE</p>
+            <h2 class="font-display text-xl sm:text-2xl font-semibold text-stone-900 mt-1" data-i18n="channelTitle">สแกน QR และแจ้งการโอน</h2>
+            <p class="mt-1.5 text-xs sm:text-sm text-stone-500" data-i18n="channelSub">กรอกข้อมูลผู้บริจาค สแกน QR โอนเงิน และแนบสลิปต่อเนื่องในหน้าเดียว</p>
+          </div>
+          <div class="w-11 h-11 rounded-2xl bg-stone-100 text-stone-900 flex items-center justify-center shrink-0">
+            <i data-lucide="qr-code" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <!-- 3 Minimal Steps -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="rounded-2xl bg-[#f6f5f1] border border-stone-200/70 p-4">
+            <span class="font-num inline-flex w-6 h-6 rounded-full bg-stone-900 text-white text-xs font-bold items-center justify-center">1</span>
+            <p class="font-display font-semibold text-sm text-stone-900 mt-2.5" data-i18n="step1Title">กรอกข้อมูล</p>
+            <p class="text-[11px] text-stone-500 mt-0.5" data-i18n="step1Sub">ระบุชื่อ–ยอดและโครงการ</p>
+          </div>
+          <div class="rounded-2xl bg-[#f6f5f1] border border-stone-200/70 p-4">
+            <span class="font-num inline-flex w-6 h-6 rounded-full bg-stone-900 text-white text-xs font-bold items-center justify-center">2</span>
+            <p class="font-display font-semibold text-sm text-stone-900 mt-2.5" data-i18n="step2Title">สแกน QR โอนเงิน</p>
+            <p class="text-[11px] text-stone-500 mt-0.5" data-i18n="step2Sub">ระบบแสดง QR ขนาดใหญ่ทันที</p>
+          </div>
+          <div class="rounded-2xl bg-[#f6f5f1] border border-stone-200/70 p-4">
+            <span class="font-num inline-flex w-6 h-6 rounded-full bg-stone-900 text-white text-xs font-bold items-center justify-center">3</span>
+            <p class="font-display font-semibold text-sm text-stone-900 mt-2.5" data-i18n="step3Title">แนบสลิปและส่ง</p>
+            <p class="text-[11px] text-stone-500 mt-0.5" data-i18n="step3Sub">รอรับใบอนุโมทนาบัตรออนไลน์</p>
+          </div>
+        </div>
+
+        <!-- Bank Account & PromptPay Details + Live Copy -->
+        <div class="rounded-2xl bg-[#faf9f6] border border-stone-200/80 p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0 space-y-1">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400" data-i18n="bankLabel">บัญชีรับบริจาคอย่างเป็นทางการ</p>
+              <p class="text-sm font-semibold text-stone-800">
+                <span id="bank-name">—</span> · <span id="bank-account-name">—</span>
+              </p>
+              <p class="font-num text-xl sm:text-2xl font-bold text-stone-950 tracking-wide" id="bank-account-no">—</p>
+            </div>
+            <button type="button" id="copy-bank-btn" onclick="copyBankNo()" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-white hover:bg-stone-900 hover:text-white border border-stone-300/80 text-stone-800 text-xs font-semibold transition-colors">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span id="copy-bank-label" data-i18n="btnCopy">คัดลอกเลขบัญชี</span>
+            </button>
+          </div>
+
+          <div id="promptpay-row" class="hidden pt-3 border-t border-stone-200/70 flex items-center justify-between gap-2 text-xs text-stone-600">
+            <span><span class="font-semibold text-stone-800">PromptPay:</span> <span id="promptpay" class="font-num font-bold text-amber-800"></span></span>
+            <button type="button" onclick="copyPromptPay()" class="text-amber-700 hover:text-stone-900 font-semibold underline" data-i18n="btnCopyShort">คัดลอก</button>
+          </div>
+        </div>
+
+        <!-- Optional Live QR Thumbnail Preview if Configured in Donation Manager -->
+        <div id="qr-preview-box" class="hidden rounded-2xl bg-white border border-stone-200/80 p-4 flex items-center gap-4">
+          <img id="qr-image" class="hidden w-20 h-20 rounded-xl object-contain border border-stone-200 p-1 bg-white shrink-0" alt="QR Code รับบริจาค">
+          <div class="min-w-0">
+            <p class="font-display font-semibold text-sm text-stone-900" data-i18n="qrReadyTitle">พร้อมเพย์ QR ของโรงเรียนพร้อมใช้งาน</p>
+            <p class="text-xs text-stone-500 mt-0.5" data-i18n="qrReadySub">กดปุ่มด้านล่างเพื่อขยาย QR เต็มจอและแนบหลักฐานการโอนทันที</p>
+          </div>
+        </div>
+        <div id="qr-empty" class="hidden"></div>
+
+        <p id="donation-note" class="hidden rounded-2xl bg-amber-50/70 border border-amber-200/70 px-4 py-3 text-xs sm:text-sm text-amber-950 leading-relaxed"></p>
+
+        <a href="./form/index.html" class="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-full bg-stone-900 hover:bg-amber-600 text-white font-display font-semibold text-sm transition-colors shadow-lg">
+          <i data-lucide="qr-code" class="w-4 h-4"></i>
+          <span data-i18n="btnOpenQrForm">เปิดหน้าสแกน QR และแจ้งร่วมบุญ</span>
+        </a>
       </article>
 
-      <article class="glass rounded-[2rem] p-6 sm:p-8">
-        <div class="flex items-center justify-between gap-4"><div><p class="text-xs font-bold uppercase tracking-[.2em] text-orange-500">ล่าสุด</p><h2 class="mt-2 text-2xl font-extrabold">ผู้ร่วมบุญล่าสุด</h2></div><i data-lucide="heart" class="w-7 h-7 text-orange-500"></i></div>
-        <div id="latest-list" class="mt-5 space-y-3"><div class="animate-pulse h-16 rounded-2xl bg-slate-100"></div><div class="animate-pulse h-16 rounded-2xl bg-slate-100"></div><div class="animate-pulse h-16 rounded-2xl bg-slate-100"></div></div>
+      <!-- RIGHT: LATEST VERIFIED DONORS -->
+      <article class="lg:col-span-5 bento p-6 sm:p-8 flex flex-col">
+        <div class="flex items-center justify-between gap-3 mb-5">
+          <div>
+            <p class="font-num text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-700">RECENT MERIT</p>
+            <h2 class="font-display text-xl sm:text-2xl font-semibold text-stone-900 mt-0.5" data-i18n="latestTitle">ผู้ร่วมบุญล่าสุด</h2>
+          </div>
+          <a href="./donors/index.html" class="text-xs font-semibold text-stone-600 hover:text-amber-700 inline-flex items-center gap-1 transition-colors">
+            <span data-i18n="viewAllDonors">ดูทั้งหมด</span> <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+
+        <div id="latest-list" class="space-y-2.5">
+          <div class="animate-pulse h-16 rounded-2xl bg-stone-100"></div>
+          <div class="animate-pulse h-16 rounded-2xl bg-stone-100"></div>
+          <div class="animate-pulse h-16 rounded-2xl bg-stone-100"></div>
+          <div class="animate-pulse h-16 rounded-2xl bg-stone-100"></div>
+        </div>
       </article>
     </section>
 
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 pb-14">
-      <div class="rounded-[2rem] bg-slate-900 text-white p-7 sm:p-9 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
-        <div><h2 class="text-2xl font-extrabold">เคยร่วมบุญแล้ว?</h2><p class="mt-2 text-slate-300">ตรวจสอบสถานะย้อนหลัง และดาวน์โหลดใบอนุโมทนาบัตรเมื่อโรงเรียนยืนยันรายการแล้ว</p></div>
-        <div class="flex flex-wrap gap-3"><a href="./history/" class="px-5 py-3 rounded-2xl bg-white text-slate-900 font-bold">ดูประวัติของฉัน</a><a href="./verify/" class="px-5 py-3 rounded-2xl border border-white/20 font-bold hover:bg-white/10">ตรวจสอบเลขใบ</a></div>
+    <!-- BOTTOM OBSIDIAN SELF-SERVICE STRIP -->
+    <section class="bento-dark p-6 sm:p-9 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="max-w-xl">
+        <span class="font-num text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-300">CERTIFICATE &amp; TRACKING</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-semibold text-white mt-1.5" data-i18n="historyBannerTitle">เคยร่วมบุญแล้ว?</h2>
+        <p class="mt-2 text-stone-300 text-xs sm:text-sm leading-relaxed" data-i18n="historyBannerSub">ตรวจสอบสถานะย้อนหลัง ค้นหารายนามผู้บริจาค และดาวน์โหลดใบอนุโมทนาบัตร (PNG / PDF) ได้ทันทีเมื่อโรงเรียนยืนยันรายการแล้ว</p>
+      </div>
+      <div class="flex flex-wrap gap-2.5 shrink-0">
+        <a href="./history/index.html" class="px-5 py-3 rounded-full bg-white hover:bg-amber-400 text-stone-950 font-display font-semibold text-xs sm:text-sm transition-colors inline-flex items-center gap-1.5">
+          <i data-lucide="history" class="w-4 h-4"></i> <span data-i18n="btnMyHistory">ดูประวัติของฉัน</span>
+        </a>
+        <a href="./verify/index.html" class="px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-xs sm:text-sm transition-colors inline-flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-4 h-4 text-amber-300"></i> <span data-i18n="btnVerifyCode">ตรวจสอบเลขใบ</span>
+        </a>
       </div>
     </section>
   </main>
 
-  <footer class="border-t border-orange-100 bg-white py-8"><div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between gap-3 text-sm text-slate-500"><p>© <span data-school-name>โรงเรียนวัดหนองแวงวิทยา</span></p><div class="flex gap-4"><a href="../" class="hover:text-orange-600">เว็บไซต์หลัก</a><a href="./manager/" class="hover:text-orange-600">Donation Manager</a></div></div></footer>
+  <!-- MINIMAL FOOTER -->
+  <footer class="border-t border-stone-200/80 bg-white/70 py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
+      <p>© <span data-school-name>โรงเรียนวัดหนองแวงวิทยา</span></p>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="../index.html?lang=th" class="nav-home-link hover:text-stone-950 transition-colors" data-i18n="footerHome">เว็บไซต์หลัก</a>
+        <a href="./donors/index.html" class="hover:text-stone-950 transition-colors" data-i18n="tabDonors">รายนามผู้บริจาค</a>
+        <a href="./manager/index.html" class="hover:text-amber-700 font-medium transition-colors">Donation Manager</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MINIMAL MOBILE BOTTOM DOCK (< 1024px) -->
+  <nav class="mobile-dock fixed bottom-0 inset-x-0 z-[70] lg:hidden px-2 pt-1.5" aria-label="Mobile Navigation">
+    <div class="grid grid-cols-5 gap-1 max-w-md mx-auto text-center">
+      <a href="../index.html?lang=th" class="nav-home-link flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="home" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navHome">หน้าหลัก</span>
+      </a>
+      <a href="./index.html" class="flex flex-col items-center justify-center py-1 text-stone-950 font-semibold">
+        <i data-lucide="heart-handshake" class="w-5 h-5 text-amber-700"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navDonate">ร่วมทำบุญ</span>
+      </a>
+      <a href="./form/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="qr-code" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="dockQr">สแกน QR</span>
+      </a>
+      <a href="./donors/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="users" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="dockDonors">รายนาม</span>
+      </a>
+      <a href="./verify/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="badge-check" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="dockVerify">ตรวจใบ</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Inline Bilingual + Accessibility + Clipboard Controller -->
+  <script>
+    const I18N = {
+      th: {
+        brandSub: 'ระบบร่วมทำบุญและบริจาค',
+        navHome: 'หน้าหลัก',
+        navAbout: 'เกี่ยวกับ',
+        navPeople: 'บุคลากร',
+        navAlumni: 'ทำเนียบรุ่น',
+        navNews: 'ข่าวสาร',
+        navDonate: 'ร่วมทำบุญ',
+        a11ySize: 'ขนาดตัวอักษร',
+        a11yTheme: 'โทนสีพื้นหลัง',
+        themeLight: 'ขาวนวล',
+        themeSepia: 'ถนอมสายตา',
+        btnDonateTop: 'แจ้งร่วมบุญ',
+        pageTitle: 'ร่วมทำบุญเพื่อการศึกษา',
+        tabOverview: 'ภาพรวม',
+        tabForm: 'สแกน QR / แจ้งโอน',
+        tabDonors: 'รายนามผู้บริจาค',
+        tabHistory: 'ประวัติของฉัน',
+        tabVerify: 'ตรวจสอบใบ',
+        heroBadge: 'ร่วมสร้างโอกาสทางการศึกษาแด่สามเณร',
+        ctaDonate: 'แจ้งการร่วมบุญ',
+        ctaVerify: 'ตรวจสอบใบอนุโมทนาบัตร',
+        summaryTitle: 'สรุปยอดร่วมบุญโปร่งใส',
+        periodToday: 'วันนี้',
+        periodMonth: 'เดือนนี้',
+        periodYear: 'ปีนี้',
+        periodAll: 'ทั้งหมด',
+        nikornTitle: 'ภาพประชาสัมพันธ์ผู้ร่วมบุญ',
+        nikornSub: 'ภาพล่าสุดอัปเดตอัตโนมัติจากรายการที่โรงเรียนยืนยันแล้ว',
+        channelTitle: 'สแกน QR และแจ้งการโอน',
+        channelSub: 'กรอกข้อมูลผู้บริจาค สแกน QR โอนเงิน และแนบสลิปต่อเนื่องในหน้าเดียว',
+        step1Title: 'กรอกข้อมูล',
+        step1Sub: 'ระบุชื่อ–ยอดและโครงการ',
+        step2Title: 'สแกน QR โอนเงิน',
+        step2Sub: 'ระบบแสดง QR ขนาดใหญ่ทันที',
+        step3Title: 'แนบสลิปและส่ง',
+        step3Sub: 'รอรับใบอนุโมทนาบัตรออนไลน์',
+        bankLabel: 'บัญชีรับบริจาคอย่างเป็นทางการ',
+        btnCopy: 'คัดลอกเลขบัญชี',
+        btnCopied: 'คัดลอกแล้ว ✓',
+        btnCopyShort: 'คัดลอก',
+        qrReadyTitle: 'พร้อมเพย์ QR ของโรงเรียนพร้อมใช้งาน',
+        qrReadySub: 'กดปุ่มด้านล่างเพื่อขยาย QR เต็มจอและแนบหลักฐานการโอนทันที',
+        btnOpenQrForm: 'เปิดหน้าสแกน QR และแจ้งร่วมบุญ',
+        latestTitle: 'ผู้ร่วมบุญล่าสุด',
+        viewAllDonors: 'ดูทั้งหมด',
+        historyBannerTitle: 'เคยร่วมบุญแล้ว?',
+        historyBannerSub: 'ตรวจสอบสถานะย้อนหลัง ค้นหารายนามผู้บริจาค และดาวน์โหลดใบอนุโมทนาบัตร (PNG / PDF) ได้ทันทีเมื่อโรงเรียนยืนยันรายการแล้ว',
+        btnMyHistory: 'ดูประวัติของฉัน',
+        btnVerifyCode: 'ตรวจสอบเลขใบ',
+        footerHome: 'เว็บไซต์หลัก',
+        dockQr: 'สแกน QR',
+        dockDonors: 'รายนาม',
+        dockVerify: 'ตรวจใบ'
+      },
+      en: {
+        brandSub: 'Online Merit & Donation',
+        navHome: 'Home',
+        navAbout: 'About',
+        navPeople: 'People',
+        navAlumni: 'Alumni',
+        navNews: 'News',
+        navDonate: 'Donate',
+        a11ySize: 'Text Size',
+        a11yTheme: 'Reading Tone',
+        themeLight: 'Alabaster',
+        themeSepia: 'Warm Sepia',
+        btnDonateTop: 'Donate Now',
+        pageTitle: 'Support Novice Education',
+        tabOverview: 'Overview',
+        tabForm: 'QR & Submit Slip',
+        tabDonors: 'Donor Wall',
+        tabHistory: 'My History',
+        tabVerify: 'Verify Cert',
+        heroBadge: 'Empowering Education for Young Novices',
+        ctaDonate: 'Make a Donation',
+        ctaVerify: 'Verify Certificate',
+        summaryTitle: 'Transparent Donation Ledger',
+        periodToday: 'Today',
+        periodMonth: 'This Month',
+        periodYear: 'This Year',
+        periodAll: 'All Time',
+        nikornTitle: 'Verified Donor Spotlight',
+        nikornSub: 'Automatically updated from school-verified merit records',
+        channelTitle: 'Scan QR & Submit Slip',
+        channelSub: 'Enter donor info, scan the school QR code, and attach your slip seamlessly',
+        step1Title: 'Donor Info',
+        step1Sub: 'Enter name, amount & fund',
+        step2Title: 'Scan QR Code',
+        step2Sub: 'Instant full-size QR display',
+        step3Title: 'Attach Slip',
+        step3Sub: 'Receive digital certificate',
+        bankLabel: 'Official School Donation Account',
+        btnCopy: 'Copy Account No.',
+        btnCopied: 'Copied ✓',
+        btnCopyShort: 'Copy',
+        qrReadyTitle: 'Official PromptPay QR Ready',
+        qrReadySub: 'Open the donation form to enlarge the QR code and upload your transfer slip',
+        btnOpenQrForm: 'Open QR & Donation Form',
+        latestTitle: 'Recent Donors',
+        viewAllDonors: 'View All',
+        historyBannerTitle: 'Already Donated?',
+        historyBannerSub: 'Track your approval status, browse verified donors, and download official Anumodana certificates (PNG / PDF).',
+        btnMyHistory: 'My History',
+        btnVerifyCode: 'Verify Certificate',
+        footerHome: 'Main Website',
+        dockQr: 'Scan QR',
+        dockDonors: 'Donors',
+        dockVerify: 'Verify'
+      }
+    };
+
+    let currentLang = 'th';
+    try {
+      const savedLang = localStorage.getItem('wnw_lang');
+      if (savedLang === 'en' || savedLang === 'th') currentLang = savedLang;
+      const fs = localStorage.getItem('wnw_font_scale');
+      if (fs) document.documentElement.setAttribute('data-font-scale', fs);
+      const rm = localStorage.getItem('wnw_read_mode');
+      if (rm) document.documentElement.setAttribute('data-read-mode', rm);
+    } catch (_) {}
+
+    function setDonationLang(lang) {
+      currentLang = lang === 'en' ? 'en' : 'th';
+      window.WNW_DONATION_LANG = currentLang;
+      document.documentElement.lang = currentLang;
+      try { localStorage.setItem('wnw_lang', currentLang); } catch (_) {}
+      const dict = I18N[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        if (dict[k] !== undefined) el.textContent = dict[k];
+      });
+      document.querySelectorAll('[data-lang-switch]').forEach(btn => {
+        const active = btn.dataset.langSwitch === currentLang;
+        btn.className = active
+          ? 'px-2 py-1 rounded-full bg-stone-900 text-white transition-all'
+          : 'px-2 py-1 rounded-full text-stone-600 transition-all';
+      });
+      const brandLink = document.getElementById('nav-brand-link');
+      if (brandLink) brandLink.href = `../index.html?lang=${currentLang}`;
+      document.querySelectorAll('.nav-home-link').forEach(a => { a.href = `../index.html?lang=${currentLang}`; });
+      document.title = currentLang === 'en'
+        ? 'Donate & Support — Wat Nongwang Wittaya School'
+        : 'ร่วมทำบุญและบริจาค — โรงเรียนวัดหนองแวงวิทยา';
+      if (typeof window.onDonationLangChange === 'function') window.onDonationLangChange(currentLang);
+    }
+
+    function toggleNavA11y() {
+      document.getElementById('nav-a11y-popover')?.classList.toggle('open');
+    }
+    document.addEventListener('click', e => {
+      const pop = document.getElementById('nav-a11y-popover');
+      const btn = document.getElementById('nav-a11y-btn');
+      if (pop && btn && !pop.contains(e.target) && !btn.contains(e.target)) pop.classList.remove('open');
+    });
+
+    function setFontScale(scale) {
+      document.documentElement.setAttribute('data-font-scale', scale);
+      try { localStorage.setItem('wnw_font_scale', scale); } catch (_) {}
+      document.querySelectorAll('[data-fs]').forEach(b => {
+        const on = b.dataset.fs === scale;
+        b.className = on
+          ? 'py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold'
+          : 'py-1.5 rounded-lg border border-stone-200 text-xs font-semibold hover:bg-stone-100';
+      });
+    }
+
+    function setReadMode(mode) {
+      document.documentElement.setAttribute('data-read-mode', mode);
+      try { localStorage.setItem('wnw_read_mode', mode); } catch (_) {}
+      document.querySelectorAll('[data-rm]').forEach(b => {
+        const on = b.dataset.rm === mode;
+        const baseBg = b.dataset.rm === 'sepia' ? 'bg-[#efe5d2] text-stone-800' : 'text-stone-700';
+        b.className = on
+          ? 'py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold'
+          : `py-1.5 rounded-lg border border-stone-200 ${baseBg} text-xs font-semibold`;
+      });
+    }
+
+    async function copyBankNo() {
+      const raw = (document.getElementById('bank-account-no')?.textContent || '').replace(/[^\d]/g, '');
+      if (!raw) return;
+      try {
+        await navigator.clipboard.writeText(raw);
+        const lbl = document.getElementById('copy-bank-label');
+        if (lbl) {
+          lbl.textContent = I18N[currentLang].btnCopied;
+          setTimeout(() => { lbl.textContent = I18N[currentLang].btnCopy; }, 1800);
+        }
+      } catch (_) {}
+    }
+
+    async function copyPromptPay() {
+      const raw = (document.getElementById('promptpay')?.textContent || '').replace(/[^\d]/g, '');
+      if (!raw) return;
+      try { await navigator.clipboard.writeText(raw); } catch (_) {}
+    }
+
+    // Apply saved preferences on initial load
+    setDonationLang(currentLang);
+    try {
+      const fs = localStorage.getItem('wnw_font_scale') || 'md';
+      const rm = localStorage.getItem('wnw_read_mode') || 'light';
+      setFontScale(fs);
+      setReadMode(rm);
+    } catch (_) {}
+  </script>
 
   <script src="../assets/app-config.js"></script>
   <script src="./donation-common.js"></script>
-  <script src="./donation.js"></script>
+  <script src="./donation.js?v=20261129-bento"></script>
+  <script src="../assets/samanera-r-ai.js?v=20261129" data-base=".."></script>
 </body>
 </html>

@@ -2,152 +2,735 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>ทำเนียบบุคลากร — โรงเรียนวัดหนองแวงวิทยา</title>
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../assets/app-config.js?v=20260926-favicon"></script>
-  <link rel="stylesheet" href="../assets/wnw-bento-theme.css?v=20261128-v2">
-</head>
-<body class="min-h-screen wnw-canvas text-stone-900">
-  <div id="wnw-subweb-nav"></div>
 
-  <!-- Subweb Hero -->
-  <section class="subweb-hero text-white py-12 sm:py-16">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-      <a href="../index.html" class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200 hover:text-white mb-4 transition-colors">
-        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> กลับหน้าหลัก
-      </a>
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-        <div>
-          <p class="font-num text-xs font-bold tracking-[0.2em] uppercase text-amber-300 mb-2">PEOPLE OF WNW</p>
-          <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">ทำเนียบบุคลากร</h1>
-          <p class="text-sm sm:text-base text-stone-300 mt-2 max-w-2xl">คณะผู้บริหาร คณะครู บุคลากร และครูพิเศษ โรงเรียนวัดหนองแวงวิทยา คลิกที่การ์ดเพื่อดูประวัติการศึกษาและข้อมูลติดต่อ</p>
+  <!-- Self-Contained Minimal × Architectural Bento Grid CSS -->
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --surface-soft: #f0eee8;
+      --ink: #111110;
+      --ink-2: #52504c;
+      --accent: #c87d20;
+      --line: rgba(17, 17, 16, 0.085);
+      --line-hover: rgba(17, 17, 16, 0.2);
+      --radius: 1.65rem;
+    }
+
+    html { scroll-behavior: smooth; font-size: 16px; transition: font-size 0.2s ease; }
+    html[data-font-scale="sm"] { font-size: 14.5px; }
+    html[data-font-scale="lg"] { font-size: 18px; }
+    html[data-read-mode="sepia"] body { background-color: #f3ead8 !important; color: #231b12 !important; }
+    html[data-read-mode="sepia"] .bento { background: #fbf5e7 !important; border-color: rgba(146, 98, 42, 0.2) !important; }
+    html[data-read-mode="sepia"] footer { background: #fbf5e7 !important; }
+
+    body {
+      font-family: 'Noto Sans Thai', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-display { font-family: 'Prompt', 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif; letter-spacing: -0.02em; }
+    .font-num { font-family: 'Plus Jakarta Sans', 'Prompt', sans-serif; font-variant-numeric: tabular-nums; }
+    .lucide { width: 1em; height: 1em; }
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    #scroll-progress-bar {
+      position: fixed; top: 0; left: 0; height: 2px; width: 0%; z-index: 95;
+      background: linear-gradient(90deg, #b45309 0%, #f59e0b 100%);
+      transition: width 0.08s linear; pointer-events: none;
+    }
+
+    /* High-Contrast Minimal Floating Navbar */
+    .nav-shell {
+      background: rgba(255, 255, 255, 0.94) !important;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(17, 17, 16, 0.09) !important;
+      box-shadow: 0 10px 28px -16px rgba(17, 17, 16, 0.16);
+      color: #111110 !important;
+    }
+    .nav-item { color: #3f3d3a !important; }
+    .nav-item:hover { background: #f0eee8 !important; color: #111110 !important; }
+    .nav-item.is-active { background: #111110 !important; color: #ffffff !important; }
+    .nav-lang-btn { color: #52504c !important; }
+    .nav-lang-btn.is-active { background: #111110 !important; color: #ffffff !important; }
+
+    /* Minimal Bento Cards */
+    .bento {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 2px 10px -4px rgba(17, 17, 16, 0.05);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.25s ease,
+                  box-shadow 0.25s ease;
+      overflow: hidden;
+    }
+    .bento-interactive:hover {
+      transform: translateY(-3px);
+      border-color: var(--line-hover);
+      box-shadow: 0 18px 36px -22px rgba(17, 17, 16, 0.16);
+    }
+    .bento-warm {
+      background: linear-gradient(160deg, #ffffff 0%, #f9f5ec 100%);
+      border-color: rgba(180, 110, 24, 0.18);
+    }
+
+    /* Fixed-Size Portrait Avatars (100% Immune to Tailwind Preflight/Overflow!) */
+    .wnw-avatar-md {
+      width: 80px !important; height: 80px !important;
+      min-width: 80px; min-height: 80px; max-width: 80px; max-height: 80px;
+      object-fit: cover !important; object-position: center top !important; display: block;
+    }
+    .wnw-avatar-lg {
+      width: 96px !important; height: 96px !important;
+      min-width: 96px; min-height: 96px; max-width: 96px; max-height: 96px;
+      object-fit: cover !important; object-position: center top !important; display: block;
+    }
+
+    /* Mobile Bottom Dock */
+    .mobile-dock {
+      padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-top: 1px solid var(--line);
+    }
+    @media (max-width: 1023px) { body { padding-bottom: 74px; } }
+  </style>
+</head>
+<body class="min-h-screen overflow-x-hidden selection:bg-amber-200 selection:text-stone-950">
+
+  <div id="scroll-progress-bar" aria-hidden="true"></div>
+
+  <!-- ====================================================================== -->
+  <!-- UNIFIED MINIMAL FLOATING NAVBAR                                        -->
+  <!-- ====================================================================== -->
+  <header class="sticky top-3 z-[60] px-3 sm:px-6 pt-3">
+    <nav class="nav-shell max-w-6xl mx-auto rounded-full px-3 sm:px-4">
+      <div class="flex items-center justify-between h-14 sm:h-16 gap-2">
+        <a href="../index.html?lang=th" id="home-brand-link" class="flex items-center gap-2.5 min-w-0">
+          <div id="nav-logo-frame" class="w-9 h-9 rounded-full bg-stone-900 border border-amber-400/35 flex items-center justify-center overflow-hidden shrink-0">
+            <img id="nav-logo-img" src="" alt="โลโก้โรงเรียน" class="w-full h-full object-contain hidden">
+            <span id="nav-logo-icon" class="font-num font-bold text-[11px] text-amber-300">WNW</span>
+          </div>
+          <div class="min-w-0">
+            <span id="nav-school-name" class="font-display block text-sm font-semibold text-stone-900 leading-tight truncate">โรงเรียนวัดหนองแวงวิทยา</span>
+            <span id="nav-school-sub" class="block text-[10px] text-stone-500 truncate">Khon Kaen • Royal Monastery</span>
+          </div>
+        </a>
+
+        <div class="hidden lg:flex items-center gap-0.5 text-[13px] font-medium">
+          <a href="../index.html?lang=th" class="home-nav-link nav-item px-3.5 py-2 rounded-full transition-colors" data-i18n="navHome">หน้าหลัก</a>
+          <a href="../about/index.html" class="nav-item px-3.5 py-2 rounded-full transition-colors" data-i18n="navAbout">เกี่ยวกับ</a>
+          <a href="./index.html" class="nav-item is-active px-3.5 py-2 rounded-full transition-colors" data-i18n="navPeople">บุคลากร</a>
+          <a href="../news/index.html" class="nav-item px-3.5 py-2 rounded-full transition-colors" data-i18n="navNews">ข่าวสาร</a>
+          <a href="../alumni/index.html" class="nav-item px-3.5 py-2 rounded-full transition-colors" data-i18n="navAlumni">ทำเนียบรุ่น</a>
         </div>
-        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
-          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-3 text-center">
-            <span id="count-exec" class="font-num block text-2xl font-extrabold text-amber-300">-</span>
-            <span class="text-[11px] text-stone-300">ผู้บริหาร</span>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- TH / EN Switcher -->
+          <div class="inline-flex items-center bg-stone-100 border border-stone-200/80 rounded-full p-0.5 text-[11px] font-num font-bold">
+            <button type="button" data-lang-switch="th" onclick="setPeopleLang('th')" class="nav-lang-btn is-active px-2.5 py-1 rounded-full transition-all">TH</button>
+            <button type="button" data-lang-switch="en" onclick="setPeopleLang('en')" class="nav-lang-btn px-2.5 py-1 rounded-full transition-all">EN</button>
           </div>
-          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-3 text-center">
-            <span id="count-teacher" class="font-num block text-2xl font-extrabold text-white">-</span>
-            <span class="text-[11px] text-stone-300">ครู/บุคลากร</span>
+
+          <!-- Quiet Font-Size Popover -->
+          <div class="relative">
+            <button type="button" id="nav-a11y-btn" onclick="toggleNavA11y()" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 border border-stone-200/80 text-stone-900 flex items-center justify-center font-display font-bold text-xs transition-colors" title="ปรับขนาดตัวอักษร" aria-label="Font Size">ก+</button>
+            <div id="nav-a11y-popover" class="hidden absolute right-0 top-full mt-2.5 w-60 bg-white text-stone-900 rounded-3xl border border-stone-200 shadow-2xl p-4 z-50">
+              <p class="font-display font-semibold text-xs text-stone-900 mb-2" data-i18n="a11yFontLabel">ขนาดตัวอักษร</p>
+              <div class="grid grid-cols-3 gap-1.5 mb-3">
+                <button type="button" data-font-btn="sm" onclick="setFontScale('sm')" class="a11y-font-btn py-1.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700" data-i18n="fontSm">ก- เล็ก</button>
+                <button type="button" data-font-btn="md" onclick="setFontScale('md')" class="a11y-font-btn py-1.5 rounded-xl border border-stone-900 bg-stone-900 text-white text-xs font-semibold" data-i18n="fontMd">ก ปกติ</button>
+                <button type="button" data-font-btn="lg" onclick="setFontScale('lg')" class="a11y-font-btn py-1.5 rounded-xl border border-stone-200 text-sm font-semibold text-stone-700" data-i18n="fontLg">ก+ ใหญ่</button>
+              </div>
+              <p class="font-display font-semibold text-xs text-stone-900 mb-2" data-i18n="a11yModeLabel">โทนสีหน้าจอ</p>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" data-read-btn="light" onclick="setReadMode('light')" class="a11y-read-btn py-1.5 rounded-xl border border-stone-900 bg-stone-900 text-white text-xs font-semibold" data-i18n="modeLight">สว่างปกติ</button>
+                <button type="button" data-read-btn="sepia" onclick="setReadMode('sepia')" class="a11y-read-btn py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs font-semibold" data-i18n="modeSepia">ถนอมสายตา</button>
+              </div>
+            </div>
           </div>
-          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-3 text-center">
-            <span id="count-special" class="font-num block text-2xl font-extrabold text-orange-300">-</span>
-            <span class="text-[11px] text-stone-300">ครูพิเศษ</span>
-          </div>
+
+          <a href="../admission/index.html" class="hidden sm:inline-flex items-center gap-1.5 bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-full text-xs font-semibold transition-colors">
+            <span data-i18n="navApply">สมัครเรียน</span> <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+          </a>
+
+          <button id="mobile-menu-btn" type="button" class="lg:hidden w-9 h-9 rounded-full bg-stone-100 border border-stone-200/80 text-stone-900 flex items-center justify-center" aria-label="Menu">
+            <i data-lucide="menu" id="menu-icon-open" class="w-4 h-4 block"></i>
+            <i data-lucide="x" id="menu-icon-close" class="w-4 h-4 hidden"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Mobile Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden max-w-6xl mx-auto mt-2 rounded-[1.5rem] bg-white/95 backdrop-blur-2xl border border-stone-200 shadow-2xl overflow-hidden">
+      <div class="p-4 grid grid-cols-2 gap-2 text-xs font-semibold">
+        <a href="../index.html?lang=th" class="home-nav-link px-3.5 py-3 rounded-2xl bg-stone-50 text-stone-800 flex items-center gap-2"><i data-lucide="home" class="w-4 h-4 text-amber-600"></i> <span data-i18n="navHome">หน้าหลัก</span></a>
+        <a href="../about/index.html" class="px-3.5 py-3 rounded-2xl bg-stone-50 text-stone-800 flex items-center gap-2"><i data-lucide="landmark" class="w-4 h-4 text-amber-600"></i> <span data-i18n="navAbout">เกี่ยวกับ</span></a>
+        <a href="../news/index.html" class="px-3.5 py-3 rounded-2xl bg-stone-50 text-stone-800 flex items-center gap-2"><i data-lucide="newspaper" class="w-4 h-4 text-amber-600"></i> <span data-i18n="navNews">ข่าวสาร</span></a>
+        <a href="../achievements/index.html" class="px-3.5 py-3 rounded-2xl bg-stone-50 text-stone-800 flex items-center gap-2"><i data-lucide="award" class="w-4 h-4 text-amber-600"></i> <span data-i18n="navAwards">ผลงาน</span></a>
+        <a href="../alumni/index.html" class="px-3.5 py-3 rounded-2xl bg-stone-50 text-stone-800 flex items-center gap-2"><i data-lucide="book-open" class="w-4 h-4 text-amber-600"></i> <span data-i18n="navAlumni">ทำเนียบรุ่น</span></a>
+        <a href="../donation/index.html" class="px-3.5 py-3 rounded-2xl bg-stone-50 text-stone-800 flex items-center gap-2"><i data-lucide="heart-handshake" class="w-4 h-4 text-rose-600"></i> <span data-i18n="navDonate">ร่วมทำบุญ</span></a>
+        <a href="../student-portal/index.html" class="px-3.5 py-3 rounded-2xl bg-stone-100 text-stone-800 text-center">Student Portal</a>
+        <a href="../admission/index.html" class="px-3.5 py-3 rounded-2xl bg-stone-900 text-white text-center" data-i18n="navApply">สมัครเรียน</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ====================================================================== -->
+  <!-- MINIMAL LIGHT EDITORIAL HEADER + STATS BENTO                           -->
+  <!-- ====================================================================== -->
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-6">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div class="max-w-2xl">
+        <a href="../index.html?lang=th" class="home-nav-link inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 hover:text-stone-950 mb-4 transition-colors">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> <span data-i18n="backHome">กลับหน้าหลัก</span>
+        </a>
+        <p class="font-num text-[11px] font-semibold tracking-[0.22em] uppercase text-amber-700 mb-2" data-i18n="heroEyebrow">PEOPLE OF WNW</p>
+        <h1 class="font-display text-3xl sm:text-5xl font-semibold text-stone-950 leading-[1.12] tracking-tight" data-i18n="heroTitle">ทำเนียบบุคลากร</h1>
+        <p class="text-sm sm:text-base text-stone-600 mt-3 leading-relaxed" data-i18n="heroSub">
+          คณะผู้บริหาร คณะครู บุคลากร และครูพิเศษ โรงเรียนวัดหนองแวงวิทยา แตะที่การ์ดเพื่อดูประวัติการศึกษาและข้อมูลติดต่อ
+        </p>
+      </div>
+
+      <!-- Clean 3-Stat Bento Strip -->
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+        <div class="bento px-4 py-3 text-center">
+          <span id="count-exec" class="font-num block text-2xl font-bold text-stone-950">-</span>
+          <span class="text-[11px] text-stone-500" data-i18n="statExec">ผู้บริหาร</span>
+        </div>
+        <div class="bento px-4 py-3 text-center">
+          <span id="count-teacher" class="font-num block text-2xl font-bold text-stone-950">-</span>
+          <span class="text-[11px] text-stone-500" data-i18n="statTeacher">ครู/บุคลากร</span>
+        </div>
+        <div class="bento px-4 py-3 text-center">
+          <span id="count-special" class="font-num block text-2xl font-bold text-amber-700">-</span>
+          <span class="text-[11px] text-stone-500" data-i18n="statSpecial">ครูพิเศษ</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
-    <!-- Filter Bento Bar -->
-    <div class="bento-card p-4 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+  <!-- ====================================================================== -->
+  <!-- MAIN DIRECTORY CONTENT                                                 -->
+  <!-- ====================================================================== -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-10">
+
+    <!-- Minimal Filter Bento Bar -->
+    <div class="bento p-3.5 sm:p-4 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
       <div class="relative flex-1 max-w-xl">
         <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
-        <input id="staff-search" type="search" placeholder="ค้นหาชื่อ ตำแหน่ง กลุ่มสาระ หรือรุ่นศิษย์เก่า..." class="w-full bg-stone-50 border border-stone-200 rounded-2xl py-2.5 pl-11 pr-4 text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-orange-300">
+        <input id="staff-search" type="search" placeholder="ค้นหาชื่อ ตำแหน่ง กลุ่มสาระ หรือรุ่นศิษย์เก่า..." class="w-full bg-[#f6f5f1] border border-stone-200/80 rounded-full py-2.5 pl-11 pr-4 text-base sm:text-sm text-stone-900 focus:outline-none focus:bg-white focus:border-stone-900 transition-colors">
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" data-staff-filter="all" class="staff-filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-stone-900 text-white">ทั้งหมด</button>
-        <button type="button" data-staff-filter="executive" class="staff-filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-stone-100 text-stone-600 hover:text-orange-600">ผู้บริหาร</button>
-        <button type="button" data-staff-filter="teacher" class="staff-filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-stone-100 text-stone-600 hover:text-orange-600">ครูและบุคลากร</button>
-        <button type="button" data-staff-filter="special" class="staff-filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-stone-100 text-stone-600 hover:text-orange-600">ครูพิเศษ</button>
-        <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-amber-50 border border-amber-200/80 text-xs font-semibold text-amber-800 cursor-pointer ml-auto lg:ml-1">
-          <input id="alumni-only-toggle" type="checkbox" class="accent-orange-600 rounded"> เฉพาะศิษย์เก่า
+
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <button type="button" data-staff-filter="all" class="staff-filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold bg-stone-900 text-white transition-colors" data-i18n="filterAll">ทั้งหมด</button>
+        <button type="button" data-staff-filter="executive" class="staff-filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors" data-i18n="filterExec">ผู้บริหาร</button>
+        <button type="button" data-staff-filter="teacher" class="staff-filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors" data-i18n="filterTeacher">ครูและบุคลากร</button>
+        <button type="button" data-staff-filter="special" class="staff-filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors" data-i18n="filterSpecial">ครูพิเศษ</button>
+        <label class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-amber-50 border border-amber-200/80 text-xs font-semibold text-amber-900 cursor-pointer ml-auto lg:ml-1">
+          <input id="alumni-only-toggle" type="checkbox" class="accent-stone-900 rounded"> <span data-i18n="filterAlumniOnly">เฉพาะศิษย์เก่า</span>
         </label>
       </div>
     </div>
 
-    <div id="staff-loading" class="bento-card p-10 text-center text-sm text-stone-500">กำลังโหลดข้อมูลบุคลากร...</div>
-    <div id="staff-empty" class="hidden bento-card p-10 text-center text-sm text-stone-400">ไม่พบรายชื่อบุคลากรที่ตรงกับคำค้นหา</div>
+    <div id="staff-loading" class="bento p-12 text-center text-sm text-stone-500" data-i18n="loadingText">กำลังโหลดข้อมูลบุคลากร...</div>
+    <div id="staff-empty" class="hidden bento p-12 text-center text-sm text-stone-400" data-i18n="emptyText">ไม่พบรายชื่อบุคลากรที่ตรงกับคำค้นหา</div>
 
+    <!-- Executives -->
     <section id="executive-section" class="hidden">
-      <h2 class="font-display text-xl font-bold text-stone-900 mb-4 flex items-center gap-2">
-        <span class="w-8 h-8 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center"><i data-lucide="award" class="w-4 h-4"></i></span>
-        คณะผู้บริหาร
-      </h2>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-display text-xl font-semibold text-stone-950 flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-stone-900 text-amber-300 flex items-center justify-center"><i data-lucide="award" class="w-4 h-4"></i></span>
+          <span data-i18n="secExec">คณะผู้บริหาร</span>
+        </h2>
+      </div>
       <div id="executives-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
     </section>
 
+    <!-- Teachers -->
     <section id="teacher-section" class="hidden">
-      <h2 class="font-display text-xl font-bold text-stone-900 mb-4 flex items-center gap-2">
-        <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i data-lucide="users" class="w-4 h-4"></i></span>
-        คณะครูและบุคลากร
-      </h2>
-      <div id="teachers-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-display text-xl font-semibold text-stone-950 flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-stone-100 border border-stone-200 text-stone-800 flex items-center justify-center"><i data-lucide="users" class="w-4 h-4"></i></span>
+          <span data-i18n="secTeacher">คณะครูและบุคลากร</span>
+        </h2>
+      </div>
+      <div id="teachers-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-4"></div>
     </section>
 
+    <!-- Special Teachers -->
     <section id="special-section" class="hidden">
-      <h2 class="font-display text-xl font-bold text-stone-900 mb-4 flex items-center gap-2">
-        <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center"><i data-lucide="star" class="w-4 h-4"></i></span>
-        คณะครูพิเศษ
-      </h2>
-      <div id="special-teachers-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-display text-xl font-semibold text-stone-950 flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-800 flex items-center justify-center"><i data-lucide="star" class="w-4 h-4"></i></span>
+          <span data-i18n="secSpecial">คณะครูพิเศษ</span>
+        </h2>
+      </div>
+      <div id="special-teachers-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-4"></div>
     </section>
   </main>
 
-  <!-- Staff Profile Modal -->
+  <!-- ====================================================================== -->
+  <!-- MINIMAL STAFF PROFILE MODAL                                            -->
+  <!-- ====================================================================== -->
   <div id="staff-profile-modal" class="fixed inset-0 z-[120] hidden items-center justify-center p-4">
-    <div class="absolute inset-0 bg-stone-950/60 backdrop-blur-sm" onclick="closeStaffModal()"></div>
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeStaffModal()"></div>
     <div class="bg-white relative z-10 w-full max-w-2xl max-h-[90vh] rounded-[2rem] overflow-hidden shadow-2xl border border-stone-200 flex flex-col">
-      <div class="flex justify-between items-center p-5 sm:p-6 border-b border-stone-100 bg-orange-50/40">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center"><i data-lucide="user-round" class="w-5 h-5"></i></div>
-          <div><h2 class="font-display text-lg font-bold text-stone-900">ข้อมูลบุคลากร</h2><p class="text-xs text-stone-500">ทำเนียบบุคลากรโรงเรียนวัดหนองแวงวิทยา</p></div>
+      <div class="flex justify-between items-center px-6 py-4 border-b border-stone-100">
+        <div>
+          <h2 class="font-display text-base font-semibold text-stone-950" data-i18n="modalTitle">ข้อมูลบุคลากร</h2>
+          <p class="text-[11px] text-stone-500" data-i18n="modalSub">ทำเนียบบุคลากรโรงเรียนวัดหนองแวงวิทยา</p>
         </div>
-        <button type="button" onclick="closeStaffModal()" class="w-9 h-9 rounded-full bg-white hover:bg-red-50 text-stone-400 hover:text-red-500 flex items-center justify-center border border-stone-200"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button type="button" onclick="closeStaffModal()" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div class="overflow-y-auto p-5 sm:p-7">
+
+      <div class="overflow-y-auto p-6 sm:p-7">
         <div class="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
-          <img id="staff-modal-img" src="" alt="รูปบุคลากร" class="wnw-avatar-lg rounded-3xl bg-stone-100 border-4 border-white shadow-md shrink-0">
+          <img id="staff-modal-img" src="" alt="รูปบุคลากร" class="wnw-avatar-lg rounded-3xl bg-stone-100 border border-stone-200 shadow-sm shrink-0">
           <div class="flex-1 text-center sm:text-left min-w-0">
-            <div id="staff-modal-badges" class="flex flex-wrap gap-2 justify-center sm:justify-start mb-2"></div>
-            <h3 id="staff-modal-name" class="font-display text-2xl font-bold text-stone-900"></h3>
-            <p id="staff-modal-position" class="text-sm font-semibold text-orange-600 mt-1"></p>
-            <p id="staff-modal-department" class="text-sm text-stone-500 mt-0.5"></p>
+            <div id="staff-modal-badges" class="flex flex-wrap gap-1.5 justify-center sm:justify-start mb-2"></div>
+            <h3 id="staff-modal-name" class="font-display text-2xl font-semibold text-stone-950"></h3>
+            <p id="staff-modal-position" class="text-sm font-semibold text-amber-700 mt-1"></p>
+            <p id="staff-modal-department" class="text-xs sm:text-sm text-stone-500 mt-0.5"></p>
           </div>
         </div>
+
         <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="sm:col-span-2 rounded-2xl bg-stone-50 border border-stone-200/70 p-4 sm:p-5">
-            <h4 class="font-display font-bold text-stone-800 flex items-center gap-2 mb-2.5 text-sm"><i data-lucide="graduation-cap" class="w-4 h-4 text-orange-500"></i> ประวัติการศึกษา</h4>
-            <div id="staff-modal-education" class="space-y-1.5 text-sm text-stone-600 leading-relaxed"><p>–</p></div>
+          <div class="sm:col-span-2 rounded-2xl bg-[#f6f5f1] border border-stone-200/70 p-4 sm:p-5">
+            <h4 class="font-display font-semibold text-stone-900 flex items-center gap-2 mb-2 text-xs sm:text-sm"><i data-lucide="graduation-cap" class="w-4 h-4 text-amber-700"></i> <span data-i18n="modalEdu">ประวัติการศึกษา</span></h4>
+            <div id="staff-modal-education" class="space-y-1.5 text-xs sm:text-sm text-stone-600 leading-relaxed"><p>–</p></div>
           </div>
-          <div class="rounded-2xl bg-orange-50/60 border border-orange-100 p-4">
-            <p class="text-[11px] font-bold text-stone-400 mb-1">เบอร์โทรศัพท์</p>
-            <a id="staff-modal-phone-link" href="#" class="text-sm font-semibold text-orange-700 hover:underline break-all"><span id="staff-modal-phone">–</span></a>
+
+          <div class="rounded-2xl bg-stone-50 border border-stone-200/70 p-4">
+            <p class="text-[11px] font-semibold text-stone-400 mb-1" data-i18n="modalPhone">เบอร์โทรศัพท์</p>
+            <a id="staff-modal-phone-link" href="#" class="text-sm font-semibold text-stone-900 hover:text-amber-700 break-all"><span id="staff-modal-phone">–</span></a>
           </div>
-          <div class="rounded-2xl bg-sky-50/60 border border-sky-100 p-4">
-            <p class="text-[11px] font-bold text-stone-400 mb-1">Email</p>
-            <a id="staff-modal-email-link" href="#" class="text-sm font-semibold text-sky-700 hover:underline break-all"><span id="staff-modal-email">–</span></a>
+          <div class="rounded-2xl bg-stone-50 border border-stone-200/70 p-4">
+            <p class="text-[11px] font-semibold text-stone-400 mb-1">Email</p>
+            <a id="staff-modal-email-link" href="#" class="text-sm font-semibold text-stone-900 hover:text-amber-700 break-all"><span id="staff-modal-email">–</span></a>
           </div>
-          <div class="rounded-2xl bg-amber-50/60 border border-amber-100 p-4">
-            <p class="text-[11px] font-bold text-stone-400 mb-1">สถานะศิษย์เก่า</p>
-            <p id="staff-modal-alumni-status" class="text-sm font-semibold text-amber-800">–</p>
+          <div class="rounded-2xl bg-amber-50/60 border border-amber-200/60 p-4">
+            <p class="text-[11px] font-semibold text-amber-800/70 mb-1" data-i18n="modalAlumni">สถานะศิษย์เก่า</p>
+            <p id="staff-modal-alumni-status" class="text-xs sm:text-sm font-semibold text-stone-900">–</p>
           </div>
-          <div class="rounded-2xl bg-amber-50/60 border border-amber-100 p-4">
-            <p class="text-[11px] font-bold text-stone-400 mb-1">รุ่นศิษย์เก่า</p>
-            <p id="staff-modal-alumni-batch" class="text-sm font-semibold text-amber-800">–</p>
+          <div class="rounded-2xl bg-amber-50/60 border border-amber-200/60 p-4">
+            <p class="text-[11px] font-semibold text-amber-800/70 mb-1" data-i18n="modalBatch">รุ่นศิษย์เก่า</p>
+            <p id="staff-modal-alumni-batch" class="text-xs sm:text-sm font-semibold text-stone-900">–</p>
           </div>
-          <div class="sm:col-span-2 rounded-2xl bg-fuchsia-50/70 border border-fuchsia-100 p-4">
-            <p class="text-[11px] font-bold text-stone-400 mb-1">ทุนเฉลิมราชกุมารี</p>
-            <p id="staff-modal-royal-scholarship" class="text-sm font-semibold text-fuchsia-800">–</p>
+          <div class="sm:col-span-2 rounded-2xl bg-stone-50 border border-stone-200/70 p-4">
+            <p class="text-[11px] font-semibold text-stone-400 mb-1" data-i18n="modalScholar">ทุนเฉลิมราชกุมารี</p>
+            <p id="staff-modal-royal-scholarship" class="text-xs sm:text-sm font-semibold text-stone-800">–</p>
           </div>
         </div>
+
         <div id="staff-modal-live-status" class="mt-4 text-[11px] text-stone-400 text-center"></div>
       </div>
     </div>
   </div>
 
-  <div id="wnw-subweb-footer"></div>
+  <!-- CALM EDITORIAL FOOTER -->
+  <footer class="border-t border-stone-200/80 bg-white mt-14">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 py-9 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+      <div>
+        <p id="footer-school-name" class="font-display text-sm font-semibold text-stone-900">โรงเรียนวัดหนองแวงวิทยา</p>
+        <p id="footer-address" class="text-xs text-stone-500 mt-1">วัดหนองแวง พระอารามหลวง จังหวัดขอนแก่น</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-stone-500">
+        <a href="../index.html?lang=th" class="home-nav-link hover:text-stone-900" data-i18n="navHome">หน้าหลัก</a>
+        <a href="../about/index.html" class="hover:text-stone-900" data-i18n="navAbout">เกี่ยวกับ</a>
+        <a href="../news/index.html" class="hover:text-stone-900" data-i18n="navNews">ข่าวสาร</a>
+        <a href="../achievements/index.html" class="hover:text-stone-900" data-i18n="navAwards">ผลงาน</a>
+        <a href="../alumni/index.html" class="hover:text-stone-900" data-i18n="navAlumni">ทำเนียบรุ่น</a>
+        <a href="../donation/index.html" class="hover:text-stone-900" data-i18n="navDonate">ร่วมทำบุญ</a>
+      </div>
+    </div>
+  </footer>
 
-  <script src="../assets/wnw-shared.js?v=20261128-v2"></script>
-  <script src="./personnel.js?v=20261128-v2"></script>
+  <!-- MINIMAL MOBILE BOTTOM DOCK (< 1024px) -->
+  <nav class="mobile-dock fixed bottom-0 inset-x-0 z-[70] lg:hidden px-2 pt-1.5" aria-label="Mobile Navigation">
+    <div class="grid grid-cols-5 gap-1 max-w-md mx-auto text-center">
+      <a href="../index.html?lang=th" class="home-nav-link flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="home" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navHome">หน้าหลัก</span>
+      </a>
+      <a href="../about/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="landmark" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navAbout">เกี่ยวกับ</span>
+      </a>
+      <a href="./index.html" class="flex flex-col items-center justify-center py-1 text-stone-950 font-semibold">
+        <i data-lucide="users" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navPeople">บุคลากร</span>
+      </a>
+      <a href="../alumni/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="book-open" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navAlumni">ทำเนียบรุ่น</span>
+      </a>
+      <a href="../news/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="newspaper" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navNews">ข่าวสาร</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- ====================================================================== -->
+  <!-- SELF-CONTAINED BILINGUAL PERSONNEL ENGINE + SUPABASE LIVE SYNC         -->
+  <!-- ====================================================================== -->
+  <script id="wnw-personnel-minimal-engine">
+    let currentLang = 'th';
+    try {
+      const l = localStorage.getItem('wnw_lang');
+      if (l === 'en' || l === 'th') currentLang = l;
+    } catch (_) {}
+
+    const STAFF_STORE = { executives: [], teachers: [], specialTeachers: [] };
+    let SITE_INFO = {
+      nameTh: 'โรงเรียนวัดหนองแวงวิทยา',
+      nameEn: 'Wat Nongwang Wittaya School',
+      address: 'วัดหนองแวง พระอารามหลวง อำเภอเมือง จังหวัดขอนแก่น 40000'
+    };
+    let activeCategory = 'all';
+
+    const PEOPLE_I18N = {
+      th: {
+        navHome: 'หน้าหลัก', navAbout: 'เกี่ยวกับ', navPeople: 'บุคลากร', navNews: 'ข่าวสาร',
+        navAwards: 'ผลงาน', navAlumni: 'ทำเนียบรุ่น', navDonate: 'ร่วมทำบุญ', navApply: 'สมัครเรียน',
+        backHome: 'กลับหน้าหลัก', heroEyebrow: 'PEOPLE OF WNW', heroTitle: 'ทำเนียบบุคลากร',
+        heroSub: 'คณะผู้บริหาร คณะครู บุคลากร และครูพิเศษ โรงเรียนวัดหนองแวงวิทยา แตะที่การ์ดเพื่อดูประวัติการศึกษาและข้อมูลติดต่อ',
+        statExec: 'ผู้บริหาร', statTeacher: 'ครู/บุคลากร', statSpecial: 'ครูพิเศษ',
+        filterAll: 'ทั้งหมด', filterExec: 'ผู้บริหาร', filterTeacher: 'ครูและบุคลากร',
+        filterSpecial: 'ครูพิเศษ', filterAlumniOnly: 'เฉพาะศิษย์เก่า',
+        loadingText: 'กำลังโหลดข้อมูลบุคลากร...', emptyText: 'ไม่พบรายชื่อบุคลากรที่ตรงกับคำค้นหา',
+        secExec: 'คณะผู้บริหาร', secTeacher: 'คณะครูและบุคลากร', secSpecial: 'คณะครูพิเศษ',
+        modalTitle: 'ข้อมูลบุคลากร', modalSub: 'ทำเนียบบุคลากรโรงเรียนวัดหนองแวงวิทยา',
+        modalEdu: 'ประวัติการศึกษา', modalPhone: 'เบอร์โทรศัพท์', modalAlumni: 'สถานะศิษย์เก่า',
+        modalBatch: 'รุ่นศิษย์เก่า', modalScholar: 'ทุนเฉลิมราชกุมารี',
+        searchPlaceholder: 'ค้นหาชื่อ ตำแหน่ง กลุ่มสาระ หรือรุ่นศิษย์เก่า...',
+        a11yFontLabel: 'ขนาดตัวอักษร', fontSm: 'ก- เล็ก', fontMd: 'ก ปกติ', fontLg: 'ก+ ใหญ่',
+        a11yModeLabel: 'โทนสีหน้าจอ', modeLight: 'สว่างปกติ', modeSepia: 'ถนอมสายตา'
+      },
+      en: {
+        navHome: 'Home', navAbout: 'About', navPeople: 'People', navNews: 'News',
+        navAwards: 'Awards', navAlumni: 'Alumni', navDonate: 'Donate', navApply: 'Apply',
+        backHome: 'Back to Home', heroEyebrow: 'PEOPLE OF WNW', heroTitle: 'Leadership & Faculty',
+        heroSub: 'School executives, teachers, staff, and special lecturers of Wat Nongwang Wittaya School. Tap any card to view full credentials.',
+        statExec: 'Executives', statTeacher: 'Faculty', statSpecial: 'Special',
+        filterAll: 'All', filterExec: 'Executives', filterTeacher: 'Faculty & Staff',
+        filterSpecial: 'Special Lecturers', filterAlumniOnly: 'Alumni Only',
+        loadingText: 'Loading directory...', emptyText: 'No matching staff found',
+        secExec: 'School Leadership', secTeacher: 'Faculty & Staff', secSpecial: 'Special Lecturers',
+        modalTitle: 'Faculty Profile', modalSub: 'Wat Nongwang Wittaya School Directory',
+        modalEdu: 'Education', modalPhone: 'Phone', modalAlumni: 'Alumni Status',
+        modalBatch: 'Alumni Class', modalScholar: 'Royal Scholarship',
+        searchPlaceholder: 'Search name, role, department, or alumni class...',
+        a11yFontLabel: 'Font Size', fontSm: 'A- Small', fontMd: 'A Normal', fontLg: 'A+ Large',
+        a11yModeLabel: 'Reading Tone', modeLight: 'Light', modeSepia: 'Warm Sepia'
+      }
+    };
+
+    function esc(v) {
+      return String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;');
+    }
+
+    function avatarFallback(name = 'บ') {
+      const ch = String(name).trim().slice(0, 2) || 'บ';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" rx="32" fill="#f0eee8"/><circle cx="80" cy="62" r="28" fill="#c87d20"/><rect x="34" y="98" width="92" height="44" rx="22" fill="#141413"/><text x="80" y="152" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#52504c">${esc(ch)}</text></svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function normalize(raw = {}) {
+      const al = raw.isAlumni ?? raw.is_alumni ?? false;
+      return {
+        ...raw,
+        name: raw.name || raw.full_name || '',
+        img: raw.img || raw.image_url || '',
+        position: raw.position || '',
+        department: raw.department || '',
+        education: raw.education || '',
+        phone: raw.phone || '',
+        email: raw.email || '',
+        isAlumni: al === true || ['true', '1', 'yes', 'on'].includes(String(al).toLowerCase()),
+        alumniBatch: raw.alumniBatch || raw.alumni_batch || '',
+        isRoyalScholarship: !!(raw.isRoyalScholarship ?? raw.is_royal_scholarship),
+        royalScholarshipBatch: raw.royalScholarshipBatch || raw.royal_scholarship_batch || '',
+        royalScholarshipPhase: raw.royalScholarshipPhase || raw.royal_scholarship_phase || ''
+      };
+    }
+
+    function setPeopleLang(lang) {
+      currentLang = lang === 'en' ? 'en' : 'th';
+      document.documentElement.lang = currentLang;
+      try { localStorage.setItem('wnw_lang', currentLang); } catch (_) {}
+      const dict = PEOPLE_I18N[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        if (dict[k] !== undefined) el.textContent = dict[k];
+      });
+      document.querySelectorAll('[data-lang-switch]').forEach(b => b.classList.toggle('is-active', b.dataset.langSwitch === currentLang));
+      const inp = document.getElementById('staff-search');
+      if (inp) inp.placeholder = dict.searchPlaceholder;
+      document.querySelectorAll('.home-nav-link').forEach(a => a.href = `../index.html?lang=${currentLang}`);
+      const bl = document.getElementById('home-brand-link');
+      if (bl) bl.href = `../index.html?lang=${currentLang}`;
+      applyBranding();
+      renderLists();
+    }
+
+    function applyBranding() {
+      const isEn = currentLang === 'en';
+      const name = isEn ? (SITE_INFO.nameEn || 'Wat Nongwang Wittaya School') : (SITE_INFO.nameTh || 'โรงเรียนวัดหนองแวงวิทยา');
+      document.title = isEn ? `Leadership & Faculty — ${name}` : `ทำเนียบบุคลากร — ${name}`;
+      document.getElementById('nav-school-name').textContent = name;
+      document.getElementById('nav-school-sub').textContent = isEn ? 'Khon Kaen • Royal Monastery' : (SITE_INFO.nameEn || 'Wat Nongwang Wittaya School');
+      document.getElementById('footer-school-name').textContent = name;
+      document.getElementById('footer-address').textContent = SITE_INFO.address || '';
+    }
+
+    /* Quiet Accessibility Controls */
+    function toggleNavA11y(force) {
+      const p = document.getElementById('nav-a11y-popover');
+      if (!p) return;
+      const open = typeof force === 'boolean' ? force : p.classList.contains('hidden');
+      p.classList.toggle('hidden', !open);
+    }
+    function setFontScale(scale) {
+      const v = ['sm', 'md', 'lg'].includes(scale) ? scale : 'md';
+      document.documentElement.setAttribute('data-font-scale', v);
+      try { localStorage.setItem('wnw_font_scale', v); } catch (_) {}
+      document.querySelectorAll('.a11y-font-btn').forEach(b => {
+        const a = b.dataset.fontBtn === v;
+        b.className = a
+          ? 'a11y-font-btn py-1.5 rounded-xl border border-stone-900 bg-stone-900 text-white text-xs font-semibold'
+          : 'a11y-font-btn py-1.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50';
+      });
+    }
+    function setReadMode(mode) {
+      const v = mode === 'sepia' ? 'sepia' : 'light';
+      document.documentElement.setAttribute('data-read-mode', v);
+      try { localStorage.setItem('wnw_read_mode', v); } catch (_) {}
+      document.querySelectorAll('.a11y-read-btn').forEach(b => {
+        const a = b.dataset.readBtn === v;
+        b.className = a
+          ? 'a11y-read-btn py-1.5 rounded-xl border border-stone-900 bg-stone-900 text-white text-xs font-semibold'
+          : 'a11y-read-btn py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-xs font-semibold';
+      });
+    }
+    document.addEventListener('click', e => {
+      const pop = document.getElementById('nav-a11y-popover'), btn = document.getElementById('nav-a11y-btn');
+      if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && e.target !== btn) pop.classList.add('hidden');
+    });
+
+    function renderLists() {
+      const q = (document.getElementById('staff-search')?.value || '').trim().toLowerCase();
+      const alumniOnly = !!document.getElementById('alumni-only-toggle')?.checked;
+
+      const filterFn = p => {
+        if (alumniOnly && !p.isAlumni) return false;
+        if (!q) return true;
+        return `${p.name} ${p.position} ${p.department} ${p.education} ${p.alumniBatch}`.toLowerCase().includes(q);
+      };
+
+      const execs = STAFF_STORE.executives.map((p, idx) => ({ p, idx })).filter(({ p }) => filterFn(p));
+      const teachers = STAFF_STORE.teachers.map((p, idx) => ({ p, idx })).filter(({ p }) => filterFn(p));
+      const specials = STAFF_STORE.specialTeachers.map((p, idx) => ({ p, idx })).filter(({ p }) => filterFn(p));
+
+      const showExec = (activeCategory === 'all' || activeCategory === 'executive') && execs.length > 0;
+      const showTeacher = (activeCategory === 'all' || activeCategory === 'teacher') && teachers.length > 0;
+      const showSpecial = (activeCategory === 'all' || activeCategory === 'special') && specials.length > 0;
+
+      document.getElementById('executive-section').classList.toggle('hidden', !showExec);
+      document.getElementById('teacher-section').classList.toggle('hidden', !showTeacher);
+      document.getElementById('special-section').classList.toggle('hidden', !showSpecial);
+
+      const loaded = document.getElementById('staff-loading').classList.contains('hidden');
+      document.getElementById('staff-empty').classList.toggle('hidden', !loaded || showExec || showTeacher || showSpecial);
+
+      document.getElementById('executives-container').innerHTML = execs.map(({ p, idx }) => `
+        <button type="button" onclick="openStaffModal('executives',${idx})" class="bento bento-interactive p-6 flex flex-col items-center text-center group cursor-pointer">
+          <img src="${esc(p.img || avatarFallback(p.name))}" alt="${esc(p.name)}" width="96" height="96" class="wnw-avatar-lg rounded-full border-2 border-stone-200 shadow-xs mb-4 bg-stone-100" loading="lazy" onerror="this.src='${avatarFallback(p.name)}'">
+          <span class="text-[10px] font-semibold text-white bg-stone-900 px-2.5 py-0.5 rounded-full mb-2">${currentLang === 'en' ? 'Executive' : 'คณะผู้บริหาร'}</span>
+          <h3 class="font-display font-semibold text-stone-950 group-hover:text-amber-700 transition-colors text-sm sm:text-base">${esc(p.name)}</h3>
+          <p class="text-xs text-amber-700 font-medium mt-0.5">${esc(p.position)}</p>
+          ${p.isAlumni ? `<span class="text-[10px] font-semibold text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full mt-2">${currentLang === 'en' ? 'Alumni' : 'ศิษย์เก่า'}${p.alumniBatch ? ' • ' + esc(p.alumniBatch) : ''}</span>` : ''}
+        </button>
+      `).join('');
+
+      document.getElementById('teachers-container').innerHTML = teachers.map(({ p, idx }) => `
+        <button type="button" onclick="openStaffModal('teachers',${idx})" class="bento bento-interactive p-4 flex flex-col items-center text-center group cursor-pointer">
+          <img src="${esc(p.img || avatarFallback(p.name))}" alt="${esc(p.name)}" width="80" height="80" class="wnw-avatar-md rounded-2xl border border-stone-200 mb-3 bg-stone-100" loading="lazy" onerror="this.src='${avatarFallback(p.name)}'">
+          <h3 class="font-display text-xs sm:text-sm font-semibold text-stone-950 group-hover:text-amber-700 transition-colors leading-snug line-clamp-2">${esc(p.name)}</h3>
+          ${p.position ? `<p class="text-[11px] text-amber-700 font-medium mt-0.5 line-clamp-1">${esc(p.position)}</p>` : ''}
+          <p class="text-[10px] text-stone-600 bg-stone-100 px-2.5 py-0.5 rounded-full mt-1.5 line-clamp-1">${esc(p.department || 'ครูและบุคลากร')}</p>
+          ${p.isAlumni ? `<span class="text-[10px] font-semibold text-amber-900 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full mt-1.5">${currentLang === 'en' ? 'Alumni' : 'ศิษย์เก่า'}</span>` : ''}
+        </button>
+      `).join('');
+
+      document.getElementById('special-teachers-container').innerHTML = specials.map(({ p, idx }) => `
+        <button type="button" onclick="openStaffModal('specialTeachers',${idx})" class="bento bento-warm bento-interactive p-4 flex flex-col items-center text-center group cursor-pointer">
+          <img src="${esc(p.img || avatarFallback(p.name))}" alt="${esc(p.name)}" width="80" height="80" class="wnw-avatar-md rounded-2xl border border-amber-200/80 mb-3 bg-amber-50" loading="lazy" onerror="this.src='${avatarFallback(p.name)}'">
+          <span class="text-[10px] font-semibold text-amber-900 bg-amber-100/80 px-2 py-0.5 rounded-full mb-1.5">${currentLang === 'en' ? 'Special' : 'ครูพิเศษ'}</span>
+          <h3 class="font-display text-xs sm:text-sm font-semibold text-stone-950 group-hover:text-amber-700 transition-colors leading-snug line-clamp-2">${esc(p.name)}</h3>
+          <p class="text-[10px] text-stone-600 bg-white border border-stone-200/70 px-2.5 py-0.5 rounded-full mt-1.5 line-clamp-1">${esc(p.department || 'ครูพิเศษ')}</p>
+        </button>
+      `).join('');
+    }
+
+    function populateModal(person, kind, statusText = '') {
+      const img = document.getElementById('staff-modal-img');
+      img.src = person.img || avatarFallback(person.name);
+      img.onerror = () => { img.src = avatarFallback(person.name); };
+      document.getElementById('staff-modal-name').textContent = person.name || '-';
+      document.getElementById('staff-modal-position').textContent = person.position || '';
+      document.getElementById('staff-modal-department').textContent = person.department || '';
+
+      const badges = document.getElementById('staff-modal-badges');
+      const kindLabel = kind === 'executives' ? 'คณะผู้บริหาร' : kind === 'specialTeachers' ? 'ครูพิเศษ' : 'ครูและบุคลากร';
+      badges.innerHTML = `<span class="text-[10px] font-semibold text-white bg-stone-900 px-2.5 py-0.5 rounded-full">${kindLabel}</span>` +
+        (person.isAlumni ? `<span class="text-[10px] font-semibold text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">ศิษย์เก่า${person.alumniBatch ? ' • ' + esc(person.alumniBatch) : ''}</span>` : '');
+
+      const phone = String(person.phone || '').trim();
+      const email = String(person.email || '').trim();
+      document.getElementById('staff-modal-phone').textContent = phone || '–';
+      document.getElementById('staff-modal-email').textContent = email || '–';
+      const pl = document.getElementById('staff-modal-phone-link'), el = document.getElementById('staff-modal-email-link');
+      pl.href = phone ? `tel:${phone.replace(/[^0-9+]/g, '')}` : '#';
+      el.href = email ? `mailto:${email}` : '#';
+      pl.classList.toggle('pointer-events-none', !phone);
+      el.classList.toggle('pointer-events-none', !email);
+
+      const edu = document.getElementById('staff-modal-education');
+      const lines = String(person.education || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+      edu.innerHTML = lines.length
+        ? lines.map(l => `<p class="flex gap-2"><span class="text-amber-600 shrink-0">•</span><span>${esc(l)}</span></p>`).join('')
+        : '<p>–</p>';
+
+      document.getElementById('staff-modal-alumni-status').textContent = person.isAlumni ? 'เคยเป็นศิษย์เก่าโรงเรียน' : 'ไม่ได้ระบุว่าเป็นศิษย์เก่า';
+      document.getElementById('staff-modal-alumni-batch').textContent = person.isAlumni ? (person.alumniBatch || '–') : '–';
+      document.getElementById('staff-modal-royal-scholarship').textContent = person.isRoyalScholarship
+        ? `นักเรียนทุนเฉลิมราชกุมารี${person.royalScholarshipBatch ? ' • ' + person.royalScholarshipBatch : ''}${person.royalScholarshipPhase ? ' • ' + person.royalScholarshipPhase : ''}`
+        : 'ไม่ได้ระบุว่าเป็นนักเรียนทุน';
+      document.getElementById('staff-modal-live-status').textContent = statusText;
+    }
+
+    async function openStaffModal(kind, index) {
+      const person = STAFF_STORE[kind]?.[index];
+      if (!person) return;
+      populateModal(person, kind, person.id ? 'กำลังตรวจสอบข้อมูลล่าสุด…' : '');
+      const modal = document.getElementById('staff-profile-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+
+      if (person.id && window.SCHOOL_SUPABASE) {
+        try {
+          const { data } = await window.SCHOOL_SUPABASE.from('personnel').select('*').eq('id', person.id).maybeSingle();
+          if (data) {
+            const fresh = normalize(data);
+            Object.assign(person, fresh);
+            populateModal(fresh, kind, 'ข้อมูลล่าสุดจากฐานข้อมูล Supabase');
+          }
+        } catch (_) {}
+      }
+    }
+
+    function closeStaffModal() {
+      const modal = document.getElementById('staff-profile-modal');
+      modal?.classList.add('hidden'); modal?.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const fs = localStorage.getItem('wnw_font_scale'); if (fs) setFontScale(fs);
+        const rm = localStorage.getItem('wnw_read_mode'); if (rm) setReadMode(rm);
+      } catch (_) {}
+
+      const bar = document.getElementById('scroll-progress-bar');
+      window.addEventListener('scroll', () => {
+        const h = document.documentElement.scrollHeight - window.innerHeight;
+        if (bar && h > 0) bar.style.width = `${Math.min(100, (window.scrollY / h) * 100)}%`;
+      }, { passive: true });
+
+      const mb = document.getElementById('mobile-menu-btn'), mm = document.getElementById('mobile-menu');
+      const mo = document.getElementById('menu-icon-open'), mc = document.getElementById('menu-icon-close');
+      mb?.addEventListener('click', () => {
+        const open = mm.classList.contains('hidden');
+        mm.classList.toggle('hidden', !open);
+        mo?.classList.toggle('hidden', open);
+        mc?.classList.toggle('hidden', !open);
+      });
+
+      setPeopleLang(currentLang);
+      if (window.lucide) lucide.createIcons();
+
+      // Load Site Settings + Personnel from Supabase
+      const db = window.SCHOOL_SUPABASE;
+      if (db) {
+        try {
+          const [sRes, pRes] = await Promise.race([
+            Promise.all([
+              db.from('site_settings').select('data').eq('id', 1).maybeSingle(),
+              db.from('personnel').select('*').eq('published', true).order('staff_type', { ascending: true }).order('sort_order', { ascending: true }).order('created_at', { ascending: true })
+            ]),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4500))
+          ]);
+
+          const settings = sRes?.data?.data || {};
+          if (settings.info) Object.assign(SITE_INFO, settings.info);
+          if (settings.branding?.logoUrl) {
+            const img = document.getElementById('nav-logo-img'), icon = document.getElementById('nav-logo-icon'), fr = document.getElementById('nav-logo-frame');
+            img.src = settings.branding.logoUrl; img.classList.remove('hidden'); icon.classList.add('hidden');
+            fr?.classList.add('bg-white', 'p-1');
+          }
+          applyBranding();
+
+          STAFF_STORE.executives = (settings.executives || []).map(normalize);
+          STAFF_STORE.teachers = (settings.teachers || []).map(normalize);
+          STAFF_STORE.specialTeachers = (settings.specialTeachers || []).map(normalize);
+
+          if (!pRes?.error && Array.isArray(pRes?.data) && pRes.data.length) {
+            STAFF_STORE.executives = []; STAFF_STORE.teachers = []; STAFF_STORE.specialTeachers = [];
+            pRes.data.forEach(row => {
+              const k = ['executives', 'teachers', 'specialTeachers'].includes(row.staff_type) ? row.staff_type : 'teachers';
+              STAFF_STORE[k].push(normalize(row));
+            });
+          }
+        } catch (err) { console.warn('Personnel Supabase fallback:', err); }
+      }
+
+      document.getElementById('count-exec').textContent = STAFF_STORE.executives.length;
+      document.getElementById('count-teacher').textContent = STAFF_STORE.teachers.length;
+      document.getElementById('count-special').textContent = STAFF_STORE.specialTeachers.length;
+      document.getElementById('staff-loading').classList.add('hidden');
+
+      document.getElementById('staff-search')?.addEventListener('input', renderLists);
+      document.getElementById('alumni-only-toggle')?.addEventListener('change', renderLists);
+      document.querySelectorAll('[data-staff-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.staffFilter;
+          document.querySelectorAll('[data-staff-filter]').forEach(b => {
+            b.className = 'staff-filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors';
+          });
+          btn.className = 'staff-filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold bg-stone-900 text-white transition-colors';
+          renderLists();
+        });
+      });
+
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeStaffModal(); });
+      renderLists();
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+  <script src="../assets/samanera-r-ai.js?v=20261129" data-base=".."></script>
 </body>
 </html>

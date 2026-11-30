@@ -19,6 +19,7 @@
     .scrollbar::-webkit-scrollbar{width:7px;height:7px}.scrollbar::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px}
     @media print {.no-print{display:none!important}}
   </style>
+  <link rel="stylesheet" href="../../assets/wnw-admin-bento.css?v=20261129">
 </head>
 <body class="min-h-screen text-slate-800">
   <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
@@ -52,7 +53,7 @@
         <button class="w-full rounded-xl bg-slate-900 hover:bg-slate-800 text-white py-3.5 font-bold transition">เข้าสู่ระบบ</button>
       </form>
       <div id="loginError" class="hidden mt-4 bg-red-50 text-red-600 border border-red-100 rounded-xl p-3 text-xs"></div>
-      <a href="../" class="mt-6 flex items-center justify-center text-xs font-bold text-slate-400 hover:text-orange-600">← กลับระบบรับสมัคร</a>
+      <a href="../index.html" class="mt-6 flex items-center justify-center text-xs font-bold text-slate-400 hover:text-orange-600">← กลับระบบรับสมัคร</a>
     </section>
   </main>
 
@@ -70,8 +71,8 @@
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <a href="../" class="hidden md:inline-flex px-3 py-2 text-xs font-bold text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200">หน้ารับสมัคร</a>
-          <a href="../../" class="hidden md:inline-flex px-3 py-2 text-xs font-bold text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200">เว็บไซต์หลัก</a>
+          <a href="../index.html" class="hidden md:inline-flex px-3 py-2 text-xs font-bold text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200">หน้ารับสมัคร</a>
+          <a href="../../index.html" class="hidden md:inline-flex px-3 py-2 text-xs font-bold text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200">เว็บไซต์หลัก</a>
           <button id="refreshBtn" class="px-3 py-2 text-xs font-bold text-orange-700 bg-orange-50 rounded-lg hover:bg-orange-100">รีเฟรช</button>
           <button id="logoutBtn" class="px-3 py-2 text-xs font-bold text-white bg-slate-900 rounded-lg hover:bg-slate-800">ออกจากระบบ</button>
         </div>
@@ -147,5 +148,6 @@
 
   <script src="./manager.js"></script>
   <script src="../../assets/samanera-r-ai.js?v=20261129" data-base="../.."></script>
+  <script src="../../assets/wnw-admin-shell.js?v=20261129" data-base="../.."></script>
 </body>
 </html>

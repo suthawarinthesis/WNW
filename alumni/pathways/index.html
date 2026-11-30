@@ -2,68 +2,375 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>เส้นทางศึกษาต่อของศิษย์เก่า</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>เส้นทางศึกษาต่อของศิษย์เก่า — โรงเรียนวัดหนองแวงวิทยา</title>
+
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../../assets/app-config.js?v=20260927-pathways"></script>
-  <link rel="stylesheet" href="../../assets/wnw-bento-theme.css?v=20261128-v2">
+
   <style>
-    .field{width:100%;background:#faf7f2;border:1px solid #e7e5e4;border-radius:1rem;padding:.75rem 1rem;font-size:.875rem;outline:none}.field:focus{background:#fff;border-color:#ea580c;box-shadow:0 0 0 3px rgba(234,88,12,.14)}
-    .flow-node{position:relative}.flow-node:after{content:'';position:absolute;top:50%;right:-1rem;width:1rem;height:2px;background:linear-gradient(90deg,#fdba74,#fed7aa)}.flow-node:last-child:after{display:none}.path-card{transition:.25s ease}.path-card:hover{transform:translateY(-3px);box-shadow:0 18px 42px -16px rgba(20,18,16,.12)}
-    @media(max-width:1023px){.flow-node:after{top:auto;bottom:-1rem;right:50%;width:2px;height:1rem;background:linear-gradient(#fdba74,#fed7aa)}}
+    :root { --bg: #f6f5f1; --surface: #ffffff; --ink: #111110; --line: rgba(17, 17, 16, 0.085); }
+    html { scroll-behavior: smooth; font-size: 16px; transition: font-size 0.2s ease; }
+    html[data-font-scale="sm"] { font-size: 14.5px; }
+    html[data-font-scale="lg"] { font-size: 18px; }
+    html[data-read-mode="sepia"] body { background-color: #efe5d2 !important; color: #2b2116; }
+    html[data-read-mode="sepia"] .bento, html[data-read-mode="sepia"] .glass { background-color: #faf3e4 !important; border-color: rgba(110, 78, 35, 0.14) !important; }
+    html[data-read-mode="sepia"] .nav-glass { background: rgba(250, 243, 228, 0.94) !important; }
+
+    body {
+      font-family: 'Noto Sans Thai', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased;
+    }
+    .font-display { font-family: 'Prompt', 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif; letter-spacing: -0.02em; }
+    .font-num { font-family: 'Plus Jakarta Sans', 'Prompt', sans-serif; font-variant-numeric: tabular-nums; }
+    .lucide { width: 1em; height: 1em; }
+
+    .nav-glass {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(17, 17, 16, 0.09);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      box-shadow: 0 10px 30px -12px rgba(17, 17, 16, 0.09);
+    }
+    .nav-a11y-popover {
+      position: absolute; top: calc(100% + 10px); right: 0; width: 224px;
+      background: #ffffff; color: #111110; border: 1px solid rgba(17, 17, 16, 0.1);
+      border-radius: 1.25rem; padding: 0.9rem;
+      box-shadow: 0 24px 48px -12px rgba(17, 17, 16, 0.18);
+      z-index: 90; opacity: 0; pointer-events: none;
+      transform: translateY(-6px) scale(0.98); transition: all 0.2s ease;
+    }
+    .nav-a11y-popover.open { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+
+    .bento, .glass { background: var(--surface); border: 1px solid var(--line); border-radius: 1.75rem; }
+    .bento-dark { background: #141413; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 1.75rem; }
+
+    .field {
+      width: 100%; background: #f6f5f1; border: 1px solid rgba(17, 17, 16, 0.1);
+      border-radius: 999px; padding: 0.72rem 1rem; font-size: 16px; color: #111110; outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    @media (min-width: 640px) { .field { font-size: 0.9rem; } }
+    .field:focus { background: #ffffff; border-color: #111110; box-shadow: 0 0 0 3px rgba(17, 17, 16, 0.08); }
+
+    .flow-node { position: relative; }
+    .flow-node:after { content: ''; position: absolute; top: 50%; right: -1rem; width: 1rem; height: 2px; background: linear-gradient(90deg, #d6d3d1, #e7e5e4); }
+    .flow-node:last-child:after { display: none; }
+    @media (max-width: 1023px) {
+      .flow-node:after { top: auto; bottom: -1rem; right: 50%; width: 2px; height: 1rem; background: linear-gradient(#d6d3d1, #e7e5e4); }
+    }
+    .path-card { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease; }
+    .path-card:hover { transform: translateY(-3px); box-shadow: 0 22px 44px -20px rgba(17, 17, 16, 0.12); border-color: rgba(17, 17, 16, 0.18); }
+
+    .mobile-dock {
+      padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--line);
+    }
+    @media (max-width: 1023px) { body { padding-bottom: 72px; } }
   </style>
 </head>
-<body class="wnw-subweb-skin min-h-screen overflow-x-hidden">
-  <div class="blob bg-orange-300/50 w-[46vw] h-[46vw] rounded-full -top-40 -left-32"></div>
-  <div class="blob bg-amber-200/35 w-[38vw] h-[38vw] rounded-full -bottom-28 -right-20"></div>
+<body class="min-h-screen overflow-x-hidden">
 
-  <header class="sticky top-0 z-40 glass border-b border-white/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-      <a href="../" class="flex items-center gap-3 min-w-0">
-        <div class="w-12 h-12 rounded-2xl flex items-center justify-center overflow-hidden shrink-0"><img id="school-logo" class="w-full h-full object-contain hidden" alt="โลโก้โรงเรียน"><div id="logo-fallback" class="w-12 h-12 rounded-2xl bg-orange-500 text-white flex items-center justify-center"><i data-lucide="route" class="w-6 h-6"></i></div></div>
-        <div class="min-w-0"><p id="school-name" class="font-bold text-slate-900 truncate">โรงเรียนวัดหนองแวงวิทยา</p><p class="text-xs text-orange-600 font-semibold">Alumni Pathways</p></div>
+  <!-- UNIFIED MINIMAL FLOATING NAVBAR -->
+  <header class="fixed top-0 inset-x-0 z-50 px-3 sm:px-6 pt-3 sm:pt-4">
+    <nav class="nav-glass max-w-6xl mx-auto rounded-full px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <a href="../index.html" class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-stone-900 border border-amber-400/35 flex items-center justify-center overflow-hidden shrink-0 p-1">
+          <img id="school-logo" class="w-full h-full object-contain hidden" alt="โลโก้โรงเรียน">
+          <div id="logo-fallback" class="w-full h-full flex items-center justify-center text-amber-300"><i data-lucide="route" class="w-4 h-4"></i></div>
+        </div>
+        <div class="min-w-0">
+          <p id="school-name" class="font-display font-semibold text-sm text-stone-900 leading-tight truncate">โรงเรียนวัดหนองแวงวิทยา</p>
+          <p class="text-[10px] text-stone-500 font-medium truncate">Alumni Pathways</p>
+        </div>
       </a>
-      <div class="flex items-center gap-2"><a href="../" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700">ทำเนียบศิษย์เก่า</a><a href="../../" class="hidden sm:inline-flex px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">เว็บหลัก</a></div>
-    </div>
+
+      <div class="hidden lg:flex items-center gap-1 text-xs font-medium text-stone-600">
+        <a href="../../index.html?lang=th" class="nav-home-link px-3 py-1.5 rounded-full hover:bg-stone-100 hover:text-stone-950 transition-colors" data-i18n="navHome">หน้าหลัก</a>
+        <a href="../index.html" class="px-3 py-1.5 rounded-full hover:bg-stone-100 hover:text-stone-950 transition-colors" data-i18n="navAlumni">สมุดทำเนียบรุ่น</a>
+        <a href="./index.html" class="px-3 py-1.5 rounded-full bg-stone-900 text-white font-semibold" data-i18n="navPathways">เส้นทางศึกษาต่อ</a>
+        <a href="../register/index.html" class="px-3 py-1.5 rounded-full hover:bg-stone-100 hover:text-stone-950 transition-colors" data-i18n="navRegister">ลงทะเบียนศิษย์เก่า</a>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <div class="inline-flex items-center bg-stone-100 border border-stone-200/80 rounded-full p-0.5 text-[11px] font-num font-bold">
+          <button type="button" data-lang-switch="th" onclick="setPageLang('th')" class="px-2 py-1 rounded-full bg-stone-900 text-white transition-all">TH</button>
+          <button type="button" data-lang-switch="en" onclick="setPageLang('en')" class="px-2 py-1 rounded-full text-stone-600 transition-all">EN</button>
+        </div>
+
+        <div class="relative">
+          <button type="button" id="nav-a11y-btn" onclick="toggleNavA11y()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-display font-semibold text-xs flex items-center justify-center" aria-label="ปรับขนาดตัวอักษร">ก+</button>
+          <div id="nav-a11y-popover" class="nav-a11y-popover">
+            <p class="text-[11px] font-semibold text-stone-500 mb-2" data-i18n="a11ySize">ขนาดตัวอักษร</p>
+            <div class="grid grid-cols-3 gap-1.5 mb-3">
+              <button type="button" onclick="setFontScale('sm')" data-fs="sm" class="py-1.5 rounded-lg border border-stone-200 text-xs font-semibold hover:bg-stone-100">ก-</button>
+              <button type="button" onclick="setFontScale('md')" data-fs="md" class="py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold">ปกติ</button>
+              <button type="button" onclick="setFontScale('lg')" data-fs="lg" class="py-1.5 rounded-lg border border-stone-200 text-xs font-semibold hover:bg-stone-100">ก+</button>
+            </div>
+            <p class="text-[11px] font-semibold text-stone-500 mb-2" data-i18n="a11yTheme">โทนสีพื้นหลัง</p>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="setReadMode('light')" data-rm="light" class="py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold" data-i18n="themeLight">ขาวนวล</button>
+              <button type="button" onclick="setReadMode('sepia')" data-rm="sepia" class="py-1.5 rounded-lg border border-stone-200 bg-[#efe5d2] text-stone-800 text-xs font-semibold" data-i18n="themeSepia">ถนอมสายตา</button>
+            </div>
+          </div>
+        </div>
+
+        <a href="../index.html" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-stone-900 hover:bg-amber-600 text-white text-xs font-semibold transition-colors">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i> <span data-i18n="btnYearbook">สมุดรุ่น 3D</span>
+        </a>
+      </div>
+    </nav>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-    <section class="subweb-hero relative overflow-hidden rounded-[2rem] text-white p-7 sm:p-10 lg:p-12 shadow-xl">
-      <div class="absolute inset-0 opacity-20" style="background-image:radial-gradient(circle at 20% 15%,white 0 2px,transparent 3px),radial-gradient(circle at 80% 75%,white 0 2px,transparent 3px);background-size:50px 50px"></div>
-      <div class="relative z-10 max-w-3xl"><span class="inline-flex items-center gap-2 bg-white/15 border border-white/20 px-3 py-1.5 rounded-full text-xs font-bold"><i data-lucide="git-branch" class="w-4 h-4"></i> Alumni Education & Career Pathway</span><h1 class="text-3xl sm:text-5xl font-black mt-5 leading-tight">จากรั้วแสด–ขาว<br>สู่เส้นทางการศึกษาและอาชีพ</h1><p class="mt-4 text-orange-50/90 leading-relaxed max-w-2xl">สำรวจว่าศิษย์เก่าของโรงเรียนไปศึกษาต่อที่สถาบันใด เรียนสาขาอะไร และเติบโตไปสู่อาชีพด้านใด พร้อมค้นหาตามรุ่นและเส้นทางที่สนใจ</p></div>
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-16 space-y-6">
+
+    <!-- OBSIDIAN HERO BENTO -->
+    <section class="bento-dark relative overflow-hidden p-7 sm:p-10 lg:p-12">
+      <div class="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-amber-500/15 blur-3xl pointer-events-none"></div>
+      <div class="relative z-10 max-w-3xl">
+        <a href="../index.html" class="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-300 hover:text-amber-300 mb-4 transition-colors">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> <span data-i18n="backAlumni">กลับสมุดทำเนียบรุ่น</span>
+        </a>
+        <span class="block font-num text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-300">ALUMNI EDUCATION &amp; CAREER PATHWAY</span>
+        <h1 class="font-display text-3xl sm:text-5xl font-semibold mt-2 leading-[1.12] text-white">
+          <span data-i18n="heroTitle1">จากรั้วเหลือง–ฟ้า</span><br>
+          <span class="text-amber-300" data-i18n="heroTitle2">สู่เส้นทางการศึกษาและอาชีพ</span>
+        </h1>
+        <p class="mt-4 text-sm sm:text-base text-stone-300 leading-relaxed max-w-2xl" data-i18n="heroSub">สำรวจว่าศิษย์เก่าของโรงเรียนไปศึกษาต่อที่สถาบันใด เรียนสาขาอะไร และเติบโตไปสู่อาชีพด้านใด พร้อมค้นหาตามรุ่นและเส้นทางที่สนใจ</p>
+      </div>
     </section>
 
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-      <div class="glass rounded-3xl p-5"><p class="text-xs text-slate-500">มีข้อมูลเส้นทาง</p><p id="stat-people" class="text-3xl font-black text-orange-600 mt-2">0</p></div>
-      <div class="glass rounded-3xl p-5"><p class="text-xs text-slate-500">สถาบันศึกษาต่อ</p><p id="stat-institutions" class="text-3xl font-black text-slate-900 mt-2">0</p></div>
-      <div class="glass rounded-3xl p-5"><p class="text-xs text-slate-500">คณะ / สาขา</p><p id="stat-majors" class="text-3xl font-black text-amber-600 mt-2">0</p></div>
-      <div class="glass rounded-3xl p-5"><p class="text-xs text-slate-500">กลุ่มอาชีพ</p><p id="stat-careers" class="text-3xl font-black text-slate-900 mt-2">0</p></div>
+    <!-- 4-KPI BENTO STRIP -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bento-dark p-5">
+        <p class="text-xs text-stone-400" data-i18n="kpiPeople">มีข้อมูลเส้นทาง</p>
+        <p id="stat-people" class="font-num text-3xl font-bold text-amber-300 mt-1.5">0</p>
+      </div>
+      <div class="bento p-5">
+        <p class="text-xs text-stone-500" data-i18n="kpiInst">สถาบันศึกษาต่อ</p>
+        <p id="stat-institutions" class="font-num text-3xl font-bold text-stone-900 mt-1.5">0</p>
+      </div>
+      <div class="bento p-5">
+        <p class="text-xs text-stone-500" data-i18n="kpiMajors">คณะ / สาขา</p>
+        <p id="stat-majors" class="font-num text-3xl font-bold text-amber-700 mt-1.5">0</p>
+      </div>
+      <div class="bento p-5">
+        <p class="text-xs text-stone-500" data-i18n="kpiCareers">กลุ่มอาชีพ</p>
+        <p id="stat-careers" class="font-num text-3xl font-bold text-stone-900 mt-1.5">0</p>
+      </div>
     </section>
 
-    <section class="glass rounded-[2rem] p-4 sm:p-5 mt-6">
-      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3"><div class="relative"><i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i><input id="search" class="field pl-11" placeholder="ค้นหาชื่อ มหาวิทยาลัย สาขา อาชีพ..."></div><select id="batch-filter" class="field"><option value="">ทุกรุ่น</option></select><select id="institution-filter" class="field"><option value="">ทุกสถาบัน</option></select><select id="career-filter" class="field"><option value="">ทุกกลุ่มอาชีพ</option></select></div>
+    <!-- FILTER BENTO BAR -->
+    <section class="bento p-4 sm:p-5">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+          <input id="search" class="field pl-11" placeholder="ค้นหาชื่อ มหาวิทยาลัย สาขา อาชีพ...">
+        </div>
+        <select id="batch-filter" class="field font-medium"><option value="">ทุกรุ่น</option></select>
+        <select id="institution-filter" class="field font-medium"><option value="">ทุกสถาบัน</option></select>
+        <select id="career-filter" class="field font-medium"><option value="">ทุกกลุ่มอาชีพ</option></select>
+      </div>
     </section>
 
-    <section class="mt-8">
-      <div class="flex items-end justify-between gap-4 mb-5"><div><p class="text-xs font-black uppercase tracking-[.18em] text-orange-600">Visual Pathway</p><h2 class="text-2xl font-black mt-1">ภาพรวมเส้นทาง</h2><p class="text-sm text-slate-500 mt-1">สรุปจากข้อมูลศิษย์เก่าที่อนุญาตให้แสดงในเส้นทางศึกษาต่อ</p></div><span id="filtered-count" class="text-xs font-bold bg-orange-50 text-orange-700 border border-orange-100 px-3 py-1.5 rounded-full">0 คน</span></div>
-      <div id="flow-empty" class="hidden glass rounded-[2rem] p-10 text-center text-slate-500">ยังไม่มีข้อมูลเส้นทางศึกษาต่อสำหรับตัวกรองนี้</div>
+    <!-- VISUAL PATHWAY FLOW -->
+    <section class="pt-2">
+      <div class="flex items-end justify-between gap-4 mb-5">
+        <div>
+          <p class="font-num text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-700">VISUAL PATHWAY</p>
+          <h2 class="font-display text-2xl font-semibold text-stone-900 mt-1" data-i18n="flowTitle">ภาพรวมเส้นทาง</h2>
+          <p class="text-xs sm:text-sm text-stone-500 mt-0.5" data-i18n="flowSub">สรุปจากข้อมูลศิษย์เก่าที่อนุญาตให้แสดงในเส้นทางศึกษาต่อ</p>
+        </div>
+        <span id="filtered-count" class="font-num text-xs font-semibold bg-white text-stone-800 border border-stone-200 px-3.5 py-1.5 rounded-full shrink-0">0 คน</span>
+      </div>
+      <div id="flow-empty" class="hidden bento p-10 text-center text-sm text-stone-500">ยังไม่มีข้อมูลเส้นทางศึกษาต่อสำหรับตัวกรองนี้</div>
       <div id="flow-grid" class="grid lg:grid-cols-4 gap-4"></div>
     </section>
 
-    <section class="mt-10 grid lg:grid-cols-[1.1fr_.9fr] gap-6">
-      <div class="glass rounded-[2rem] p-6"><div class="flex items-center justify-between gap-3 mb-5"><div><h2 class="text-xl font-black">สถาบันยอดนิยม</h2><p class="text-xs text-slate-500 mt-1">เรียงตามจำนวนศิษย์เก่าในข้อมูลที่กำลังแสดง</p></div><i data-lucide="building-2" class="w-6 h-6 text-orange-500"></i></div><div id="institution-ranking" class="space-y-3"></div></div>
-      <div class="glass rounded-[2rem] p-6"><div class="flex items-center justify-between gap-3 mb-5"><div><h2 class="text-xl font-black">กลุ่มอาชีพ</h2><p class="text-xs text-slate-500 mt-1">ภาพรวมปลายทางหลังสำเร็จการศึกษา</p></div><i data-lucide="briefcase-business" class="w-6 h-6 text-orange-500"></i></div><div id="career-ranking" class="space-y-3"></div></div>
+    <!-- TOP INSTITUTIONS & CAREER GROUPS -->
+    <section class="grid lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-7 bento p-6">
+        <div class="flex items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="font-display text-xl font-semibold text-stone-900" data-i18n="rankInstTitle">สถาบันยอดนิยม</h2>
+            <p class="text-xs text-stone-500 mt-0.5" data-i18n="rankInstSub">เรียงตามจำนวนศิษย์เก่าในข้อมูลที่กำลังแสดง</p>
+          </div>
+          <span class="w-10 h-10 rounded-2xl bg-stone-100 text-stone-800 flex items-center justify-center"><i data-lucide="building-2" class="w-5 h-5"></i></span>
+        </div>
+        <div id="institution-ranking" class="space-y-3"></div>
+      </div>
+
+      <div class="lg:col-span-5 bento p-6">
+        <div class="flex items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="font-display text-xl font-semibold text-stone-900" data-i18n="rankCareerTitle">กลุ่มอาชีพ</h2>
+            <p class="text-xs text-stone-500 mt-0.5" data-i18n="rankCareerSub">ภาพรวมปลายทางหลังสำเร็จการศึกษา</p>
+          </div>
+          <span class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center"><i data-lucide="briefcase-business" class="w-5 h-5"></i></span>
+        </div>
+        <div id="career-ranking" class="space-y-3"></div>
+      </div>
     </section>
 
-    <section class="mt-10"><div class="flex items-end justify-between gap-4 mb-5"><div><p class="text-xs font-black uppercase tracking-[.18em] text-orange-600">Individual Path</p><h2 class="text-2xl font-black mt-1">เส้นทางรายบุคคล</h2></div></div><div id="person-list" class="grid md:grid-cols-2 xl:grid-cols-3 gap-5"></div><div id="people-empty" class="hidden glass rounded-[2rem] p-10 text-center text-slate-500">ไม่พบศิษย์เก่าที่ตรงกับตัวกรอง</div></section>
+    <!-- INDIVIDUAL PATHS -->
+    <section class="pt-2">
+      <div class="flex items-end justify-between gap-4 mb-5">
+        <div>
+          <p class="font-num text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-700">INDIVIDUAL PATH</p>
+          <h2 class="font-display text-2xl font-semibold text-stone-900 mt-1" data-i18n="personTitle">เส้นทางรายบุคคล</h2>
+        </div>
+      </div>
+      <div id="person-list" class="grid md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+      <div id="people-empty" class="hidden bento p-10 text-center text-sm text-stone-500">ไม่พบศิษย์เก่าที่ตรงกับตัวกรอง</div>
+    </section>
   </main>
 
-  <footer class="mt-14 bg-slate-950 text-slate-400 py-8"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row gap-3 justify-between text-xs"><p>เส้นทางศึกษาต่อของศิษย์เก่า</p><a href="../" class="hover:text-orange-400">กลับทำเนียบศิษย์เก่า</a></div></footer>
-  <script src="pathways.js?v=20260927-1"></script>
+  <footer class="border-t border-stone-200/80 bg-white/70 py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row gap-3 justify-between items-center text-xs text-stone-500">
+      <p>เส้นทางศึกษาต่อของศิษย์เก่า • โรงเรียนวัดหนองแวงวิทยา</p>
+      <div class="flex gap-4">
+        <a href="../index.html" class="hover:text-stone-950" data-i18n="navAlumni">สมุดทำเนียบรุ่น</a>
+        <a href="../register/index.html" class="hover:text-amber-700 font-medium" data-i18n="navRegister">ลงทะเบียนศิษย์เก่า</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Dock -->
+  <nav class="mobile-dock fixed bottom-0 inset-x-0 z-[70] lg:hidden px-2 pt-1.5" aria-label="Mobile Navigation">
+    <div class="grid grid-cols-5 gap-1 max-w-md mx-auto text-center">
+      <a href="../../index.html?lang=th" class="nav-home-link flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="home" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="navHome">หน้าหลัก</span>
+      </a>
+      <a href="../index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="book-open" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="dockAlumni">ทำเนียบรุ่น</span>
+      </a>
+      <a href="./index.html" class="flex flex-col items-center justify-center py-1 text-stone-950 font-semibold">
+        <i data-lucide="route" class="w-5 h-5 text-amber-700"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="dockPath">เส้นทาง</span>
+      </a>
+      <a href="../register/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="user-plus" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="dockReg">ลงทะเบียน</span>
+      </a>
+      <a href="../../university-admission/index.html" class="flex flex-col items-center justify-center py-1 text-stone-500 hover:text-stone-950">
+        <i data-lucide="school" class="w-5 h-5"></i><span class="text-[10px] mt-0.5 leading-none" data-i18n="dockUni">ศึกษาต่อ</span>
+      </a>
+    </div>
+  </nav>
+
+  <script>
+    const PATH_I18N = {
+      th: {
+        navHome: 'หน้าหลัก',
+        navAlumni: 'สมุดทำเนียบรุ่น',
+        navPathways: 'เส้นทางศึกษาต่อ',
+        navRegister: 'ลงทะเบียนศิษย์เก่า',
+        a11ySize: 'ขนาดตัวอักษร',
+        a11yTheme: 'โทนสีพื้นหลัง',
+        themeLight: 'ขาวนวล',
+        themeSepia: 'ถนอมสายตา',
+        btnYearbook: 'สมุดรุ่น 3D',
+        backAlumni: 'กลับสมุดทำเนียบรุ่น',
+        heroTitle1: 'จากรั้วเหลือง–ฟ้า',
+        heroTitle2: 'สู่เส้นทางการศึกษาและอาชีพ',
+        heroSub: 'สำรวจว่าศิษย์เก่าของโรงเรียนไปศึกษาต่อที่สถาบันใด เรียนสาขาอะไร และเติบโตไปสู่อาชีพด้านใด พร้อมค้นหาตามรุ่นและเส้นทางที่สนใจ',
+        kpiPeople: 'มีข้อมูลเส้นทาง',
+        kpiInst: 'สถาบันศึกษาต่อ',
+        kpiMajors: 'คณะ / สาขา',
+        kpiCareers: 'กลุ่มอาชีพ',
+        flowTitle: 'ภาพรวมเส้นทาง',
+        flowSub: 'สรุปจากข้อมูลศิษย์เก่าที่อนุญาตให้แสดงในเส้นทางศึกษาต่อ',
+        rankInstTitle: 'สถาบันยอดนิยม',
+        rankInstSub: 'เรียงตามจำนวนศิษย์เก่าในข้อมูลที่กำลังแสดง',
+        rankCareerTitle: 'กลุ่มอาชีพ',
+        rankCareerSub: 'ภาพรวมปลายทางหลังสำเร็จการศึกษา',
+        personTitle: 'เส้นทางรายบุคคล',
+        dockAlumni: 'ทำเนียบรุ่น',
+        dockPath: 'เส้นทาง',
+        dockReg: 'ลงทะเบียน',
+        dockUni: 'ศึกษาต่อ',
+        searchPlaceholder: 'ค้นหาชื่อ มหาวิทยาลัย สาขา อาชีพ...'
+      },
+      en: {
+        navHome: 'Home',
+        navAlumni: '3D Yearbook',
+        navPathways: 'Pathways',
+        navRegister: 'Register',
+        a11ySize: 'Text Size',
+        a11yTheme: 'Reading Tone',
+        themeLight: 'Alabaster',
+        themeSepia: 'Warm Sepia',
+        btnYearbook: '3D Yearbook',
+        backAlumni: 'Back to Yearbook',
+        heroTitle1: 'From Yellow & Blue',
+        heroTitle2: 'To Higher Education & Careers',
+        heroSub: 'Explore universities, faculties, and career journeys of Wat Nongwang Wittaya alumni by class and field.',
+        kpiPeople: 'Alumni Profiles',
+        kpiInst: 'Institutions',
+        kpiMajors: 'Faculties / Majors',
+        kpiCareers: 'Career Groups',
+        flowTitle: 'Pathway Overview',
+        flowSub: 'Aggregated from alumni who opted to share their education & career journey',
+        rankInstTitle: 'Top Institutions',
+        rankInstSub: 'Ranked by alumni count in current view',
+        rankCareerTitle: 'Career Destinations',
+        rankCareerSub: 'Overview of post-graduation fields',
+        personTitle: 'Individual Journeys',
+        dockAlumni: 'Yearbook',
+        dockPath: 'Pathways',
+        dockReg: 'Register',
+        dockUni: 'University',
+        searchPlaceholder: 'Search name, university, major, career...'
+      }
+    };
+
+    let currentLang = 'th';
+    try { const sl = localStorage.getItem('wnw_lang'); if (sl === 'en' || sl === 'th') currentLang = sl; } catch (_) {}
+    function setPageLang(lang) {
+      currentLang = lang === 'en' ? 'en' : 'th';
+      document.documentElement.lang = currentLang;
+      try { localStorage.setItem('wnw_lang', currentLang); } catch (_) {}
+      const d = PATH_I18N[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => { if (d[el.dataset.i18n] !== undefined) el.textContent = d[el.dataset.i18n]; });
+      document.querySelectorAll('[data-lang-switch]').forEach(b => {
+        const on = b.dataset.langSwitch === currentLang;
+        b.className = on ? 'px-2 py-1 rounded-full bg-stone-900 text-white transition-all' : 'px-2 py-1 rounded-full text-stone-600 transition-all';
+      });
+      const inp = document.getElementById('search');
+      if (inp) inp.placeholder = d.searchPlaceholder;
+      document.querySelectorAll('.nav-home-link').forEach(a => { a.href = `../../index.html?lang=${currentLang}`; });
+    }
+    function toggleNavA11y() { document.getElementById('nav-a11y-popover')?.classList.toggle('open'); }
+    document.addEventListener('click', e => {
+      const pop = document.getElementById('nav-a11y-popover'), btn = document.getElementById('nav-a11y-btn');
+      if (pop && btn && !pop.contains(e.target) && !btn.contains(e.target)) pop.classList.remove('open');
+    });
+    function setFontScale(s) {
+      document.documentElement.setAttribute('data-font-scale', s);
+      try { localStorage.setItem('wnw_font_scale', s); } catch (_) {}
+      document.querySelectorAll('[data-fs]').forEach(b => {
+        b.className = b.dataset.fs === s ? 'py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold' : 'py-1.5 rounded-lg border border-stone-200 text-xs font-semibold hover:bg-stone-100';
+      });
+    }
+    function setReadMode(m) {
+      document.documentElement.setAttribute('data-read-mode', m);
+      try { localStorage.setItem('wnw_read_mode', m); } catch (_) {}
+      document.querySelectorAll('[data-rm]').forEach(b => {
+        const base = b.dataset.rm === 'sepia' ? 'bg-[#efe5d2] text-stone-800' : 'text-stone-700';
+        b.className = b.dataset.rm === m ? 'py-1.5 rounded-lg border border-stone-900 bg-stone-900 text-white text-xs font-semibold' : `py-1.5 rounded-lg border border-stone-200 ${base} text-xs font-semibold`;
+      });
+    }
+    setPageLang(currentLang);
+    try { setFontScale(localStorage.getItem('wnw_font_scale') || 'md'); setReadMode(localStorage.getItem('wnw_read_mode') || 'light'); } catch (_) {}
+  </script>
+
+  <script src="pathways.js?v=20261129-bento"></script>
   <script src="../../assets/samanera-r-ai.js?v=20261129" data-base="../.."></script>
 </body>
 </html>

@@ -11,6 +11,8 @@
   <style>
     body{font-family:'Noto Sans Thai',sans-serif;background:#f8fafc;color:#0f172a}.hide{display:none!important}.navbtn.active{background:#fff;color:#0f172a;box-shadow:0 8px 20px rgba(0,0,0,.14)}.card{background:white;border:1px solid #e2e8f0;box-shadow:0 8px 28px rgba(15,23,42,.05)}.modalbg{background:rgba(15,23,42,.58);backdrop-filter:blur(5px)}table th{white-space:nowrap}@media(max-width:900px){#sidebar{transform:translateX(-100%);position:fixed;z-index:80;transition:.25s}#sidebar.open{transform:translateX(0)}}
   </style>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/wnw-admin-bento.css?v=20261129">
 </head>
 <body class="min-h-screen">
   <div id="loginScreen" class="fixed inset-0 z-[100] bg-slate-950 flex items-center justify-center p-4">
@@ -27,7 +29,7 @@
         <button class="navbtn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-left" data-page="exams" onclick="openPage('exams')"><i data-lucide="clipboard-check" class="w-4 h-4"></i> วันสอบ</button>
         <button class="navbtn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-left" data-page="grades" onclick="openPage('grades')"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i> ไฟล์เกรด</button>
       </nav>
-      <div class="border-t border-slate-800 mt-6 pt-4 space-y-2"><a href="../" target="_blank" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs hover:bg-white/5"><i data-lucide="external-link" class="w-4 h-4"></i> เปิด Student Portal</a><a href="../../manager/" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs hover:bg-white/5"><i data-lucide="settings" class="w-4 h-4"></i> Website Manager</a><button onclick="adminLogout()" class="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs hover:bg-red-500/10 hover:text-red-300"><i data-lucide="log-out" class="w-4 h-4"></i> ออกจากระบบ</button></div>
+      <div class="border-t border-slate-800 mt-6 pt-4 space-y-2"><a href="../index.html" target="_blank" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs hover:bg-white/5"><i data-lucide="external-link" class="w-4 h-4"></i> เปิด Student Portal</a><a href="../../manager/index.html" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs hover:bg-white/5"><i data-lucide="settings" class="w-4 h-4"></i> Website Manager</a><button onclick="adminLogout()" class="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs hover:bg-red-500/10 hover:text-red-300"><i data-lucide="log-out" class="w-4 h-4"></i> ออกจากระบบ</button></div>
     </aside>
 
     <main class="flex-1 min-w-0">
@@ -69,4 +71,5 @@
 
   <script src="../../assets/app-config.js?v=20260926-favicon"></script><script src="./manager.js?v=20260922-1"></script>
   <script src="../../assets/samanera-r-ai.js?v=20261129" data-base="../.."></script>
+  <script src="../../assets/wnw-admin-shell.js?v=20261129" data-base="../.."></script>
 </body></html>

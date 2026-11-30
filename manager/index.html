@@ -18,6 +18,8 @@
     .blob{position:fixed;filter:blur(110px);z-index:-1;opacity:.45}.scroll-thin::-webkit-scrollbar{width:6px}.scroll-thin::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:999px}
     .section-help{font-size:.75rem;color:#64748b;margin-top:.25rem}.btn-secondary{background:white;border:1px solid #e2e8f0;border-radius:.8rem;padding:.55rem .8rem;font-size:.75rem;font-weight:700}.btn-primary{background:#f97316;color:white;border-radius:.8rem;padding:.65rem .9rem;font-size:.8rem;font-weight:700}
   </style>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/wnw-admin-bento.css?v=20261129">
 </head>
 <body class="min-h-screen text-slate-800">
   <div class="blob bg-orange-300/50 w-[45vw] h-[45vw] rounded-full -top-40 -left-32"></div>
@@ -42,7 +44,7 @@
         <button class="w-full bg-orange-500 hover:bg-orange-600 text-white rounded-2xl py-3 font-bold transition-colors flex items-center justify-center gap-2"><i data-lucide="log-in" class="w-4 h-4"></i> เข้าสู่ระบบ</button>
       </form>
       <p id="login-error" class="text-xs text-red-500 mt-4 hidden"></p>
-      <a href="../" class="mt-6 text-xs text-slate-500 hover:text-orange-600 inline-flex items-center gap-1"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> กลับเว็บไซต์หลัก</a>
+      <a href="../index.html" class="mt-6 text-xs text-slate-500 hover:text-orange-600 inline-flex items-center gap-1"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> กลับเว็บไซต์หลัก</a>
     </div>
   </div>
 
@@ -62,40 +64,124 @@
         <button class="sidebar-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-left hover:bg-white/5" data-view="academic"><i data-lucide="book-open-check" class="w-4 h-4"></i> วิชาการ</button>
         <button class="sidebar-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-left hover:bg-white/5" data-view="services"><i data-lucide="panels-top-left" class="w-4 h-4"></i> บริการ/ลิงก์</button>
         <button class="sidebar-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-left hover:bg-white/5" data-view="achievements"><i data-lucide="award" class="w-4 h-4"></i> ผลงาน</button>
+        <button class="sidebar-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-left hover:bg-white/5" data-view="ai-hub"><i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i> น้องเณรอาร์ AI</button>
         <button class="sidebar-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-left hover:bg-white/5" data-view="admins"><i data-lucide="shield-check" class="w-4 h-4"></i> บัญชี Admin</button>
-        <a href="../alumni/manager/" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-left hover:bg-white/5"><i data-lucide="book-user" class="w-4 h-4"></i> Alumni Manager</a>
-        <a href="../student-portal/manager/" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-left hover:bg-white/5"><i data-lucide="school" class="w-4 h-4"></i> Student Manager</a>
-        <a href="../university-admission/manager/" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-left hover:bg-white/5"><i data-lucide="graduation-cap" class="w-4 h-4"></i> University Admission</a>
-        <a href="../donation/manager/" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-left hover:bg-white/5"><i data-lucide="hand-coins" class="w-4 h-4"></i> Donation Manager</a>
+        <div class="pt-2 mt-2 border-t border-white/10 lg:block hidden">
+          <p class="px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-stone-500">ระบบจัดการย่อย</p>
+        </div>
+        <a href="../admission/manager/index.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-left hover:bg-white/5"><i data-lucide="user-plus" class="w-4 h-4"></i> Admission Manager</a>
+        <a href="../alumni/manager/index.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-left hover:bg-white/5"><i data-lucide="book-user" class="w-4 h-4"></i> Alumni Manager</a>
+        <a href="../student-portal/manager/index.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-left hover:bg-white/5"><i data-lucide="school" class="w-4 h-4"></i> Student Manager</a>
+        <a href="../university-admission/manager/index.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-left hover:bg-white/5"><i data-lucide="graduation-cap" class="w-4 h-4"></i> University Admission</a>
+        <a href="../donation/manager/index.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-left hover:bg-white/5"><i data-lucide="hand-coins" class="w-4 h-4"></i> Donation Manager</a>
       </nav>
       <div class="pt-4 border-t border-white/10 space-y-2">
-        <a href="../" target="_blank" class="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs hover:bg-white/5"><i data-lucide="external-link" class="w-4 h-4"></i> เปิดเว็บไซต์หลัก</a>
-        <a href="../alumni/" target="_blank" class="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs hover:bg-white/5"><i data-lucide="users-round" class="w-4 h-4"></i> เปิดทำเนียบศิษย์เก่า</a>
-        <a href="../student-portal/" target="_blank" class="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs hover:bg-white/5"><i data-lucide="school" class="w-4 h-4"></i> เปิด Student Portal</a>
-        <a href="../university-admission/" target="_blank" class="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs hover:bg-white/5"><i data-lucide="graduation-cap" class="w-4 h-4"></i> เปิดหน้าศึกษาต่อ</a>
-        <a href="../donation/" target="_blank" class="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs hover:bg-white/5"><i data-lucide="heart-handshake" class="w-4 h-4"></i> เปิดหน้าบริจาค</a>
+        <a href="../index.html" target="_blank" class="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs hover:bg-white/5"><i data-lucide="external-link" class="w-4 h-4"></i> เปิดเว็บไซต์หลัก</a>
+        <a href="../alumni/index.html" target="_blank" class="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs hover:bg-white/5"><i data-lucide="users-round" class="w-4 h-4"></i> เปิดทำเนียบศิษย์เก่า</a>
+        <a href="../student-portal/index.html" target="_blank" class="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs hover:bg-white/5"><i data-lucide="school" class="w-4 h-4"></i> เปิด Student Portal</a>
+        <a href="../university-admission/index.html" target="_blank" class="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs hover:bg-white/5"><i data-lucide="graduation-cap" class="w-4 h-4"></i> เปิดหน้าศึกษาต่อ</a>
+        <a href="../donation/index.html" target="_blank" class="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs hover:bg-white/5"><i data-lucide="heart-handshake" class="w-4 h-4"></i> เปิดหน้าบริจาค</a>
         <button id="logout-btn" class="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs text-red-300 hover:bg-red-500/10"><i data-lucide="log-out" class="w-4 h-4"></i> ออกจากระบบ</button>
       </div>
     </aside>
 
     <main class="min-w-0">
       <header class="sticky top-0 z-30 glass border-b border-white/70 px-4 sm:px-8 py-4 flex items-center justify-between gap-3">
-        <div><h2 id="page-title" class="font-bold text-slate-900">ภาพรวม</h2><p id="save-status" class="text-[11px] text-slate-500">พร้อมแก้ไขข้อมูล</p></div>
-        <button id="save-btn" class="bg-orange-500 hover:bg-orange-600 text-white rounded-xl px-4 sm:px-5 py-2.5 text-sm font-bold shadow-lg shadow-orange-200 flex items-center gap-2"><i data-lucide="save" class="w-4 h-4"></i><span>บันทึกเว็บไซต์</span></button>
+        <div>
+          <h2 id="page-title" class="font-bold text-slate-900 text-lg">ภาพรวม</h2>
+          <p id="save-status" class="text-[11px] text-slate-500">พร้อมแก้ไขข้อมูล • กด Ctrl+S เพื่อบันทึกไว</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="refresh-all-btn" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-white border border-stone-200 hover:bg-stone-100 text-xs font-semibold text-stone-700 transition-colors" title="รีเฟรชข้อมูลทุกตาราง">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> รีเฟรช
+          </button>
+          <button id="save-btn" class="bg-orange-500 hover:bg-orange-600 text-white rounded-xl px-4 sm:px-5 py-2.5 text-sm font-bold shadow-lg shadow-orange-200 flex items-center gap-2"><i data-lucide="save" class="w-4 h-4"></i><span>บันทึกเว็บไซต์</span></button>
+        </div>
       </header>
 
       <div class="p-4 sm:p-8 max-w-7xl mx-auto space-y-6">
         <section data-panel="dashboard" class="panel space-y-6">
+          <!-- Primary Site Stats -->
           <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
-            <div class="glass rounded-3xl p-5"><p class="text-xs text-slate-500">สามเณรนักเรียน</p><p id="dash-students" class="text-3xl font-black text-orange-600 mt-2">-</p></div>
+            <div class="glass rounded-3xl p-5"><p class="text-xs text-slate-500">สามเณรนักเรียน</p><p id="dash-students" class="text-3xl font-black text-amber-700 mt-2">-</p></div>
             <div class="glass rounded-3xl p-5"><p class="text-xs text-slate-500">บุคลากร</p><p id="dash-staff" class="text-3xl font-black text-slate-900 mt-2">-</p></div>
             <div class="glass rounded-3xl p-5"><p class="text-xs text-slate-500">ครูในระบบ</p><p id="dash-teachers" class="text-3xl font-black text-slate-900 mt-2">-</p></div>
-            <div class="glass rounded-3xl p-5"><p class="text-xs text-slate-500">ข่าวสาร</p><p id="dash-news" class="text-3xl font-black text-orange-600 mt-2">-</p></div>
+            <div class="glass rounded-3xl p-5"><p class="text-xs text-slate-500">ข่าวสาร</p><p id="dash-news" class="text-3xl font-black text-amber-700 mt-2">-</p></div>
             <div class="glass rounded-3xl p-5"><p class="text-xs text-slate-500">ผลงานทั้งหมด</p><p id="dash-achievements" class="text-3xl font-black text-slate-900 mt-2">-</p></div>
           </div>
-          <div class="glass rounded-[2rem] p-6 sm:p-8">
-            <div class="flex items-start gap-4"><div class="w-12 h-12 rounded-2xl bg-green-100 text-green-600 flex items-center justify-center shrink-0"><i data-lucide="mouse-pointer-click" class="w-6 h-6"></i></div><div><h3 class="text-xl font-bold">จัดการได้ทั้งหมดโดยไม่ต้องแก้โค้ด</h3><p class="text-sm text-slate-500 mt-2 leading-relaxed">ทุกข้อมูลที่คนดูแลเว็บต้องแก้มีแบบฟอร์มให้แล้ว เช่น ข่าว กิจกรรม ปฏิทิน ครู แผนการเรียน เอกสาร E-Services สถิติ บัญชีบริจาค และภาพต่าง ๆ</p></div></div>
-            <div class="mt-5 grid sm:grid-cols-4 gap-3"><button data-jump="news" class="p-4 rounded-2xl bg-orange-50 text-orange-700 text-left font-bold text-sm">เพิ่มข่าวสาร →</button><button data-jump="staff" class="p-4 rounded-2xl bg-slate-100 text-slate-700 text-left font-bold text-sm">จัดการครู →</button><button data-jump="academic" class="p-4 rounded-2xl bg-blue-50 text-blue-700 text-left font-bold text-sm">แก้ข้อมูลวิชาการ →</button><button data-jump="achievements" class="p-4 rounded-2xl bg-amber-50 text-amber-700 text-left font-bold text-sm">เพิ่มผลงาน →</button></div>
+
+          <!-- Cross-System Live Operations Hub (All 6 Systems at a Glance!) -->
+          <div class="glass rounded-[2rem] p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-700">LIVE SCHOOL CONTROL CENTER</p>
+                <h3 class="text-xl font-bold text-stone-900 mt-0.5">สถานะงานรอตรวจสอบทั้ง 6 ระบบ</h3>
+              </div>
+              <span id="live-ops-updated" class="text-[11px] text-stone-400">กำลังซิงค์ข้อมูลสด...</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3.5">
+              <a href="../admission/manager/index.html" class="group rounded-2xl bg-[#faf9f6] hover:bg-stone-900 border border-stone-200/80 p-4 transition-all block">
+                <div class="flex items-center justify-between"><span class="text-xs font-semibold text-stone-500 group-hover:text-stone-300">ใบสมัครเรียน</span><i data-lucide="user-plus" class="w-4 h-4 text-amber-700 group-hover:text-amber-300"></i></div>
+                <p id="ops-admission-count" class="text-2xl font-bold text-stone-900 group-hover:text-white mt-2">—</p>
+                <p id="ops-admission-sub" class="text-[11px] text-stone-500 group-hover:text-amber-300 mt-1">กำลังโหลด...</p>
+              </a>
+              <a href="../donation/manager/index.html" class="group rounded-2xl bg-[#faf9f6] hover:bg-stone-900 border border-stone-200/80 p-4 transition-all block">
+                <div class="flex items-center justify-between"><span class="text-xs font-semibold text-stone-500 group-hover:text-stone-300">สลิปบริจาค</span><i data-lucide="hand-coins" class="w-4 h-4 text-amber-700 group-hover:text-amber-300"></i></div>
+                <p id="ops-donation-count" class="text-2xl font-bold text-stone-900 group-hover:text-white mt-2">—</p>
+                <p id="ops-donation-sub" class="text-[11px] text-stone-500 group-hover:text-amber-300 mt-1">กำลังโหลด...</p>
+              </a>
+              <a href="../alumni/manager/index.html" class="group rounded-2xl bg-[#faf9f6] hover:bg-stone-900 border border-stone-200/80 p-4 transition-all block">
+                <div class="flex items-center justify-between"><span class="text-xs font-semibold text-stone-500 group-hover:text-stone-300">ศิษย์เก่า / รออนุมัติ</span><i data-lucide="book-user" class="w-4 h-4 text-amber-700 group-hover:text-amber-300"></i></div>
+                <p id="ops-alumni-count" class="text-2xl font-bold text-stone-900 group-hover:text-white mt-2">—</p>
+                <p id="ops-alumni-sub" class="text-[11px] text-stone-500 group-hover:text-amber-300 mt-1">กำลังโหลด...</p>
+              </a>
+              <a href="../university-admission/manager/index.html" class="group rounded-2xl bg-[#faf9f6] hover:bg-stone-900 border border-stone-200/80 p-4 transition-all block">
+                <div class="flex items-center justify-between"><span class="text-xs font-semibold text-stone-500 group-hover:text-stone-300">ประกาศมหาลัย</span><i data-lucide="graduation-cap" class="w-4 h-4 text-amber-700 group-hover:text-amber-300"></i></div>
+                <p id="ops-uni-count" class="text-2xl font-bold text-stone-900 group-hover:text-white mt-2">—</p>
+                <p id="ops-uni-sub" class="text-[11px] text-stone-500 group-hover:text-amber-300 mt-1">กำลังโหลด...</p>
+              </a>
+              <button type="button" data-jump="ai-hub" class="text-left group rounded-2xl bg-[#141413] hover:bg-amber-700 border border-stone-800 p-4 transition-all block text-white">
+                <div class="flex items-center justify-between"><span class="text-xs font-semibold text-amber-300 group-hover:text-white">น้องเณรอาร์ AI</span><i data-lucide="sparkles" class="w-4 h-4 text-amber-300 group-hover:text-white"></i></div>
+                <p id="ops-ai-status" class="text-lg font-bold text-white mt-2">กำลังเช็ก...</p>
+                <p class="text-[11px] text-stone-300 group-hover:text-white mt-1">จัดการข่าวรายวัน &amp; Gemini →</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Actions + JSON Backup & Restore -->
+          <div class="grid lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-8 glass rounded-[2rem] p-6 sm:p-7">
+              <div class="flex items-start gap-4">
+                <div class="w-11 h-11 rounded-2xl bg-stone-900 text-amber-300 flex items-center justify-center shrink-0"><i data-lucide="mouse-pointer-click" class="w-5 h-5"></i></div>
+                <div>
+                  <h3 class="text-lg font-bold text-stone-900">เมนูลัดจัดการเนื้อหาเว็บไซต์</h3>
+                  <p class="text-xs sm:text-sm text-stone-500 mt-1 leading-relaxed">จัดการข่าว กิจกรรม บุคลากร หลักสูตร เอกสาร และผลงานได้ทันทีโดยไม่ต้องแก้โค้ด</p>
+                </div>
+              </div>
+              <div class="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <button data-jump="news" class="p-4 rounded-2xl bg-[#faf9f6] hover:bg-stone-900 hover:text-white border border-stone-200/80 text-stone-800 text-left font-bold text-xs sm:text-sm transition-colors">เพิ่มข่าวสาร →</button>
+                <button data-jump="staff" class="p-4 rounded-2xl bg-[#faf9f6] hover:bg-stone-900 hover:text-white border border-stone-200/80 text-stone-800 text-left font-bold text-xs sm:text-sm transition-colors">จัดการครู →</button>
+                <button data-jump="academic" class="p-4 rounded-2xl bg-[#faf9f6] hover:bg-stone-900 hover:text-white border border-stone-200/80 text-stone-800 text-left font-bold text-xs sm:text-sm transition-colors">ข้อมูลวิชาการ →</button>
+                <button data-jump="achievements" class="p-4 rounded-2xl bg-[#faf9f6] hover:bg-stone-900 hover:text-white border border-stone-200/80 text-stone-800 text-left font-bold text-xs sm:text-sm transition-colors">เพิ่มผลงาน →</button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 glass rounded-[2rem] p-6 sm:p-7 flex flex-col justify-between">
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-700">BACKUP &amp; SAFETY</p>
+                <h3 class="text-lg font-bold text-stone-900 mt-1">สำรอง / กู้คืนการตั้งค่า</h3>
+                <p class="text-xs text-stone-500 mt-1.5 leading-relaxed">ส่งออกข้อมูลเว็บไซต์เป็นไฟล์ JSON เก็บไว้ปลอดภัย หรือนำเข้าเพื่อกู้คืนได้ทุกเมื่อ</p>
+              </div>
+              <div class="mt-5 flex flex-col gap-2">
+                <button type="button" id="export-backup-btn" class="w-full py-2.5 px-4 rounded-full bg-stone-900 hover:bg-amber-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> ดาวน์โหลดไฟล์สำรอง (.json)
+                </button>
+                <label class="w-full py-2.5 px-4 rounded-full bg-[#faf9f6] hover:bg-stone-200 border border-stone-200 text-stone-700 text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i> นำเข้าไฟล์สำรอง (.json)
+                  <input id="import-backup-input" type="file" accept="application/json,.json" class="hidden">
+                </label>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -124,15 +210,21 @@
         <section data-panel="staff" class="panel hidden space-y-6">
           <div class="flex flex-col sm:flex-row gap-3 sm:items-center justify-between"><div><h3 class="text-2xl font-bold">บุคลากร</h3><p class="text-sm text-slate-500 mt-1">ข้อมูลส่วนนี้บันทึกลงตาราง <code>personnel</code> ใน Supabase โดยตรง</p></div><button id="add-staff" class="btn-primary">+ เพิ่มบุคลากร</button></div>
           <div id="personnel-db-status" class="rounded-2xl bg-slate-50 text-slate-500 px-4 py-3 text-xs font-bold">กำลังตรวจสอบฐานข้อมูลบุคลากร...</div>
-          <div class="glass rounded-[2rem] p-4 flex gap-2 overflow-x-auto"><button class="staff-tab bg-orange-500 text-white px-4 py-2 rounded-xl text-sm font-bold" data-staff-kind="teachers">ครูและบุคลากร</button><button class="staff-tab bg-white/70 text-slate-600 px-4 py-2 rounded-xl text-sm font-bold" data-staff-kind="executives">ผู้บริหาร</button><button class="staff-tab bg-white/70 text-slate-600 px-4 py-2 rounded-xl text-sm font-bold" data-staff-kind="specialTeachers">ครูพิเศษ</button></div>
+          <div class="glass rounded-[2rem] p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+            <div class="flex gap-2 overflow-x-auto"><button class="staff-tab bg-stone-900 text-white px-4 py-2 rounded-full text-xs sm:text-sm font-bold shrink-0" data-staff-kind="teachers">ครูและบุคลากร</button><button class="staff-tab bg-white/70 text-slate-600 px-4 py-2 rounded-full text-xs sm:text-sm font-bold shrink-0" data-staff-kind="executives">ผู้บริหาร</button><button class="staff-tab bg-white/70 text-slate-600 px-4 py-2 rounded-full text-xs sm:text-sm font-bold shrink-0" data-staff-kind="specialTeachers">ครูพิเศษ</button></div>
+            <input id="staff-search" class="field md:w-64" placeholder="ค้นหาชื่อ ตำแหน่ง กลุ่มสาระ...">
+          </div>
           <div id="staff-list" class="grid md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
         </section>
 
         <section data-panel="news" class="panel hidden space-y-6">
           <div class="glass rounded-[2rem] p-6 sm:p-8">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-              <div><h3 class="text-lg font-bold">ข่าวสาร</h3><p class="section-help">ข่าวส่วนนี้บันทึกลงตาราง <code class="text-orange-600">news</code> ใน Supabase โดยตรง ไม่ต้องกด “บันทึกเว็บไซต์” ซ้ำ</p></div>
-              <button id="add-news" class="btn-primary">+ เพิ่มข่าวสาร</button>
+              <div><h3 class="text-lg font-bold">ข่าวสาร</h3><p class="section-help">ข่าวส่วนนี้บันทึกลงตาราง <code class="text-amber-700">news</code> ใน Supabase โดยตรง ไม่ต้องกด “บันทึกเว็บไซต์” ซ้ำ</p></div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="news-search" class="field sm:w-56" placeholder="ค้นหาหัวข้อข่าว...">
+                <button id="add-news" class="btn-primary shrink-0">+ เพิ่มข่าวสาร</button>
+              </div>
             </div>
             <div id="news-db-status" class="mb-4 rounded-2xl bg-green-50 text-green-700 px-4 py-3 text-xs font-bold">กำลังตรวจสอบฐานข้อมูลข่าวสาร...</div>
             <div id="news-list" class="space-y-3"></div>
@@ -171,6 +263,54 @@
           <div id="achievement-list" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
         </section>
 
+        <section data-panel="ai-hub" class="panel hidden space-y-6">
+          <div class="rounded-[2rem] bg-[#141413] text-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div class="flex items-center gap-4">
+              <img src="../assets/samanera-r-avatar.jpg" alt="น้องเณรอาร์" class="w-16 h-16 rounded-full object-cover border-2 border-amber-300/60 bg-white shrink-0">
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300">SAMANERA R • AI CONTROL PANEL</p>
+                <h3 class="text-2xl font-bold text-white mt-0.5">ศูนย์ควบคุม “น้องเณรอาร์ AI”</h3>
+                <p id="ai-health-badge" class="text-xs text-stone-300 mt-1">กำลังตรวจสอบการเชื่อมต่อ Gemini Edge Function...</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2.5 shrink-0">
+              <button type="button" id="ai-check-health-btn" class="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
+                <i data-lucide="activity" class="w-4 h-4 text-amber-300"></i> ตรวจสถานะ Gemini
+              </button>
+              <button type="button" id="ai-generate-daily-btn" class="px-5 py-2.5 rounded-full bg-white hover:bg-amber-400 text-stone-950 text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> สั่งเณรอาร์เขียนข่าววันนี้ใหม่
+              </button>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 glass rounded-[2rem] p-6 sm:p-7">
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <div>
+                  <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-700">TODAY'S AI DISPATCH</p>
+                  <h4 class="text-lg font-bold text-stone-900 mt-0.5">ข่าวสารรายวันล่าสุดบนหน้าแรก</h4>
+                </div>
+                <span id="ai-daily-edition" class="text-[11px] font-semibold text-stone-400">—</span>
+              </div>
+              <div id="ai-daily-preview" class="rounded-2xl bg-[#faf9f6] border border-stone-200/80 p-5 text-sm text-stone-500">
+                กำลังโหลดข้อมูลข่าวรายวันจาก Supabase...
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 glass rounded-[2rem] p-6 sm:p-7 flex flex-col justify-between space-y-4">
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-700">AI DAILY ARCHIVE (7 DAYS)</p>
+                <h4 class="text-lg font-bold text-stone-900 mt-0.5">ประวัติข่าวที่เณรอาร์สร้างไว้</h4>
+                <p class="text-xs text-stone-500 mt-1">ระบบตรวจสอบย้อนหลัง 14 วันอัตโนมัติเพื่อไม่ให้หัวข้อซ้ำกัน</p>
+              </div>
+              <div id="ai-daily-history" class="space-y-2.5 max-h-80 overflow-y-auto scroll-thin"></div>
+              <div class="pt-3 border-t border-stone-100 text-[11px] text-stone-500 leading-relaxed">
+                <strong>เคล็ดลับเปิด Gemini ตัวจริง:</strong> รันไฟล์ <code>supabase/samanera-r-ai-setup.sql</code> และ Deploy <code>supabase/functions/samanera-r-chat</code> พร้อมตั้ง Secret <code>GEMINI_API_KEY</code> ใน Supabase Dashboard
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section data-panel="admins" class="panel hidden space-y-6">
           <div class="glass rounded-[2rem] p-6 sm:p-8"><div class="flex items-start gap-4"><div class="w-12 h-12 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center"><i data-lucide="shield-check" class="w-6 h-6"></i></div><div class="flex-1"><h3 class="text-lg font-bold">บัญชีผู้ดูแลระบบ</h3><p class="text-sm text-slate-500 mt-1">บัญชีที่สร้างใน Supabase Authentication → Users สามารถเข้า Website Manager ได้</p><div class="grid sm:grid-cols-2 gap-3 mt-5"><div class="bg-white/70 border border-white rounded-2xl p-4"><p class="text-[10px] text-slate-400">บัญชีที่กำลังใช้งาน</p><p id="manager-email" class="font-bold text-sm mt-1 break-all">-</p></div><div class="bg-white/70 border border-white rounded-2xl p-4"><p class="text-[10px] text-slate-400">User UUID</p><p id="manager-user-id" class="font-mono text-xs mt-1 break-all">-</p></div></div><a id="supabase-auth-link" href="https://supabase.com/dashboard" target="_blank" class="inline-flex items-center gap-2 mt-5 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-bold"><i data-lucide="external-link" class="w-4 h-4"></i> เปิด Authentication Users</a></div></div></div>
         </section>
@@ -186,7 +326,8 @@
     </div>
   </div>
   <div id="toast" class="hidden"></div>
-  <script src="manager.js?v=20260925-login-school-logo"></script>
+  <script src="manager.js?v=20261129-pro"></script>
   <script src="../assets/samanera-r-ai.js?v=20261129" data-base=".."></script>
+  <script src="../assets/wnw-admin-shell.js?v=20261129" data-base=".."></script>
 </body>
 </html>

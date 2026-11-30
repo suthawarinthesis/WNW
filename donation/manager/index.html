@@ -13,6 +13,8 @@
   <style>
     *{font-family:'Sarabun',sans-serif}body{background:#f8fafc;color:#1f2937}.glass{background:rgba(255,255,255,.94);border:1px solid #fff;box-shadow:0 14px 45px rgba(15,23,42,.06)}.field{width:100%;border:1px solid #e2e8f0;border-radius:.9rem;padding:.7rem .9rem;outline:none;background:#fff}.field:focus{border-color:#fb923c;box-shadow:0 0 0 3px #ffedd5}.nav-btn.active{background:#f97316;color:#fff}.overlay-field{position:absolute;transform:translate(-50%,-50%);z-index:5;white-space:nowrap;border:1px dashed #f97316;background:rgba(255,247,237,.9);color:#9a3412;border-radius:.5rem;padding:.3rem .55rem;font-weight:700;cursor:move;touch-action:none;box-shadow:0 3px 12px rgba(249,115,22,.15)}.overlay-field.selected{outline:3px solid rgba(249,115,22,.25);background:#fff7ed}.table-scroll{overflow:auto}.modal-backdrop{background:rgba(15,23,42,.6);backdrop-filter:blur(7px)}
   </style>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/wnw-admin-bento.css?v=20261129">
 </head>
 <body class="min-h-screen">
   <div id="login-view" class="min-h-screen flex items-center justify-center p-5 bg-gradient-to-br from-orange-50 via-white to-amber-50">
@@ -23,7 +25,7 @@
       <label class="block mt-4"><span class="text-sm font-bold">Password</span><input name="password" type="password" required class="field mt-1.5"></label>
       <div id="login-status" class="hidden mt-4 rounded-xl p-3 text-sm bg-rose-50 text-rose-700"></div>
       <button class="mt-5 w-full py-3.5 rounded-2xl bg-orange-500 text-white font-extrabold hover:bg-orange-600">เข้าสู่ระบบ</button>
-      <a href="../" class="mt-4 block text-center text-sm text-slate-500 hover:text-orange-600">← กลับหน้าบริจาค</a>
+      <a href="../index.html" class="mt-4 block text-center text-sm text-slate-500 hover:text-orange-600">← กลับหน้าบริจาค</a>
     </form>
   </div>
 
@@ -38,7 +40,7 @@
         <button data-view="certificate" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold hover:bg-white/5"><i data-lucide="badge-check" class="w-4 h-4"></i> ใบอนุโมทนาบัตร</button>
         <button data-view="nikorn" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold hover:bg-white/5"><i data-lucide="image-plus" class="w-4 h-4"></i> ระบบของพม.นิกร</button>
       </nav>
-      <div class="mt-6 lg:absolute lg:bottom-5 lg:left-4 lg:right-4 space-y-2"><a href="../" target="_blank" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm hover:bg-white/5"><i data-lucide="external-link" class="w-4 h-4"></i> เปิดหน้าบริจาค</a><button id="logout-btn" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-rose-300 hover:bg-rose-500/10"><i data-lucide="log-out" class="w-4 h-4"></i> ออกจากระบบ</button></div>
+      <div class="mt-6 lg:absolute lg:bottom-5 lg:left-4 lg:right-4 space-y-2"><a href="../index.html" target="_blank" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm hover:bg-white/5"><i data-lucide="external-link" class="w-4 h-4"></i> เปิดหน้าบริจาค</a><button id="logout-btn" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-rose-300 hover:bg-rose-500/10"><i data-lucide="log-out" class="w-4 h-4"></i> ออกจากระบบ</button></div>
     </aside>
 
     <main class="p-4 sm:p-6 lg:p-8 min-w-0">
@@ -196,4 +198,5 @@
 
 <script src="../../assets/app-config.js"></script><script src="../donation-common.js"></script><script src="./manager.js"></script>
   <script src="../../assets/samanera-r-ai.js?v=20261129" data-base="../.."></script>
+  <script src="../../assets/wnw-admin-shell.js?v=20261129" data-base="../.."></script>
 </body></html>

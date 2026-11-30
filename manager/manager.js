@@ -113,7 +113,7 @@ async function enterApp(session){
   $('#login-screen').classList.add('hidden');$('#app').classList.remove('hidden');
   $('#manager-email').textContent=session.user.email||'-';$('#manager-user-id').textContent=session.user.id||'-';
   const ref=(window.SCHOOL_APP_CONFIG?.SUPABASE_URL||'').match(/^https:\/\/([^.]+)\.supabase\.co/i)?.[1];if(ref)$('#supabase-auth-link').href=`https://supabase.com/dashboard/project/${ref}/auth/users`;
-  await loadAll();bindUI();renderAll();lucide.createIcons();
+  await loadAll();bindUI();renderAll();loadLiveOpsHub();loadAiControlHub();lucide.createIcons();
 }
 function showLoginError(msg){$('#login-error').textContent=msg;$('#login-error').classList.remove('hidden')}
 
@@ -181,11 +181,24 @@ function bindUI(){
   $('#save-btn').addEventListener('click',saveSettings);$('#logout-btn').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
   bindPathInputs();
   $('#add-banner').addEventListener('click',()=>{settings.promoBanners=settings.promoBanners||[];settings.promoBanners.push('');renderBanners();markDirty()});
-  $('#add-staff').addEventListener('click',()=>openStaffEditor());$$('.staff-tab').forEach(b=>b.addEventListener('click',()=>{currentStaffKind=b.dataset.staffKind;$$('.staff-tab').forEach(x=>{x.classList.remove('bg-orange-500','text-white');x.classList.add('bg-white/70','text-slate-600')});b.classList.add('bg-orange-500','text-white');b.classList.remove('bg-white/70','text-slate-600');renderStaff()}));
+  $('#add-staff').addEventListener('click',()=>openStaffEditor());$$('.staff-tab').forEach(b=>b.addEventListener('click',()=>{currentStaffKind=b.dataset.staffKind;$$('.staff-tab').forEach(x=>{x.classList.remove('bg-stone-900','bg-orange-500','text-white');x.classList.add('bg-white/70','text-slate-600')});b.classList.add('bg-stone-900','text-white');b.classList.remove('bg-white/70','text-slate-600');renderStaff()}));
   $('#add-achievement').addEventListener('click',()=>openAchievementEditor());
   $('#add-news').addEventListener('click',()=>openNewsEditor());
   $$('[data-add-collection]').forEach(b=>b.addEventListener('click',()=>openCollectionEditor(b.dataset.addCollection)));
   $$('[data-close-modal]').forEach(x=>x.addEventListener('click',closeModal));
+  $('#refresh-all-btn')?.addEventListener('click',async()=>{toast('กำลังรีเฟรชข้อมูลทั้งระบบ...');await loadAll();renderAll();await Promise.all([loadLiveOpsHub(),loadAiControlHub()]);toast('อัปเดตข้อมูลล่าสุดแล้ว')});
+  $('#export-backup-btn')?.addEventListener('click',exportBackupJson);
+  $('#import-backup-input')?.addEventListener('change',importBackupJson);
+  $('#ai-check-health-btn')?.addEventListener('click',()=>loadAiControlHub(true));
+  $('#ai-generate-daily-btn')?.addEventListener('click',triggerAiDailyNews);
+  $('#staff-search')?.addEventListener('input',filterStaffList);
+  $('#news-search')?.addEventListener('input',filterNewsList);
+  document.addEventListener('keydown',e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
+      const app=$('#app');
+      if(app&&!app.classList.contains('hidden')){e.preventDefault();saveSettings();}
+    }
+  });
 }
 function bindPathInputs(){
   $$('[data-path]').forEach(el=>{const event=el.type==='checkbox'?'change':'input';el.addEventListener(event,()=>{let v=el.type==='checkbox'?el.checked:el.value;if(el.type==='number'&&v!=='')v=Number(v);setPath(settings,el.dataset.path,v);const uploader=findStaticUploader(el.dataset.path);if(uploader&&el.type!=='checkbox')setImagePreview(uploader,el.value,el.value?'ตัวอย่างจาก URL':'ยังไม่ได้เลือกภาพ');refreshDerived();markDirty()})});
@@ -194,7 +207,8 @@ function bindPathInputs(){
 
 function showView(name){
   $$('.panel').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==name));$$('.sidebar-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
-  const titles={dashboard:'ภาพรวม',general:'ข้อมูลโรงเรียน',visual:'หน้าแรก / แบนเนอร์',staff:'บุคลากร',news:'ข่าวสาร',events:'กิจกรรม / ปฏิทิน',academic:'ข้อมูลวิชาการ',services:'บริการ / ลิงก์ / เอกสาร',achievements:'ผลงานแห่งความภาคภูมิใจ',admins:'บัญชีผู้ดูแลระบบ'};$('#page-title').textContent=titles[name]||'Website Manager';
+  const titles={dashboard:'ภาพรวม Control Center',general:'ข้อมูลโรงเรียน',visual:'หน้าแรก / แบนเนอร์',staff:'บุคลากร',news:'ข่าวสาร',events:'กิจกรรม / ปฏิทิน',academic:'ข้อมูลวิชาการ',services:'บริการ / ลิงก์ / เอกสาร',achievements:'ผลงานแห่งความภาคภูมิใจ','ai-hub':'น้องเณรอาร์ AI Control',admins:'บัญชีผู้ดูแลระบบ'};$('#page-title').textContent=titles[name]||'Website Manager';
+  if(name==='ai-hub')loadAiControlHub(false);
 }
 
 function renderAll(){
@@ -473,6 +487,181 @@ function openModal(){const m=$('#editor-modal');m.classList.remove('hidden');m.c
 function closeModal(){const m=$('#editor-modal');m.classList.add('hidden');m.classList.remove('flex');$('#editor-form').onsubmit=null}
 async function uploadFile(file,prefix='media'){
   try{const ext=(file.name.split('.').pop()||'bin').toLowerCase(),name=`${prefix}/${Date.now()}-${crypto.randomUUID()}.${ext}`;toast('กำลังอัปโหลดไฟล์...');const {error}=await db.storage.from(bucket).upload(name,file,{cacheControl:'3600',upsert:false});if(error)throw error;const {data}=db.storage.from(bucket).getPublicUrl(name);toast('อัปโหลดเรียบร้อย');return data.publicUrl}catch(e){toast('อัปโหลดไม่สำเร็จ: '+e.message,true);return null}
+}
+
+/* ==========================================================================
+   CONTROL CENTER PRO UPGRADES:
+   1. Cross-System Live Operations Hub (Admission, Donation, Alumni, University, AI)
+   2. Samanera R AI Control Panel (Health Check, Today's Dispatch, Regenerate, 7-Day Archive)
+   3. JSON Backup & Restore + Quick Search Filters
+   ========================================================================== */
+function filterStaffList(){
+  const q=($('#staff-search')?.value||'').trim().toLowerCase();
+  $$('#staff-list > article').forEach(card=>{
+    card.classList.toggle('hidden',!!q && !card.textContent.toLowerCase().includes(q));
+  });
+}
+function filterNewsList(){
+  const q=($('#news-search')?.value||'').trim().toLowerCase();
+  $$('#news-list > div').forEach(row=>{
+    row.classList.toggle('hidden',!!q && !row.textContent.toLowerCase().includes(q));
+  });
+}
+
+function exportBackupJson(){
+  const payload={
+    exportedAt:new Date().toISOString(),
+    school:settings?.info?.nameTh||'โรงเรียนวัดหนองแวงวิทยา',
+    site_settings:clone(settings),
+    news_count:news.length,
+    achievements_count:achievements.length
+  };
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`wnw-site-backup-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast('ดาวน์โหลดไฟล์สำรองเรียบร้อยแล้ว');
+}
+
+async function importBackupJson(e){
+  const file=e.target?.files?.[0];
+  if(!file)return;
+  try{
+    const parsed=JSON.parse(await file.text());
+    const incoming=parsed?.site_settings||parsed;
+    if(!incoming||typeof incoming!=='object'||!incoming.info)throw new Error('ไฟล์ JSON ไม่ใช่ไฟล์สำรองของ Website Manager');
+    if(!confirm('ต้องการนำเข้าการตั้งค่าจากไฟล์นี้? (ข้อมูลในฟอร์มจะถูกอัปเดต และต้องกด “บันทึกเว็บไซต์” เพื่อเผยแพร่)'))return;
+    settings=mergeDefaults(settings,incoming);
+    renderAll();markDirty();
+    toast('นำเข้าไฟล์สำรองแล้ว — กด “บันทึกเว็บไซต์” เพื่อยืนยันเผยแพร่');
+  }catch(err){toast('นำเข้าไม่สำเร็จ: '+(err.message||err),true);}
+  finally{e.target.value='';}
+}
+
+async function loadLiveOpsHub(){
+  if(!db)return;
+  const setTxt=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+  const [admRes,donRes,aluRes,aluSubRes,uniRes]=await Promise.allSettled([
+    db.from('admission_applications').select('status',{count:'exact'}),
+    db.from('donations').select('status',{count:'exact'}),
+    db.from('alumni').select('id',{count:'exact',head:true}),
+    db.from('alumni_submissions').select('status',{count:'exact'}).eq('status','pending'),
+    db.from('university_admissions').select('status,published')
+  ]);
+
+  if(admRes.status==='fulfilled'&&!admRes.value.error){
+    const rows=admRes.value.data||[];
+    const pending=rows.filter(r=>!r.status||r.status==='pending'||r.status==='รอตรวจสอบ').length;
+    setTxt('ops-admission-count',`${rows.length.toLocaleString('th-TH')} ใบ`);
+    setTxt('ops-admission-sub',pending>0?`รอตรวจสอบ ${pending} รายการ →`:'ตรวจสอบครบแล้ว →');
+  }else{setTxt('ops-admission-count','พร้อมใช้');setTxt('ops-admission-sub','เปิด Admission Manager →');}
+
+  if(donRes.status==='fulfilled'&&!donRes.value.error){
+    const rows=donRes.value.data||[];
+    const pending=rows.filter(r=>r.status==='pending').length;
+    setTxt('ops-donation-count',`${rows.length.toLocaleString('th-TH')} รายการ`);
+    setTxt('ops-donation-sub',pending>0?`สลิปรอตรวจ ${pending} รายการ →`:'ยืนยันครบแล้ว →');
+  }else{setTxt('ops-donation-count','พร้อมใช้');setTxt('ops-donation-sub','เปิด Donation Manager →');}
+
+  const aluTotal=aluRes.status==='fulfilled'&&!aluRes.value.error?(aluRes.value.count||0):null;
+  const aluPend=aluSubRes.status==='fulfilled'&&!aluSubRes.value.error?(aluSubRes.value.count||0):0;
+  if(aluTotal!==null){
+    setTxt('ops-alumni-count',`${aluTotal.toLocaleString('th-TH')} คน`);
+    setTxt('ops-alumni-sub',aluPend>0?`คำขอใหม่รอตรวจ ${aluPend} คน →`:'เปิด Alumni Manager →');
+  }else{setTxt('ops-alumni-count','พร้อมใช้');setTxt('ops-alumni-sub','เปิด Alumni Manager →');}
+
+  if(uniRes.status==='fulfilled'&&!uniRes.value.error){
+    const rows=uniRes.value.data||[];
+    const open=rows.filter(r=>r.published&&r.status==='open').length;
+    setTxt('ops-uni-count',`${open.toLocaleString('th-TH')} เปิดรับ`);
+    setTxt('ops-uni-sub',`ทั้งหมด ${rows.length} ประกาศ →`);
+  }else{setTxt('ops-uni-count','พร้อมใช้');setTxt('ops-uni-sub','เปิด University Manager →');}
+
+  setTxt('live-ops-updated','ซิงค์ล่าสุด '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}));
+}
+
+async function loadAiControlHub(showToast=false){
+  if(!db)return;
+  const healthBadge=$('#ai-health-badge'),opsAi=$('#ops-ai-status'),preview=$('#ai-daily-preview'),historyBox=$('#ai-daily-history'),editionEl=$('#ai-daily-edition');
+  try{
+    const [hRes,newsRes]=await Promise.allSettled([
+      db.functions?.invoke ? db.functions.invoke('samanera-r-chat',{body:{action:'health'}}) : Promise.resolve({error:true}),
+      db.from('samanera_r_daily_news').select('*').order('news_date',{ascending:false}).limit(7)
+    ]);
+
+    const healthy=hRes.status==='fulfilled'&&!hRes.value?.error&&hRes.value?.data?.ok;
+    const modelName=healthy?(hRes.value.data.model||'gemini-4-hydrogen'):'';
+    if(healthBadge){
+      healthBadge.innerHTML=healthy
+        ? `<span class="inline-flex items-center gap-1.5 text-emerald-300 font-semibold">● Gemini AI ออนไลน์ (${esc(modelName)}) • พร้อมตอบอิสระ &amp; วาดภาพ</span>`
+        : `<span class="inline-flex items-center gap-1.5 text-amber-300 font-semibold">● โหมดพื้นฐาน (รอ Deploy Edge Function `+'`samanera-r-chat`'+` + GEMINI_API_KEY)</span>`;
+    }
+    if(opsAi)opsAi.textContent=healthy?'Gemini AI Live':'โหมดพื้นฐาน';
+    if(showToast)toast(healthy?`เชื่อมต่อ Gemini (${modelName}) สำเร็จ`:'ยังไม่พบ Edge Function หรือ GEMINI_API_KEY',!healthy);
+
+    if(newsRes.status==='fulfilled'&&!newsRes.value.error&&Array.isArray(newsRes.value.data)&&newsRes.value.data.length){
+      const rows=newsRes.value.data;
+      const latest=rows[0];
+      if(editionEl)editionEl.textContent=`${latest.news_date} • ${latest.edition||''}`;
+      if(preview){
+        preview.innerHTML=`
+          ${latest.image_url?`<div class="aspect-[16/9] rounded-xl overflow-hidden bg-stone-200 mb-4"><img src="${esc(latest.image_url)}" alt="" class="w-full h-full object-cover"></div>`:''}
+          <span class="inline-flex px-2.5 py-0.5 rounded-full bg-stone-900 text-amber-300 text-[10px] font-semibold">${esc(latest.cat_th||'ข่าวรายวัน')}</span>
+          <h5 class="font-bold text-base sm:text-lg text-stone-900 mt-2 leading-snug">${esc(latest.title_th||'')}</h5>
+          <p class="text-xs sm:text-sm text-stone-600 mt-2 leading-relaxed">${esc(latest.summary_th||'')}</p>
+          ${latest.quote?`<p class="mt-3 text-xs italic text-amber-800 bg-amber-50/80 border border-amber-200/70 rounded-xl px-3 py-2">“${esc(latest.quote)}”</p>`:''}
+        `;
+      }
+      if(historyBox){
+        historyBox.innerHTML=rows.map(r=>`
+          <div class="flex items-start justify-between gap-2.5 p-3 rounded-2xl bg-[#faf9f6] border border-stone-200/80">
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold text-amber-700">${esc(r.news_date)} • ${esc(r.cat_th||'')}</p>
+              <p class="text-xs font-semibold text-stone-900 mt-0.5 line-clamp-2">${esc(r.title_th||'')}</p>
+            </div>
+            <button type="button" data-del-ai-date="${esc(r.news_date)}" class="shrink-0 p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs" title="ลบเพื่อสร้างใหม่"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </div>
+        `).join('');
+        $$('[data-del-ai-date]').forEach(btn=>btn.addEventListener('click',()=>deleteAiDailyNews(btn.dataset.delAiDate)));
+      }
+    }else{
+      if(preview)preview.innerHTML='<p class="text-xs sm:text-sm text-stone-500">ยังไม่มีข่าวที่แคชในตาราง <code>samanera_r_daily_news</code> — กดปุ่ม “สั่งเณรอาร์เขียนข่าววันนี้ใหม่” ด้านบน หรือรันไฟล์ <code>supabase/samanera-r-ai-setup.sql</code> ก่อนครับ</p>';
+      if(historyBox)historyBox.innerHTML='<p class="text-xs text-stone-400 text-center py-6">ยังไม่มีประวัติข่าวรายวันจาก Gemini</p>';
+    }
+    lucide.createIcons();
+  }catch(err){console.warn('AI Hub load:',err);}
+}
+
+async function triggerAiDailyNews(){
+  const btn=$('#ai-generate-daily-btn');
+  if(!btn||!db?.functions?.invoke)return;
+  try{
+    btn.disabled=true;
+    btn.innerHTML='<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> เณรอาร์กำลังเขียนข่าว...';
+    lucide.createIcons();
+    const {data,error}=await db.functions.invoke('samanera-r-chat',{body:{action:'daily_news',forceRefresh:true}});
+    if(error||!data?.ok||!data.article)throw new Error(error?.message||data?.error||'ไม่สามารถเรียก Gemini Edge Function ได้');
+    const rec=data.article;
+    await db.from('samanera_r_daily_news').upsert(rec,{onConflict:'news_date'}).catch(()=>{});
+    toast('น้องเณรอาร์เขียนข่าวรายวันใหม่เรียบร้อยแล้ว!');
+    await loadAiControlHub(false);
+  }catch(err){
+    toast('สร้างข่าวด้วย Gemini ไม่สำเร็จ: '+(err.message||err),true);
+  }finally{
+    btn.disabled=false;
+    btn.innerHTML='<i data-lucide="sparkles" class="w-4 h-4"></i> สั่งเณรอาร์เขียนข่าววันนี้ใหม่';
+    lucide.createIcons();
+  }
+}
+
+async function deleteAiDailyNews(newsDate){
+  if(!newsDate||!confirm(`ลบข่าว AI ประจำวันที่ ${newsDate}?`))return;
+  const {error}=await db.from('samanera_r_daily_news').delete().eq('news_date',newsDate);
+  if(error)return toast(error.message,true);
+  toast('ลบข่าวรายวันแล้ว');
+  loadAiControlHub(false);
 }
 
 start();

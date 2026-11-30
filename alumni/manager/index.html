@@ -16,6 +16,8 @@
     .btn{border-radius:.85rem;padding:.65rem .9rem;font-size:.78rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:.45rem}.btn-primary{background:#f97316;color:#fff}.btn-dark{background:#0f172a;color:#fff}.btn-light{background:#fff;border:1px solid #e2e8f0;color:#475569}
     .scroll-thin::-webkit-scrollbar{width:6px}.scroll-thin::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:999px}
   </style>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/wnw-admin-bento.css?v=20261129">
 </head>
 <body class="min-h-screen">
   <div class="blob bg-orange-300/50 w-[45vw] h-[45vw] rounded-full -top-40 -left-32"></div>
@@ -26,7 +28,7 @@
       <div class="w-14 h-14 rounded-2xl bg-orange-500 text-white flex items-center justify-center mb-5"><i data-lucide="users-round" class="w-7 h-7"></i></div>
       <h1 class="text-2xl font-black">Alumni Manager</h1><p class="text-sm text-slate-500 mt-2 mb-6">จัดการสมุดทำเนียบศิษย์เก่า ด้วยบัญชี Supabase Authentication</p>
       <form id="login-form" class="space-y-4"><div><label class="label">อีเมลผู้ดูแล</label><input id="login-email" type="email" class="field" required></div><div><label class="label">รหัสผ่าน</label><input id="login-password" type="password" class="field" required></div><button class="w-full btn btn-primary py-3"><i data-lucide="log-in" class="w-4 h-4"></i> เข้าสู่ระบบ</button></form>
-      <p id="login-error" class="hidden text-xs text-red-500 mt-4"></p><a href="../" class="inline-flex mt-6 text-xs text-slate-500 hover:text-orange-600">← กลับทำเนียบศิษย์เก่า</a>
+      <p id="login-error" class="hidden text-xs text-red-500 mt-4"></p><a href="../index.html" class="inline-flex mt-6 text-xs text-slate-500 hover:text-orange-600">← กลับทำเนียบศิษย์เก่า</a>
     </div>
   </div>
 
@@ -40,7 +42,7 @@
         <button data-view="pathways" class="nav-btn w-full hover:bg-white/5 flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold"><i data-lucide="route" class="w-4 h-4"></i> ข้อมูลการศึกษาต่อ</button>
         <button data-view="settings" class="nav-btn w-full hover:bg-white/5 flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold"><i data-lucide="image" class="w-4 h-4"></i> ตั้งค่าหน้าทำเนียบ</button>
       </nav>
-      <div class="border-t border-white/10 pt-4 space-y-2"><a href="../" target="_blank" class="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs hover:bg-white/5"><i data-lucide="external-link" class="w-4 h-4"></i> เปิดทำเนียบ</a><a href="../../manager/" class="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs hover:bg-white/5"><i data-lucide="settings" class="w-4 h-4"></i> Website Manager</a><button id="logout-btn" class="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs text-red-300 hover:bg-red-500/10"><i data-lucide="log-out" class="w-4 h-4"></i> ออกจากระบบ</button></div>
+      <div class="border-t border-white/10 pt-4 space-y-2"><a href="../index.html" target="_blank" class="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs hover:bg-white/5"><i data-lucide="external-link" class="w-4 h-4"></i> เปิดทำเนียบ</a><a href="../../manager/index.html" class="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs hover:bg-white/5"><i data-lucide="settings" class="w-4 h-4"></i> Website Manager</a><button id="logout-btn" class="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs text-red-300 hover:bg-red-500/10"><i data-lucide="log-out" class="w-4 h-4"></i> ออกจากระบบ</button></div>
     </aside>
 
     <main class="min-w-0">
@@ -61,17 +63,17 @@
           </div>
           <div class="glass rounded-[2rem] p-4"><div class="grid md:grid-cols-[1fr_220px_180px] gap-3"><input id="submission-search" class="field" placeholder="ค้นหาชื่อ รุ่น เบอร์โทร Email..."><select id="submission-batch-filter" class="field"><option value="">ทุกรุ่น</option></select><select id="submission-status-filter" class="field"><option value="pending">รอตรวจสอบ</option><option value="">ทุกสถานะ</option><option value="approved">อนุมัติแล้ว</option><option value="rejected">ไม่อนุมัติ</option></select></div></div>
           <div class="glass rounded-[2rem] overflow-hidden"><div class="overflow-x-auto"><table class="w-full min-w-[820px] text-sm"><thead class="bg-slate-50 text-slate-500 text-xs"><tr><th class="text-left px-5 py-4">รายการ</th><th class="text-left px-4 py-4">ชื่อ-นามสกุล</th><th class="text-left px-4 py-4">รุ่น</th><th class="text-left px-4 py-4">ส่งเมื่อ</th><th class="text-left px-4 py-4">สถานะ</th><th class="text-right px-5 py-4">จัดการ</th></tr></thead><tbody id="submission-list" class="divide-y divide-slate-100"></tbody></table></div></div>
-          <div class="glass rounded-[2rem] p-5 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between"><div><h3 class="font-bold">ลิงก์สำหรับส่งให้ศิษย์เก่ากรอกข้อมูล</h3><p class="text-xs text-slate-500 mt-1">ส่ง URL หน้าแบบฟอร์มนี้ให้ศิษย์เก่าได้โดยตรง</p></div><a href="../register/" target="_blank" class="btn btn-primary"><i data-lucide="external-link" class="w-4 h-4"></i> เปิดแบบฟอร์ม</a></div>
+          <div class="glass rounded-[2rem] p-5 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between"><div><h3 class="font-bold">ลิงก์สำหรับส่งให้ศิษย์เก่ากรอกข้อมูล</h3><p class="text-xs text-slate-500 mt-1">ส่ง URL หน้าแบบฟอร์มนี้ให้ศิษย์เก่าได้โดยตรง</p></div><a href="../register/index.html" target="_blank" class="btn btn-primary"><i data-lucide="external-link" class="w-4 h-4"></i> เปิดแบบฟอร์ม</a></div>
         </section>
 
         <section id="panel-staff-alumni" class="hidden space-y-6">
-          <div class="glass rounded-[2rem] p-6 sm:p-8"><div class="flex items-start gap-4"><div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center"><i data-lucide="badge-check" class="w-6 h-6"></i></div><div><h3 class="text-xl font-bold">บุคลากรที่ถูกติ๊กว่าเป็นศิษย์เก่า</h3><p class="text-sm text-slate-500 mt-2">รายชื่อส่วนนี้ดึงจาก Website Manager อัตโนมัติ และจะแสดงในทำเนียบศิษย์เก่าโดยไม่ต้องเพิ่มซ้ำ หากต้องการแก้ข้อมูลให้แก้จากเมนู “บุคลากร” ใน Website Manager</p><a href="../../manager/" class="btn btn-dark mt-4"><i data-lucide="settings" class="w-4 h-4"></i> ไป Website Manager</a></div></div></div>
+          <div class="glass rounded-[2rem] p-6 sm:p-8"><div class="flex items-start gap-4"><div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center"><i data-lucide="badge-check" class="w-6 h-6"></i></div><div><h3 class="text-xl font-bold">บุคลากรที่ถูกติ๊กว่าเป็นศิษย์เก่า</h3><p class="text-sm text-slate-500 mt-2">รายชื่อส่วนนี้ดึงจาก Website Manager อัตโนมัติ และจะแสดงในทำเนียบศิษย์เก่าโดยไม่ต้องเพิ่มซ้ำ หากต้องการแก้ข้อมูลให้แก้จากเมนู “บุคลากร” ใน Website Manager</p><a href="../../manager/index.html" class="btn btn-dark mt-4"><i data-lucide="settings" class="w-4 h-4"></i> ไป Website Manager</a></div></div></div>
           <div id="staff-alumni-list" class="grid md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
         </section>
 
         <section id="panel-pathways" class="hidden space-y-6">
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4"><div class="glass rounded-3xl p-5"><p class="text-xs text-slate-500">เปิดแสดง Pathway</p><p id="path-stat-enabled" class="text-3xl font-black text-orange-600 mt-2">0</p></div><div class="glass rounded-3xl p-5"><p class="text-xs text-slate-500">มีข้อมูลสถาบัน</p><p id="path-stat-institution" class="text-3xl font-black text-slate-900 mt-2">0</p></div><div class="glass rounded-3xl p-5"><p class="text-xs text-slate-500">สถาบันทั้งหมด</p><p id="path-stat-count" class="text-3xl font-black text-amber-600 mt-2">0</p></div><div class="glass rounded-3xl p-5"><p class="text-xs text-slate-500">กลุ่มอาชีพ</p><p id="path-stat-careers" class="text-3xl font-black text-emerald-600 mt-2">0</p></div></div>
-          <div class="glass rounded-[2rem] p-5 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between"><div><h3 class="font-bold">เส้นทางศึกษาต่อของศิษย์เก่า</h3><p class="text-xs text-slate-500 mt-1">แก้ไขข้อมูลมหาวิทยาลัย/คณะ/สาขาจากรายการด้านล่าง แล้วเปิด “แสดงในเส้นทางศึกษาต่อ”</p></div><a href="../pathways/" target="_blank" class="btn btn-primary"><i data-lucide="external-link" class="w-4 h-4"></i> เปิดหน้า Pathway</a></div>
+          <div class="glass rounded-[2rem] p-5 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between"><div><h3 class="font-bold">เส้นทางศึกษาต่อของศิษย์เก่า</h3><p class="text-xs text-slate-500 mt-1">แก้ไขข้อมูลมหาวิทยาลัย/คณะ/สาขาจากรายการด้านล่าง แล้วเปิด “แสดงในเส้นทางศึกษาต่อ”</p></div><a href="../pathways/index.html" target="_blank" class="btn btn-primary"><i data-lucide="external-link" class="w-4 h-4"></i> เปิดหน้า Pathway</a></div>
           <div class="glass rounded-[2rem] p-4"><div class="grid md:grid-cols-[1fr_220px] gap-3"><input id="pathway-search" class="field" placeholder="ค้นหาชื่อ มหาวิทยาลัย สาขา อาชีพ..."><select id="pathway-status-filter" class="field"><option value="">ทั้งหมด</option><option value="enabled">เปิดแสดง Pathway</option><option value="incomplete">ข้อมูลยังไม่ครบ</option></select></div></div>
           <div id="pathway-list" class="grid md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
         </section>
@@ -157,5 +159,6 @@
   <div id="toast" class="fixed bottom-5 right-5 z-[200] hidden px-5 py-3 rounded-2xl bg-slate-950 text-white shadow-2xl text-sm font-bold"></div>
   <script src="manager.js?v=20260927-pathways-1"></script>
   <script src="../../assets/samanera-r-ai.js?v=20261129" data-base="../.."></script>
+  <script src="../../assets/wnw-admin-shell.js?v=20261129" data-base="../.."></script>
 </body>
 </html>
